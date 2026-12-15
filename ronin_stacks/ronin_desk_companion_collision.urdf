@@ -1,0 +1,330 @@
+<?xml version="1.0"?>
+<robot name="ronin_desk_companion">
+  <material name="print">
+    <color rgba="0.82 0.8 0.74 1" />
+  </material>
+  <material name="servo">
+    <color rgba="0.12 0.12 0.12 1" />
+  </material>
+  <material name="navy">
+    <color rgba="0.12 0.17 0.38 1" />
+  </material>
+  <material name="gold">
+    <color rgba="0.78 0.6 0.15 1" />
+  </material>
+  <material name="dark">
+    <color rgba="0.18 0.18 0.2 1" />
+  </material>
+  <link name="dock">
+    <inertial>
+      <origin xyz="6.60602627e-06 0.000635303056 0.022786111" rpy="0 0 0" />
+      <mass value="0.305789" />
+      <inertia ixx="0.000602428" iyy="0.000654654" izz="0.001095" ixy="-1.94419e-07" ixz="5.41411e-09" iyz="6.27831e-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/dock.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/dock_sled_pi.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/dock_ref_pi5.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision name="dock_g0_collision">
+      <origin xyz="-1.71451e-18 -1.71451e-18 0.028" rpy="0 -1.5708 0" />
+      <geometry>
+        <box size="0.056 0.14 0.15" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="robu_body">
+    <inertial>
+      <origin xyz="0.00242000962 -0.000788693731 0.0441052487" rpy="0 0 0" />
+      <mass value="0.140016" />
+      <inertia ixx="0.000150406" iyy="0.000213345" izz="0.000181035" ixy="2.87069e-06" ixz="-6.73578e-06" iyz="-7.09001e-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_03_body.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_04_body_lid.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_05_bearing_collar.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_07_pan_pinion.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_13_arm_left.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_14_arm_right.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_15_katana.stl" />
+      </geometry>
+      <material name="gold" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_ref_bearing_6806.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_ref_pan_servo.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_ref_robu_esp32.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision name="robu_body_g0_collision">
+      <origin xyz="-0 0.0024 0.033" rpy="3.14159 1.5708 0" />
+      <geometry>
+        <box size="0.066 0.0812 0.094" />
+      </geometry>
+    </collision>
+    <collision name="robu_body_g10_collision">
+      <origin xyz="-0.00110328 0.000205531 0.072891" rpy="1.86126 1.57063 0.11882" />
+      <geometry>
+        <box size="0.00422586 0.047752 0.0499716" />
+      </geometry>
+    </collision>
+    <collision name="robu_body_g11_collision">
+      <origin xyz="2.87389e-18 5.9556e-19 0.0663866" rpy="3.14159 1.5708 0" />
+      <geometry>
+        <box size="0.0087732 0.06 0.078" />
+      </geometry>
+    </collision>
+    <collision name="robu_body_g3_collision">
+      <origin xyz="0.0272 -6.92038e-20 0.07575" rpy="-1.5708 1.5708 0" />
+      <geometry>
+        <box size="0.0105 0.019803 0.0199884" />
+      </geometry>
+    </collision>
+    <collision name="robu_body_g4_collision_0">
+      <origin xyz="-0.0559975 0.000944351 0.0380762" rpy="0.067436 -2.22045e-16 -7.63278e-17" />
+      <geometry>
+        <cylinder radius="0.0116896" length="0.0284872" />
+      </geometry>
+    </collision>
+    <collision name="robu_body_g4_collision_1">
+      <origin xyz="-0.0559975 0.00190415 0.023865" rpy="0.067436 -2.22045e-16 -7.63278e-17" />
+      <geometry>
+        <sphere radius="0.0116896" />
+      </geometry>
+    </collision>
+    <collision name="robu_body_g4_collision_2">
+      <origin xyz="-0.0559975 -1.54519e-05 0.0522874" rpy="0.067436 -2.22045e-16 -7.63278e-17" />
+      <geometry>
+        <sphere radius="0.0116896" />
+      </geometry>
+    </collision>
+    <collision name="robu_body_g5_collision_0">
+      <origin xyz="0.0559975 1.21776e-19 0.037985" rpy="3.14159 0 3.14159" />
+      <geometry>
+        <cylinder radius="0.0117038" length="0.0284398" />
+      </geometry>
+    </collision>
+    <collision name="robu_body_g5_collision_1">
+      <origin xyz="0.0559975 1.21776e-19 0.0522049" rpy="3.14159 0 3.14159" />
+      <geometry>
+        <sphere radius="0.0117038" />
+      </geometry>
+    </collision>
+    <collision name="robu_body_g5_collision_2">
+      <origin xyz="0.0559975 1.21776e-19 0.0237651" rpy="3.14159 0 3.14159" />
+      <geometry>
+        <sphere radius="0.0117038" />
+      </geometry>
+    </collision>
+    <collision name="robu_body_g60_collision">
+      <origin xyz="-0.0238381 0.0455009 0.0371003" rpy="2.61809 -0.00593627 -1.58119" />
+      <geometry>
+        <box size="0.00499414 0.00880018 0.0686426" />
+      </geometry>
+    </collision>
+    <collision name="robu_body_g61_collision">
+      <origin xyz="0.00458452 0.0455016 0.0863286" rpy="0.523532 0.00873017 1.55567" />
+      <geometry>
+        <box size="0.00619692 0.00819446 0.0336696" />
+      </geometry>
+    </collision>
+    <collision name="robu_body_g62_collision">
+      <origin xyz="-0.00526442 0.0455008 0.0692867" rpy="3.06809 -1.0472 1.20167e-07" />
+      <geometry>
+        <box size="0.00567788 0.0150224 0.0189613" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="twistlock_dock_robu" type="fixed">
+    <parent link="dock" />
+    <child link="robu_body" />
+    <origin xyz="0 0 0.05" rpy="0 0 0" />
+  </joint>
+  <link name="robu_head">
+    <inertial>
+      <origin xyz="6.59682091e-15 -0.00552817743 0.064840417" rpy="0 0 0" />
+      <mass value="0.188815" />
+      <inertia ixx="0.000382002" iyy="0.000416152" izz="0.000383459" ixy="4.49263e-17" ixz="-2.88918e-17" iyz="-2.9682e-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_06_neck_gear.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_08_head.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_09_head_back_cover.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_10a_face_dual_round.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_11a_cam_carrier_picam.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_12_crest.stl" />
+      </geometry>
+      <material name="gold" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_ref_picam3.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_ref_round_displays.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision name="robu_head_g00_collision">
+      <origin xyz="2.174e-08 1.63438e-09 0.0112692" rpy="-3.08847 1.57071 -0.246075" />
+      <geometry>
+        <box size="0.00446656 0.0558436 0.0560002" />
+      </geometry>
+    </collision>
+    <collision name="robu_head_g01_collision">
+      <origin xyz="3.38197e-08 1.67382e-08 0.00625301" rpy="-1.90766 -1.57077 0.42415" />
+      <geometry>
+        <box size="0.0055599 0.0379136 0.0379136" />
+      </geometry>
+    </collision>
+    <collision name="robu_head_g02_collision">
+      <origin xyz="1.32888e-06 1.24499e-06 -0.00301674" rpy="2.87875 1.57017 -2.65644" />
+      <geometry>
+        <box size="0.0129852 0.0298186 0.0299042" />
+      </geometry>
+    </collision>
+    <collision name="robu_head_g1_collision">
+      <origin xyz="1.38504e-19 -0.00145535 0.069368" rpy="1.5708 0.0326234 1.5708" />
+      <geometry>
+        <box size="0.0903134 0.114126 0.13" />
+      </geometry>
+    </collision>
+    <collision name="robu_head_g50_collision">
+      <origin xyz="1.18305e-18 -0.047 0.142668" rpy="1.5708 0 -1.5708" />
+      <geometry>
+        <box size="0.003 0.0319004 0.0559394" />
+      </geometry>
+    </collision>
+    <collision name="robu_head_g51_collision">
+      <origin xyz="-5.80394e-20 -0.0500518 0.1215" rpy="1.5708 0 -1.5708" />
+      <geometry>
+        <box size="0.0027965 0.01 0.014" />
+      </geometry>
+    </collision>
+    <collision name="robu_head_g52_collision">
+      <origin xyz="1.69411e-05 -0.047071 0.118476" rpy="1.5709 -0.001166 1.5708" />
+      <geometry>
+        <box size="0.00314668 0.00395026 0.0248588" />
+      </geometry>
+    </collision>
+    <collision name="robu_head_g53_collision">
+      <origin xyz="6.39124e-07 -0.0470758 0.123585" rpy="1.57078 -0.00018 1.5708" />
+      <geometry>
+        <box size="0.00315266 0.00626086 0.0414248" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="robu_neck_yaw" type="revolute">
+    <parent link="robu_body" />
+    <child link="robu_head" />
+    <origin xyz="0 0 0.0715" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.5708" upper="1.5708" effort="0.2" velocity="4.7" />
+  </joint>
+</robot>

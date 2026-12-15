@@ -1,0 +1,267 @@
+<mujoco model="ronin_biped">
+  <compiler angle="radian" meshdir="meshes" autolimits="true" />
+  <option timestep="0.002" integrator="implicitfast" cone="elliptic" />
+  <visual>
+    <global offwidth="1600" offheight="1200" />
+  </visual>
+  <default>
+    <geom contype="0" conaffinity="0" group="2" density="0" />
+    <default class="sts3215">
+      <joint damping="0.60" frictionloss="0.052" armature="0.028" />
+      <position kp="998.22" kv="2.731" forcerange="-2.94 2.94" />
+    </default>
+    <default class="collision">
+      <geom group="3" contype="2" conaffinity="3" condim="3" rgba="0.2 0.75 0.3 0.45" />
+    </default>
+    <default class="collision_gripper">
+      <geom group="3" contype="2" conaffinity="3" condim="6" friction="1 5e-3 5e-4" solref="0.01 1" priority="1" rgba="1 0 0 0.6" />
+    </default>
+    <default class="collision_foot">
+      <geom group="3" contype="2" conaffinity="2" condim="3" rgba="0.2 0.5 0.9 0.45" />
+    </default>
+  </default>
+  <asset>
+    <texture name="grid" type="2d" builtin="checker" rgb1=".85 .85 .85" rgb2=".75 .75 .75" width="512" height="512" />
+    <material name="grid" texture="grid" texrepeat="8 8" />
+    <material name="print" rgba="0.82 0.8 0.74 1" />
+    <material name="servo" rgba="0.12 0.12 0.12 1" />
+    <material name="navy" rgba="0.12 0.17 0.38 1" />
+    <material name="gold" rgba="0.78 0.6 0.15 1" />
+    <material name="dark" rgba="0.18 0.18 0.2 1" />
+    <mesh name="base_motor_holder_so101_v1" file="base_motor_holder_so101_v1.stl" />
+    <mesh name="base_motor_holder_so101_v1_mir" file="base_motor_holder_so101_v1_mir.stl" />
+    <mesh name="legs_ankle_housing_L" file="legs_ankle_housing_L.stl" />
+    <mesh name="legs_ankle_housing_R" file="legs_ankle_housing_R.stl" />
+    <mesh name="legs_foot_L" file="legs_foot_L.stl" />
+    <mesh name="legs_foot_R" file="legs_foot_R.stl" />
+    <mesh name="legs_hip_armour" file="legs_hip_armour.stl" />
+    <mesh name="legs_pelvis" file="legs_pelvis.stl" />
+    <mesh name="legs_ref_bus_imu" file="legs_ref_bus_imu.stl" />
+    <mesh name="motor_holder_so101_base_v1" file="motor_holder_so101_base_v1.stl" />
+    <mesh name="motor_holder_so101_base_v1_mir" file="motor_holder_so101_base_v1_mir.stl" />
+    <mesh name="motor_holder_so101_wrist_v1" file="motor_holder_so101_wrist_v1.stl" />
+    <mesh name="motor_holder_so101_wrist_v1_mir" file="motor_holder_so101_wrist_v1_mir.stl" />
+    <mesh name="robu_03_body" file="robu_03_body.stl" />
+    <mesh name="robu_04_body_lid" file="robu_04_body_lid.stl" />
+    <mesh name="robu_05_bearing_collar" file="robu_05_bearing_collar.stl" />
+    <mesh name="robu_06_neck_gear" file="robu_06_neck_gear.stl" />
+    <mesh name="robu_07_pan_pinion" file="robu_07_pan_pinion.stl" />
+    <mesh name="robu_08_head" file="robu_08_head.stl" />
+    <mesh name="robu_09_head_back_cover" file="robu_09_head_back_cover.stl" />
+    <mesh name="robu_10a_face_dual_round" file="robu_10a_face_dual_round.stl" />
+    <mesh name="robu_11a_cam_carrier_picam" file="robu_11a_cam_carrier_picam.stl" />
+    <mesh name="robu_12_crest" file="robu_12_crest.stl" />
+    <mesh name="robu_13_arm_left" file="robu_13_arm_left.stl" />
+    <mesh name="robu_14_arm_right" file="robu_14_arm_right.stl" />
+    <mesh name="robu_15_katana" file="robu_15_katana.stl" />
+    <mesh name="robu_ref_bearing_6806" file="robu_ref_bearing_6806.stl" />
+    <mesh name="robu_ref_pan_servo" file="robu_ref_pan_servo.stl" />
+    <mesh name="robu_ref_picam3" file="robu_ref_picam3.stl" />
+    <mesh name="robu_ref_robu_esp32" file="robu_ref_robu_esp32.stl" />
+    <mesh name="robu_ref_round_displays" file="robu_ref_round_displays.stl" />
+    <mesh name="rotation_pitch_so101_v1" file="rotation_pitch_so101_v1.stl" />
+    <mesh name="rotation_pitch_so101_v1_mir" file="rotation_pitch_so101_v1_mir.stl" />
+    <mesh name="sts3215_03a_no_horn_v1" file="sts3215_03a_no_horn_v1.stl" />
+    <mesh name="sts3215_03a_no_horn_v1_mir" file="sts3215_03a_no_horn_v1_mir.stl" />
+    <mesh name="sts3215_03a_v1" file="sts3215_03a_v1.stl" />
+    <mesh name="sts3215_03a_v1_mir" file="sts3215_03a_v1_mir.stl" />
+    <mesh name="under_arm_so101_v1" file="under_arm_so101_v1.stl" />
+    <mesh name="under_arm_so101_v1_mir" file="under_arm_so101_v1_mir.stl" />
+    <mesh name="upper_arm_so101_v1" file="upper_arm_so101_v1.stl" />
+    <mesh name="upper_arm_so101_v1_mir" file="upper_arm_so101_v1_mir.stl" />
+    <mesh name="wrist_roll_pitch_so101_v2" file="wrist_roll_pitch_so101_v2.stl" />
+    <mesh name="wrist_roll_pitch_so101_v2_mir" file="wrist_roll_pitch_so101_v2_mir.stl" />
+  </asset>
+  <worldbody>
+    <light pos="0.3 -1 1.5" dir="-0.3 1 -1.5" diffuse=".8 .8 .8" />
+    <geom name="floor" type="plane" size="2 2 .05" material="grid" contype="1" conaffinity="1" group="0" />
+    <body name="pelvis" pos="0 0 0" quat="1 0 0 0">
+      <freejoint name="root" />
+      <inertial pos="-3.45826714e-21 -0.00981297698 0.427155642" mass="0.458492" fullinertia="0.000958706566 0.00247377121 0.00254734382 -8.47354599e-23 1.68355697e-22 4.4793e-05" />
+      <geom name="pelvis_g0" type="mesh" mesh="legs_pelvis" pos="0 0 0" quat="1 0 0 0" material="dark" />
+      <geom name="pelvis_g1" type="mesh" mesh="legs_hip_armour" pos="0 0 0" quat="1 0 0 0" material="dark" />
+      <geom name="pelvis_g2" type="mesh" mesh="legs_ref_bus_imu" pos="0 0 0" quat="1 0 0 0" material="dark" />
+      <geom name="pelvis_g00_collision" class="collision" type="box" size="0.0167013 0.054 0.1194" pos="0 0.0332988 0.4246" quat="0.5 0.5 0.5 0.5" />
+      <geom name="pelvis_g01_collision" class="collision" type="box" size="0.0087695 0.0392961 0.085" pos="-1.01325e-18 -0.0227039 0.469831" quat="2.16489e-17 0.707107 -2.16489e-17 -0.707107" />
+      <geom name="pelvis_g02_collision" class="collision" type="box" size="0.0222981 0.0243157 0.0856503" pos="-9.88958e-07 -0.00570616 0.436739" quat="-0.499986 -0.499986 0.500014 0.500014" />
+      <geom name="pelvis_g1_collision" class="collision" type="box" size="0.002 0.02 0.076" pos="4.09213e-19 -0.064 0.4466" quat="-0.5 0.5 0.5 -0.5" />
+      <body name="legR_base" pos="0.0633 0.0416 0.4366" quat="0.5 0.5 0.5 -0.5">
+        <inertial pos="0.0137179 -5.19711e-05 0.0334843" mass="0.0583" fullinertia="0.000114686 0.000136117 0.000130364 -4.59787e-07 4.97151e-06 9.75275e-08" />
+        <geom name="legR_base_g0" type="mesh" mesh="base_motor_holder_so101_v1" pos="-0.00636471 -9.94414e-05 -0.0024" quat="0.5 0.5 0.5 0.5" material="print" />
+        <geom name="legR_base_g1" type="mesh" mesh="sts3215_03a_v1" pos="0.0263353 -8.97657e-09 0.0437" quat="1 -2.85511e-16 -9.64433e-17 6.12908e-16" material="servo" />
+        <geom name="legR_base_g00_collision" class="collision" type="box" size="0.0157011 0.0174749 0.022682" pos="-0.0102247 -3.7065e-05 0.0514" quat="-0.493581 0.506338 -0.493608 -0.506311" />
+        <geom name="legR_base_g01_collision" class="collision" type="box" size="0.0104756 0.0232991 0.0233347" pos="0.0300796 0.00282656 0.0461667" quat="0.488961 0.510988 -0.488766 0.510799" />
+        <geom name="legR_base_g1_collision" class="collision" type="box" size="0.0124227 0.0195892 0.0232034" pos="0.0263277 3.29691e-07 0.0439095" quat="0.509291 0.490534 0.491335 0.508518" />
+        <body name="legR_shoulder" pos="0.0388353 -8.97657e-09 0.0624" quat="3.56167e-16 1.22818e-15 -1 -4.14635e-16">
+          <inertial pos="-0.0307604 -1.66727e-05 -0.0252713" mass="0.100006" fullinertia="8.3759e-05 8.10403e-05 2.39783e-05 7.55525e-08 -1.16342e-06 1.54663e-07" />
+          <joint name="legR_shoulder_pan" axis="0 0 1" range="-1.91986218 1.91986218" class="sts3215" />
+          <geom name="legR_shoulder_g0" type="mesh" mesh="sts3215_03a_v1" pos="-0.0303992 0.000422241 -0.0417" quat="0.5 0.5 0.5 -0.5" material="servo" />
+          <geom name="legR_shoulder_g1" type="mesh" mesh="motor_holder_so101_base_v1" pos="-0.0675992 -0.000177759 0.0158499" quat="0.5 0.5 -0.5 0.5" material="print" />
+          <geom name="legR_shoulder_g2" type="mesh" mesh="rotation_pitch_so101_v1" pos="0.0122008 2.22413e-05 0.0464" quat="0.707107 -0.707107 -0 8.3163e-34" material="print" />
+          <geom name="legR_shoulder_so101_0_collision" class="collision" type="box" size="0.023 0.015 0.01" pos="-0.030399 0.000422 -0.0387" quat="1 1 1 -1" />
+          <geom name="legR_shoulder_so101_1_collision" class="collision" type="box" size="0.038 0.025 0.02" pos="-0.025 0 0" quat="1 1 -1 1" />
+          <body name="legR_upper_arm" pos="-0.0303992 -0.0182778 -0.0542" quat="0.5 -0.5 -0.5 -0.5">
+            <inertial pos="-0.0898471 -0.00838224 0.0184089" mass="0.103" fullinertia="4.08002e-05 0.000147318 0.000142487 -1.97819e-05 -4.03016e-08 8.97326e-09" />
+            <joint name="legR_shoulder_lift" axis="0 0 1" range="-1.74532925 1.74532925" class="sts3215" />
+            <geom name="legR_upper_arm_g0" type="mesh" mesh="sts3215_03a_v1" pos="-0.11257 -0.0155 0.0187" quat="4.56308e-16 -0.707107 0.707107 -1.37383e-16" material="servo" />
+            <geom name="legR_upper_arm_g1" type="mesh" mesh="upper_arm_so101_v1" pos="-0.065085 0.012 0.0182" quat="0 1 0 0" material="print" />
+            <geom name="legR_upper_arm_so101_0_collision" class="collision" type="box" size="0.01 0.07 0.03" pos="-0.06 0 0.02" quat="0 -1 1 0" />
+            <geom name="legR_upper_arm_so101_1_collision" class="collision" type="box" size="0.01 0.02 0.015" pos="-0.12 -0.014 0.0182" quat="0 1 0 0" />
+            <body name="legR_lower_arm" pos="-0.11257 -0.028 1.73763e-16" quat="0.707107 -5.98613e-17 -2.58051e-17 0.707107">
+              <inertial pos="-0.0980701 0.00324376 0.0182831" mass="0.104" fullinertia="2.87438e-05 0.000159844 0.00014529 7.41152e-06 1.26409e-06 -4.90188e-08" />
+              <joint name="legR_elbow_flex" axis="0 0 1" range="-1.69 1.69" class="sts3215" />
+              <geom name="legR_lower_arm_g0" type="mesh" mesh="under_arm_so101_v1" pos="-0.0648499 -0.032 0.0182" quat="0 1 0 0" material="print" />
+              <geom name="legR_lower_arm_g1" type="mesh" mesh="motor_holder_so101_wrist_v1" pos="-0.0648499 -0.032 0.018" quat="3.92687e-16 -1 -1.9186e-15 -6.38378e-16" material="print" />
+              <geom name="legR_lower_arm_g2" type="mesh" mesh="sts3215_03a_v1" pos="-0.1224 0.0052 0.0187" quat="7.21645e-16 1.56949e-15 1 -3.33067e-16" material="servo" />
+              <geom name="legR_lower_arm_so101_0_collision" class="collision" type="box" size="0.07 0.01 0.03" pos="-0.05 0 0.0182" quat="0 1 0 0" />
+              <geom name="legR_lower_arm_so101_1_collision" class="collision" type="box" size="0.023 0.013 0.018" pos="-0.125 0.005 0.018" quat="0 -1 0 0" />
+              <body name="legR_wrist" pos="-0.1349 0.0052 3.62355e-17" quat="0.707107 9.58722e-16 -7.51313e-16 -0.707107">
+                <inertial pos="-0.000103312 -0.0386143 0.0281156" mass="0.079" fullinertia="3.68263e-05 2.5391e-05 2.1e-05 1.7893e-08 -5.28128e-08 3.6412e-06" />
+                <joint name="legR_wrist_flex" axis="0 0 1" range="-1.65806285 1.65806273" class="sts3215" />
+                <geom name="legR_wrist_g0" type="mesh" mesh="sts3215_03a_no_horn_v1" pos="8.32667e-17 -0.0424 0.0306" quat="0.5 0.5 0.5 -0.5" material="servo" />
+                <geom name="legR_wrist_g1" type="mesh" mesh="wrist_roll_pitch_so101_v2" pos="0 -0.028 0.0181" quat="0.5 -0.5 -0.5 -0.5" material="print" />
+                <geom name="legR_wrist_so101_0_collision" class="collision" type="box" size="0.029 0.015 0.018" pos="0 -0.0424 0.0256" quat="1 1 1 -1" />
+                <geom name="legR_wrist_so101_1_collision" class="collision" type="box" size="0.027 0.01 0.03" pos="0 -0.02 0.0191" quat="1 -1 -1 -1" />
+                <body name="legR_gripper" pos="5.55112e-17 -0.0611 0.0181" quat="0.0172091 -0.0172091 0.706897 0.706897">
+                  <inertial pos="0.00152909176 -6.23864817e-05 -0.024635725" mass="0.105485" fullinertia="3.2119547e-05 5.01926394e-05 4.21637813e-05 -1.34401945e-07 -6.09522839e-06 3.23814049e-08" />
+                  <joint name="legR_wrist_roll" axis="0 0 1" range="-2.7438473 2.84120631" class="sts3215" />
+                  <geom name="legR_gripper_g0" type="mesh" mesh="sts3215_03a_v1" pos="0.0077 0.0001 -0.0234" quat="0.707107 -0.707107 1.66015e-15 6.45094e-15" material="servo" />
+                  <geom name="legR_gripper_g1" type="mesh" mesh="legs_ankle_housing_R" pos="0 0 0" quat="1 0 0 0" material="print" />
+                  <geom name="legR_gripper_g0_collision" class="collision" type="box" size="0.0124227 0.0195892 0.0232034" pos="0.00769244 0.000309462 -0.0234003" quat="-0.0132632 -0.706982 -0.0121504 0.707002" />
+                  <geom name="legR_gripper_g1_collision" class="collision" type="box" size="0.0168 0.0208 0.0257" pos="0.00772033 -0.00150975 -0.0220411" quat="0.707107 0.000437313 0.707107 -0.000437313" />
+                  <body name="legR_moving_jaw_so101_v1" pos="0.0202 0.0188 -0.0234" quat="0.707107 0.707107 -1.85362e-08 1.85362e-08">
+                    <inertial pos="-0.00141035605 -0.0139372961 0.0188980745" mass="0.0727181" fullinertia="0.000134659358 0.000140695924 4.43139499e-05 -3.57860744e-07 -5.01437705e-09 -2.26850923e-08" />
+                    <joint name="legR_gripper" axis="0 0 1" range="-0.244346095 0.41887902" class="sts3215" />
+                    <geom name="legR_moving_jaw_so101_v1_g0" type="mesh" mesh="legs_foot_R" pos="0 0 0" quat="1 0 0 0" material="dark" />
+                    <geom name="sole_R_collision" type="box" size="0.03505 0.07505 0.0025" pos="-0.00137782525 -0.0309911477 0.0188234821" quat="0.000437329317 -0.000437292245 0.707106646 0.707106646" contype="1" conaffinity="1" group="3" rgba="1 0 0 .3" friction="0.9 0.01 0.001" />
+                    <geom name="foot_R0_collision" class="collision_foot" type="box" size="0.00620008 0.0150001 0.0178688" pos="4.50535e-05 -0.0059435 0.000325123" quat="0.500311 0.500308 0.499688 -0.499692" />
+                    <geom name="foot_R1_collision" class="collision_foot" type="box" size="0.00479188 0.0350002 0.0750001" pos="-0.00137783 -0.0286494 0.0188235" quat="0.000437199 0.707107 0.707107 0.000439075" />
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="legL_base" pos="-0.0633 0.0416 0.4366" quat="0.5 0.5 -0.5 0.5">
+        <inertial pos="-0.0137179 -5.19711e-05 0.0334843" mass="0.0583" fullinertia="0.000114686 0.000136117 0.000130364 4.59787e-07 -4.97151e-06 9.75275e-08" />
+        <geom name="legL_base_g0" type="mesh" mesh="base_motor_holder_so101_v1_mir" pos="0.00636471 -9.94414e-05 -0.0024" quat="0.5 0.5 -0.5 -0.5" material="print" />
+        <geom name="legL_base_g1" type="mesh" mesh="sts3215_03a_v1_mir" pos="-0.0263353 -8.97657e-09 0.0437" quat="1 -2.85511e-16 9.64433e-17 -6.12908e-16" material="servo" />
+        <geom name="legL_base_g00_collision" class="collision" type="box" size="0.0157053 0.0174436 0.0228432" pos="0.0105272 -1.72622e-05 0.0513999" quat="-0.490256 0.509387 0.490426 0.509564" />
+        <geom name="legL_base_g01_collision" class="collision" type="box" size="0.0104621 0.0232914 0.0238341" pos="-0.0297258 0.00354166 0.0461436" quat="0.0276911 0.706587 -0.0271026 0.706564" />
+        <geom name="legL_base_g1_collision" class="collision" type="box" size="0.0124227 0.0195893 0.0232033" pos="-0.0263277 3.30321e-07 0.0439095" quat="0.509291 0.490534 -0.491336 -0.508516" />
+        <body name="legL_shoulder" pos="-0.0388353 -8.97657e-09 0.0624" quat="3.56167e-16 1.22818e-15 1 4.14635e-16">
+          <inertial pos="0.0307604 -1.66727e-05 -0.0252713" mass="0.100006" fullinertia="8.3759e-05 8.10403e-05 2.39783e-05 -7.55525e-08 1.16342e-06 1.54663e-07" />
+          <joint name="legL_shoulder_pan" axis="0 0 1" range="-1.91986218 1.91986218" class="sts3215" />
+          <geom name="legL_shoulder_g0" type="mesh" mesh="sts3215_03a_v1_mir" pos="0.0303992 0.000422241 -0.0417" quat="0.5 0.5 -0.5 0.5" material="servo" />
+          <geom name="legL_shoulder_g1" type="mesh" mesh="motor_holder_so101_base_v1_mir" pos="0.0675992 -0.000177759 0.0158499" quat="0.5 0.5 0.5 -0.5" material="print" />
+          <geom name="legL_shoulder_g2" type="mesh" mesh="rotation_pitch_so101_v1_mir" pos="-0.0122008 2.22413e-05 0.0464" quat="-0.707106781 0.707106781 0 8.31629743e-34" material="print" />
+          <geom name="legL_shoulder_so101_0_collision" class="collision" type="box" size="0.023 0.015 0.01" pos="0.030399 0.000422 -0.0387" quat="1 1 -1 1" />
+          <geom name="legL_shoulder_so101_1_collision" class="collision" type="box" size="0.038 0.025 0.02" pos="0.025 0 0" quat="1 1 1 -1" />
+          <body name="legL_upper_arm" pos="0.0303992 -0.0182778 -0.0542" quat="-0.5 0.5 -0.5 -0.5">
+            <inertial pos="0.0898471 -0.00838224 0.0184089" mass="0.103" fullinertia="4.08002e-05 0.000147318 0.000142487 1.97819e-05 4.03016e-08 8.97326e-09" />
+            <joint name="legL_shoulder_lift" axis="0 0 1" range="-1.74532925 1.74532925" class="sts3215" />
+            <geom name="legL_upper_arm_g0" type="mesh" mesh="sts3215_03a_v1_mir" pos="0.11257 -0.0155 0.0187" quat="-4.56307859e-16 0.707106781 0.707106781 -1.37382957e-16" material="servo" />
+            <geom name="legL_upper_arm_g1" type="mesh" mesh="upper_arm_so101_v1_mir" pos="0.065085 0.012 0.0182" quat="0 1 0 0" material="print" />
+            <geom name="legL_upper_arm_so101_0_collision" class="collision" type="box" size="0.01 0.07 0.03" pos="0.06 0 0.02" quat="0 -1 -1 -0" />
+            <geom name="legL_upper_arm_so101_1_collision" class="collision" type="box" size="0.01 0.02 0.015" pos="0.12 -0.014 0.0182" quat="0 1 -0 -0" />
+            <body name="legL_lower_arm" pos="0.11257 -0.028 1.73763e-16" quat="-0.707106781 5.98612815e-17 -2.5805092e-17 0.707106781">
+              <inertial pos="0.0980701 0.00324376 0.0182831" mass="0.104" fullinertia="2.87438e-05 0.000159844 0.00014529 -7.41152e-06 -1.26409e-06 -4.90188e-08" />
+              <joint name="legL_elbow_flex" axis="0 0 1" range="-1.69 1.69" class="sts3215" />
+              <geom name="legL_lower_arm_g0" type="mesh" mesh="under_arm_so101_v1_mir" pos="0.0648499 -0.032 0.0182" quat="0 1 0 0" material="print" />
+              <geom name="legL_lower_arm_g1" type="mesh" mesh="motor_holder_so101_wrist_v1_mir" pos="0.0648499 -0.032 0.018" quat="-3.92687e-16 1 -1.9186e-15 -6.38378e-16" material="print" />
+              <geom name="legL_lower_arm_g2" type="mesh" mesh="sts3215_03a_v1_mir" pos="0.1224 0.0052 0.0187" quat="-7.21645e-16 -1.56949e-15 1 -3.33067e-16" material="servo" />
+              <geom name="legL_lower_arm_so101_0_collision" class="collision" type="box" size="0.07 0.01 0.03" pos="0.05 0 0.0182" quat="0 1 -0 -0" />
+              <geom name="legL_lower_arm_so101_1_collision" class="collision" type="box" size="0.023 0.013 0.018" pos="0.125 0.005 0.018" quat="0 -1 -0 -0" />
+              <body name="legL_wrist" pos="0.1349 0.0052 3.62355e-17" quat="0.707106781 9.58721703e-16 7.51312768e-16 0.707106781">
+                <inertial pos="0.000103312 -0.0386143 0.0281156" mass="0.079" fullinertia="3.68263e-05 2.5391e-05 2.1e-05 -1.7893e-08 5.28128e-08 3.6412e-06" />
+                <joint name="legL_wrist_flex" axis="0 0 1" range="-1.65806273 1.65806285" class="sts3215" />
+                <geom name="legL_wrist_g0" type="mesh" mesh="sts3215_03a_no_horn_v1_mir" pos="-8.32667e-17 -0.0424 0.0306" quat="0.5 0.5 -0.5 0.5" material="servo" />
+                <geom name="legL_wrist_g1" type="mesh" mesh="wrist_roll_pitch_so101_v2_mir" pos="0 -0.028 0.0181" quat="-0.5 0.5 -0.5 -0.5" material="print" />
+                <geom name="legL_wrist_so101_0_collision" class="collision" type="box" size="0.029 0.015 0.018" pos="-0 -0.0424 0.0256" quat="1 1 -1 1" />
+                <geom name="legL_wrist_so101_1_collision" class="collision" type="box" size="0.027 0.01 0.03" pos="-0 -0.02 0.0191" quat="1 -1 1 1" />
+                <body name="legL_gripper" pos="-5.55112e-17 -0.0611 0.0181" quat="-0.0172091082 0.0172091082 0.706897338 0.706897338">
+                  <inertial pos="-0.00152909176 -6.23864817e-05 -0.024635725" mass="0.105485" fullinertia="3.2119547e-05 5.01926394e-05 4.21637813e-05 1.34401945e-07 6.09522839e-06 3.23814049e-08" />
+                  <joint name="legL_wrist_roll" axis="0 0 1" range="-2.84120631 2.7438473" class="sts3215" />
+                  <geom name="legL_gripper_g0" type="mesh" mesh="sts3215_03a_v1_mir" pos="-0.0077 0.0001 -0.0234" quat="-0.707106781 0.707106781 1.66014949e-15 6.450938e-15" material="servo" />
+                  <geom name="legL_gripper_g1" type="mesh" mesh="legs_ankle_housing_L" pos="0 0 0" quat="1 0 0 0" material="print" />
+                  <geom name="legL_gripper_g0_collision" class="collision" type="box" size="0.0124 0.0198 0.0227" pos="-0.0077 0.0005 -0.0234" quat="0.707107 2.16489e-17 -0.707107 -2.16489e-17" />
+                  <geom name="legL_gripper_g1_collision" class="collision" type="box" size="0.0168 0.0208 0.0257" pos="-0.00772033 -0.00150975 -0.0220411" quat="-0.000437312 -0.707107 -0.000437312 0.707107" />
+                  <body name="legL_moving_jaw_so101_v1" pos="-0.0202 0.0188 -0.0234" quat="0.707106781 0.707106781 1.85361943e-08 -1.85361943e-08">
+                    <inertial pos="0.00141035605 -0.0139372961 0.0188980745" mass="0.0727181" fullinertia="0.000134659358 0.000140695924 4.43139499e-05 3.57860744e-07 5.01437705e-09 -2.26850923e-08" />
+                    <joint name="legL_gripper" axis="0 0 1" range="-0.41887902 0.244346095" class="sts3215" />
+                    <geom name="legL_moving_jaw_so101_v1_g0" type="mesh" mesh="legs_foot_L" pos="0 0 0" quat="1 0 0 0" material="dark" />
+                    <geom name="sole_L_collision" type="box" size="0.03505 0.07505 0.0025" pos="0.00137782525 -0.0309911477 0.0188234821" quat="-0.000437329346 0.000437292273 0.707106646 0.707106646" contype="1" conaffinity="1" group="3" rgba="1 0 0 .3" friction="0.9 0.01 0.001" />
+                    <geom name="foot_L0_collision" class="collision_foot" type="box" size="0.00620049 0.0150002 0.0177907" pos="-4.50197e-05 -0.00586538 0.000325226" quat="0.500303 0.5003 -0.4997 0.499697" />
+                    <geom name="foot_L1_collision" class="collision_foot" type="box" size="0.00489067 0.0350016 0.0750005" pos="0.00137782 -0.0285505 0.0188235" quat="0.707106 0.000427372 0.000427371 0.707107" />
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="robu_body" pos="0 -0.011 0.4726" quat="1 0 0 0">
+        <site name="twistlock_pelvis_robu" size="0.004" rgba="1 .4 0 1" />
+        <inertial pos="0.00242000962 -0.000788693731 0.0441052487" mass="0.140016" fullinertia="0.000150405861 0.000213345269 0.000181035348 2.87068671e-06 -6.73577953e-06 -7.09000954e-06" />
+        <geom name="robu_body_g0" type="mesh" mesh="robu_03_body" pos="0 0 0" quat="1 0 0 0" material="print" />
+        <geom name="robu_body_g1" type="mesh" mesh="robu_04_body_lid" pos="0 0 0" quat="1 0 0 0" material="print" />
+        <geom name="robu_body_g2" type="mesh" mesh="robu_05_bearing_collar" pos="0 0 0" quat="1 0 0 0" material="print" />
+        <geom name="robu_body_g3" type="mesh" mesh="robu_07_pan_pinion" pos="0 0 0" quat="1 0 0 0" material="print" />
+        <geom name="robu_body_g4" type="mesh" mesh="robu_13_arm_left" pos="0 0 0" quat="1 0 0 0" material="print" />
+        <geom name="robu_body_g5" type="mesh" mesh="robu_14_arm_right" pos="0 0 0" quat="1 0 0 0" material="print" />
+        <geom name="robu_body_g6" type="mesh" mesh="robu_15_katana" pos="0 0 0" quat="1 0 0 0" material="gold" />
+        <geom name="robu_body_g7" type="mesh" mesh="robu_ref_bearing_6806" pos="0 0 0" quat="1 0 0 0" material="dark" />
+        <geom name="robu_body_g8" type="mesh" mesh="robu_ref_pan_servo" pos="0 0 0" quat="1 0 0 0" material="dark" />
+        <geom name="robu_body_g9" type="mesh" mesh="robu_ref_robu_esp32" pos="0 0 0" quat="1 0 0 0" material="dark" />
+        <geom name="robu_body_g0_collision" class="collision" type="box" size="0.033 0.0406 0.047" pos="-0 0.0024 0.033" quat="0 -0.707107 -0 0.707107" />
+        <geom name="robu_body_g10_collision" class="collision" type="box" size="0.00211293 0.023876 0.0249858" pos="-0.00110328 0.000205531 0.072891" quat="0.455333 0.541066 0.45527 -0.54097" />
+        <geom name="robu_body_g11_collision" class="collision" type="box" size="0.0043866 0.03 0.039" pos="2.87389e-18 5.9556e-19 0.0663866" quat="2.16489e-17 0.707107 -2.16489e-17 -0.707107" />
+        <geom name="robu_body_g3_collision" class="collision" type="box" size="0.00525 0.0099015 0.0099942" pos="0.0272 -6.92038e-20 0.07575" quat="0.5 -0.5 0.5 0.5" />
+        <geom name="robu_body_g4_collision" class="collision" type="capsule" size="0.0116896 0.0142436" pos="-0.0559975 0.000944351 0.0380762" quat="0.999432 0.0337116 -6.22297e-17 -3.2663e-17" />
+        <geom name="robu_body_g5_collision" class="collision" type="capsule" size="0.0117038 0.0142199" pos="0.0559975 1.21776e-19 0.037985" quat="0 9.18485e-17 1 0" />
+        <geom name="robu_body_g60_collision" class="collision" type="box" size="0.00249707 0.00440009 0.0343213" pos="-0.0238381 0.0455009 0.0371003" quat="-0.184062 -0.678913 0.687101 0.18191" />
+        <geom name="robu_body_g61_collision" class="collision" type="box" size="0.00309846 0.00409723 0.0168348" pos="0.00458452 0.0455016 0.0863286" quat="0.688951 0.181408 0.184603 0.677023" />
+        <geom name="robu_body_g62_collision" class="collision" type="box" size="0.00283894 0.00751121 0.00948066" pos="-0.00526442 0.0455008 0.0692867" quat="0.0318184 0.86544 -0.0183704 0.499664" />
+        <body name="robu_head" pos="0 0 0.0715" quat="1 0 0 0">
+          <inertial pos="6.59682091e-15 -0.00552817743 0.064840417" mass="0.188815" fullinertia="0.00038200159 0.000416151554 0.000383458764 4.49262607e-17 -2.88918253e-17 -2.96820422e-06" />
+          <joint name="robu_neck_yaw" axis="0 0 1" range="-1.57079633 1.57079633" />
+          <geom name="robu_head_g0" type="mesh" mesh="robu_06_neck_gear" pos="0 0 0" quat="1 0 0 0" material="print" />
+          <geom name="robu_head_g1" type="mesh" mesh="robu_08_head" pos="0 0 0" quat="1 0 0 0" material="print" />
+          <geom name="robu_head_g2" type="mesh" mesh="robu_09_head_back_cover" pos="0 0 0" quat="1 0 0 0" material="print" />
+          <geom name="robu_head_g3" type="mesh" mesh="robu_10a_face_dual_round" pos="0 0 0" quat="1 0 0 0" material="dark" />
+          <geom name="robu_head_g4" type="mesh" mesh="robu_11a_cam_carrier_picam" pos="0 0 0" quat="1 0 0 0" material="print" />
+          <geom name="robu_head_g5" type="mesh" mesh="robu_12_crest" pos="0 0 0" quat="1 0 0 0" material="gold" />
+          <geom name="robu_head_g6" type="mesh" mesh="robu_ref_picam3" pos="0 0 0" quat="1 0 0 0" material="dark" />
+          <geom name="robu_head_g7" type="mesh" mesh="robu_ref_round_displays" pos="0 0 0" quat="1 0 0 0" material="dark" />
+          <geom name="robu_head_g00_collision" class="collision" type="box" size="0.00223328 0.0279218 0.0280001" pos="2.174e-08 1.63438e-09 0.0112692" quat="-0.105387 0.69924 -0.105393 -0.699178" />
+          <geom name="robu_head_g01_collision" class="collision" type="box" size="0.00277995 0.0189568 0.0189568" pos="3.38197e-08 1.67382e-08 0.00625301" quat="0.521342 -0.477716 -0.521336 -0.477702" />
+          <geom name="robu_head_g02_collision" class="collision" type="box" size="0.00649258 0.0149093 0.0149521" pos="1.32888e-06 1.24499e-06 -0.00301674" quat="0.658007 -0.25836 0.658446 0.258311" />
+          <geom name="robu_head_g1_collision" class="collision" type="box" size="0.0451567 0.0570629 0.065" pos="1.38504e-19 -0.00145535 0.069368" quat="0.508089 0.491778 0.508089 0.491778" />
+          <geom name="robu_head_g50_collision" class="collision" type="box" size="0.0015 0.0159502 0.0279697" pos="1.18305e-18 -0.047 0.142668" quat="-0.5 -0.5 0.5 0.5" />
+          <geom name="robu_head_g51_collision" class="collision" type="box" size="0.00139825 0.005 0.007" pos="-5.80394e-20 -0.0500518 0.1215" quat="-0.5 -0.5 0.5 0.5" />
+          <geom name="robu_head_g52_collision" class="collision" type="box" size="0.00157334 0.00197513 0.0124294" pos="1.69411e-05 -0.047071 0.118476" quat="0.499682 0.500318 0.499735 0.500265" />
+          <geom name="robu_head_g53_collision" class="collision" type="box" size="0.00157633 0.00313043 0.0207124" pos="6.39124e-07 -0.0470758 0.123585" quat="0.499958 0.500042 0.499952 0.500048" />
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="legR_shoulder_pan" joint="legR_shoulder_pan" class="sts3215" />
+    <position name="legR_shoulder_lift" joint="legR_shoulder_lift" class="sts3215" />
+    <position name="legR_elbow_flex" joint="legR_elbow_flex" class="sts3215" />
+    <position name="legR_wrist_flex" joint="legR_wrist_flex" class="sts3215" />
+    <position name="legR_wrist_roll" joint="legR_wrist_roll" class="sts3215" />
+    <position name="legR_gripper" joint="legR_gripper" class="sts3215" />
+    <position name="legL_shoulder_pan" joint="legL_shoulder_pan" class="sts3215" />
+    <position name="legL_shoulder_lift" joint="legL_shoulder_lift" class="sts3215" />
+    <position name="legL_elbow_flex" joint="legL_elbow_flex" class="sts3215" />
+    <position name="legL_wrist_flex" joint="legL_wrist_flex" class="sts3215" />
+    <position name="legL_wrist_roll" joint="legL_wrist_roll" class="sts3215" />
+    <position name="legL_gripper" joint="legL_gripper" class="sts3215" />
+    <position name="robu_neck_yaw" joint="robu_neck_yaw" kp="2" kv="0.05" forcerange="-0.2 0.2" />
+  </actuator>
+  <keyframe>
+    <key name="stance" qpos="0 0 -0.01 1 0 0 0 -0.00034906585 1.33971473 -0.884707398 -0.455007336 -1.52087991 0.00034906585 -0.00034906585 -1.3400638 0.885230997 0.454832803 1.52087991 0.00034906585 0" ctrl="-0.00034906585 1.33971473 -0.884707398 -0.455007336 -1.52087991 0.00034906585 -0.00034906585 -1.3400638 0.885230997 0.454832803 1.52087991 0.00034906585 0" />
+  </keyframe>
+</mujoco>

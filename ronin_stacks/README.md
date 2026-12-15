@@ -7,7 +7,8 @@
 | Robu + legs | ronin_biped.urdf | ronin_biped.xml | `pelvis` (floating) | stance |
 | Humanoid v0.7.3r | ronin_humanoid.urdf | ronin_humanoid.xml | `pelvis` (floating) | stance_walk_arms, stance_relaxed_arms |
 
-Open in MuJoCo: `python -m mujoco.viewer --mjcf=ronin_humanoid.xml`
+Open in MuJoCo: `python joint_sliders.py --stack humanoid`, or `python -m mujoco.viewer --mjcf=ronin_humanoid_scene.xml`
+and then load keyframe 0. Setup and all commands are in the top-level [README](../README.md).
 URDF meshes are referenced as `meshes/<name>.stl` (metres), relative to the URDF file.
 
 ## Modules and twist-locks
@@ -31,5 +32,6 @@ In the MJCF, each lock is a site with the same name.
 - Printed-part masses are volume x 1.24 g/cm3 x 0.583. That fill factor was matched to the README's 3.94 kg for v0.7.1.
   The electronics use typical masses.
 - MuJoCo servo model: STS3215 joint damping, friction and armature, position gains kp 998 and kv 2.73,
-  and a 2.94 N m (30 kg cm, 12 V stall) limit. Only the soles (70 x 150 mm boxes) collide with the floor.
+  and a 2.94 N m (30 kg cm, 12 V stall) limit. In ronin_<stack>.xml only the soles (70 x 150 mm boxes) collide.
+  For whole-body collision use ronin_<stack>_scene.xml (made by build_collision.py); see ../README.md.
 - stack_builder.py regenerates everything. It needs the STEP tessellations and the SO-ARM100 repo, and its paths are hard-coded.

@@ -1,0 +1,942 @@
+<?xml version="1.0"?>
+<robot name="ronin_biped">
+  <material name="print">
+    <color rgba="0.82 0.8 0.74 1" />
+  </material>
+  <material name="servo">
+    <color rgba="0.12 0.12 0.12 1" />
+  </material>
+  <material name="navy">
+    <color rgba="0.12 0.17 0.38 1" />
+  </material>
+  <material name="gold">
+    <color rgba="0.78 0.6 0.15 1" />
+  </material>
+  <material name="dark">
+    <color rgba="0.18 0.18 0.2 1" />
+  </material>
+  <link name="pelvis">
+    <inertial>
+      <origin xyz="-3.45826714e-21 -0.00981297698 0.427155642" rpy="0 0 0" />
+      <mass value="0.458492" />
+      <inertia ixx="0.000958707" iyy="0.00247377" izz="0.00254734" ixy="-8.47355e-23" ixz="1.68356e-22" iyz="4.4793e-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/legs_pelvis.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/legs_hip_armour.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/legs_ref_bus_imu.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision name="pelvis_g00_collision">
+      <origin xyz="0 0.0332988 0.4246" rpy="1.5708 0 1.5708" />
+      <geometry>
+        <box size="0.0334026 0.108 0.2388" />
+      </geometry>
+    </collision>
+    <collision name="pelvis_g01_collision">
+      <origin xyz="-1.01325e-18 -0.0227039 0.469831" rpy="3.14159 1.5708 0" />
+      <geometry>
+        <box size="0.017539 0.0785922 0.17" />
+      </geometry>
+    </collision>
+    <collision name="pelvis_g02_collision">
+      <origin xyz="-9.88958e-07 -0.00570616 0.436739" rpy="1.5708 0 -1.57085" />
+      <geometry>
+        <box size="0.0445962 0.0486314 0.171301" />
+      </geometry>
+    </collision>
+    <collision name="pelvis_g1_collision">
+      <origin xyz="4.09213e-19 -0.064 0.4466" rpy="-1.5708 0 1.5708" />
+      <geometry>
+        <box size="0.004 0.04 0.152" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="legR_base">
+    <inertial>
+      <origin xyz="0.0137179 -5.19711e-05 0.0334843" rpy="0 0 0" />
+      <mass value="0.0583" />
+      <inertia ixx="0.000114686" iyy="0.000136117" izz="0.000130364" ixy="-4.59787e-07" ixz="4.97151e-06" iyz="9.75275e-08" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.00636471 -9.94414e-05 -0.0024" rpy="1.57079633 0 1.57079633" />
+      <geometry>
+        <mesh filename="meshes/base_motor_holder_so101_v1.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="0.0263353 -8.97657e-09 0.0437" rpy="-5.71022e-16 0 1.225816e-15" />
+      <geometry>
+        <mesh filename="meshes/sts3215_03a_v1.stl" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <collision name="legR_base_g00_collision">
+      <origin xyz="-0.0102247 -3.7065e-05 0.0514" rpy="3.12886 1.57074 -1.55807" />
+      <geometry>
+        <box size="0.0314022 0.0349498 0.045364" />
+      </geometry>
+    </collision>
+    <collision name="legR_base_g01_collision">
+      <origin xyz="0.0300796 0.00282656 0.0461667" rpy="1.5772 -1.57041 0.0376555" />
+      <geometry>
+        <box size="0.0209512 0.0465982 0.0466694" />
+      </geometry>
+    </collision>
+    <collision name="legR_base_g1_collision">
+      <origin xyz="0.0263277 3.29691e-07 0.0439095" rpy="1.53485 0.00157425 1.5708" />
+      <geometry>
+        <box size="0.0248454 0.0391784 0.0464068" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fixed_pelvis_legR_base" type="fixed">
+    <parent link="pelvis" />
+    <child link="legR_base" />
+    <origin xyz="0.0633 0.0416 0.4366" rpy="1.57079633 1.57079633 0" />
+  </joint>
+  <link name="legR_shoulder">
+    <inertial>
+      <origin xyz="-0.0307604 -1.66727e-05 -0.0252713" rpy="0 0 0" />
+      <mass value="0.100006" />
+      <inertia ixx="8.3759e-05" iyy="8.10403e-05" izz="2.39783e-05" ixy="7.55525e-08" ixz="-1.16342e-06" iyz="1.54663e-07" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.0303992 0.000422241 -0.0417" rpy="1.57079633 1.57079633 0" />
+      <geometry>
+        <mesh filename="meshes/sts3215_03a_v1.stl" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual>
+      <origin xyz="-0.0675992 -0.000177759 0.0158499" rpy="1.57079633 -1.57079633 0" />
+      <geometry>
+        <mesh filename="meshes/motor_holder_so101_base_v1.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="0.0122008 2.22413e-05 0.0464" rpy="-1.57079633 0 0" />
+      <geometry>
+        <mesh filename="meshes/rotation_pitch_so101_v1.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <collision name="legR_shoulder_so101_0_collision">
+      <origin xyz="-0.030399 0.000422 -0.0387" rpy="1.5708 1.5708 0" />
+      <geometry>
+        <box size="0.046 0.03 0.02" />
+      </geometry>
+    </collision>
+    <collision name="legR_shoulder_so101_1_collision">
+      <origin xyz="-0.025 0 0" rpy="1.5708 -1.5708 0" />
+      <geometry>
+        <box size="0.076 0.05 0.04" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="legR_shoulder_pan" type="revolute">
+    <parent link="legR_base" />
+    <child link="legR_shoulder" />
+    <origin xyz="0.0388353 -8.97657e-09 0.0624" rpy="3.14159265 -6.66133815e-16 -3.14159265" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.91986" upper="1.91986" effort="2.94" velocity="4.7" />
+  </joint>
+  <link name="legR_upper_arm">
+    <inertial>
+      <origin xyz="-0.0898471 -0.00838224 0.0184089" rpy="0 0 0" />
+      <mass value="0.103" />
+      <inertia ixx="4.08002e-05" iyy="0.000147318" izz="0.000142487" ixy="-1.97819e-05" ixz="-4.03016e-08" iyz="8.97326e-09" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.11257 -0.0155 0.0187" rpy="-3.14159265 6.66133815e-16 -1.57079633" />
+      <geometry>
+        <mesh filename="meshes/sts3215_03a_v1.stl" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual>
+      <origin xyz="-0.065085 0.012 0.0182" rpy="3.14159265 0 0" />
+      <geometry>
+        <mesh filename="meshes/upper_arm_so101_v1.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <collision name="legR_upper_arm_so101_0_collision">
+      <origin xyz="-0.06 0 0.02" rpy="3.14159 0 -1.5708" />
+      <geometry>
+        <box size="0.02 0.14 0.06" />
+      </geometry>
+    </collision>
+    <collision name="legR_upper_arm_so101_1_collision">
+      <origin xyz="-0.12 -0.014 0.0182" rpy="3.14159 0 0" />
+      <geometry>
+        <box size="0.02 0.04 0.03" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="legR_shoulder_lift" type="revolute">
+    <parent link="legR_shoulder" />
+    <child link="legR_upper_arm" />
+    <origin xyz="-0.0303992 -0.0182778 -0.0542" rpy="-1.57079633 -1.57079633 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.74533" upper="1.74533" effort="2.94" velocity="4.7" />
+  </joint>
+  <link name="legR_lower_arm">
+    <inertial>
+      <origin xyz="-0.0980701 0.00324376 0.0182831" rpy="0 0 0" />
+      <mass value="0.104" />
+      <inertia ixx="2.87438e-05" iyy="0.000159844" izz="0.00014529" ixy="7.41152e-06" ixz="1.26409e-06" iyz="-4.90188e-08" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.0648499 -0.032 0.0182" rpy="3.14159265 0 0" />
+      <geometry>
+        <mesh filename="meshes/under_arm_so101_v1.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="-0.0648499 -0.032 0.018" rpy="-3.14159265 -1.33226763e-15 3.77475828e-15" />
+      <geometry>
+        <mesh filename="meshes/motor_holder_so101_wrist_v1.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="-0.1224 0.0052 0.0187" rpy="-3.14159265 1.55431223e-15 3.14159265" />
+      <geometry>
+        <mesh filename="meshes/sts3215_03a_v1.stl" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <collision name="legR_lower_arm_so101_0_collision">
+      <origin xyz="-0.05 0 0.0182" rpy="3.14159 0 0" />
+      <geometry>
+        <box size="0.14 0.02 0.06" />
+      </geometry>
+    </collision>
+    <collision name="legR_lower_arm_so101_1_collision">
+      <origin xyz="-0.125 0.005 0.018" rpy="3.14159 0 0" />
+      <geometry>
+        <box size="0.046 0.026 0.036" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="legR_elbow_flex" type="revolute">
+    <parent link="legR_upper_arm" />
+    <child link="legR_lower_arm" />
+    <origin xyz="-0.11257 -0.028 1.73763e-16" rpy="-1.11022302e-16 2.22044605e-16 1.57079633" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.69" upper="1.69" effort="2.94" velocity="4.7" />
+  </joint>
+  <link name="legR_wrist">
+    <inertial>
+      <origin xyz="-0.000103312 -0.0386143 0.0281156" rpy="0 0 0" />
+      <mass value="0.079" />
+      <inertia ixx="3.68263e-05" iyy="2.5391e-05" izz="2.1e-05" ixy="1.7893e-08" ixz="-5.28128e-08" iyz="3.6412e-06" />
+    </inertial>
+    <visual>
+      <origin xyz="8.32667e-17 -0.0424 0.0306" rpy="1.57079633 1.57079633 0" />
+      <geometry>
+        <mesh filename="meshes/sts3215_03a_no_horn_v1.stl" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual>
+      <origin xyz="0 -0.028 0.0181" rpy="-1.57079633 -1.57079633 0" />
+      <geometry>
+        <mesh filename="meshes/wrist_roll_pitch_so101_v2.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <collision name="legR_wrist_so101_0_collision">
+      <origin xyz="0 -0.0424 0.0256" rpy="1.5708 1.5708 0" />
+      <geometry>
+        <box size="0.058 0.03 0.036" />
+      </geometry>
+    </collision>
+    <collision name="legR_wrist_so101_1_collision">
+      <origin xyz="0 -0.02 0.0191" rpy="-1.5708 -1.5708 0" />
+      <geometry>
+        <box size="0.054 0.02 0.06" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="legR_wrist_flex" type="revolute">
+    <parent link="legR_lower_arm" />
+    <child link="legR_wrist" />
+    <origin xyz="-0.1349 0.0052 3.62355e-17" rpy="2.55351296e-15 2.22044605e-16 -1.57079633" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.65806" upper="1.65806" effort="2.94" velocity="4.7" />
+  </joint>
+  <link name="legR_gripper">
+    <inertial>
+      <origin xyz="0.00152909176 -6.23864817e-05 -0.024635725" rpy="0 0 0" />
+      <mass value="0.105485" />
+      <inertia ixx="3.21195e-05" iyy="5.01926e-05" izz="4.21638e-05" ixy="-1.34402e-07" ixz="-6.09523e-06" iyz="3.23814e-08" />
+    </inertial>
+    <visual>
+      <origin xyz="0.0077 0.0001 -0.0234" rpy="-1.57079633 1.13242749e-14 6.77236045e-15" />
+      <geometry>
+        <mesh filename="meshes/sts3215_03a_v1.stl" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/legs_ankle_housing_R.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <collision name="legR_gripper_g0_collision">
+      <origin xyz="0.00769244 0.000309462 -0.0234003" rpy="1.53485 1.56922 -1.5708" />
+      <geometry>
+        <box size="0.0248454 0.0391784 0.0464068" />
+      </geometry>
+    </collision>
+    <collision name="legR_gripper_g1_collision">
+      <origin xyz="0.00772033 -0.00150975 -0.0220411" rpy="0.00123691 1.5708 0" />
+      <geometry>
+        <box size="0.0336 0.0416 0.0514" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="legR_wrist_roll" type="revolute">
+    <parent link="legR_wrist" />
+    <child link="legR_gripper" />
+    <origin xyz="5.55112e-17 -0.0611 0.0181" rpy="1.57079633 0.0486795149 3.14159265" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.74385" upper="2.84121" effort="2.94" velocity="4.7" />
+  </joint>
+  <link name="legR_moving_jaw_so101_v1">
+    <inertial>
+      <origin xyz="-0.00141035605 -0.0139372961 0.0188980745" rpy="0 0 0" />
+      <mass value="0.0727181" />
+      <inertia ixx="0.000134659" iyy="0.000140696" izz="4.43139e-05" ixy="-3.57861e-07" ixz="-5.01438e-09" iyz="-2.26851e-08" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/legs_foot_R.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision name="sole_R_collision">
+      <origin xyz="-0.00137783 -0.0309911 0.0188235" rpy="1.5708 0.0012369 3.14159" />
+      <geometry>
+        <box size="0.0701 0.1501 0.005" />
+      </geometry>
+    </collision>
+    <collision name="foot_R0_collision">
+      <origin xyz="4.50535e-05 -0.0059435 0.000325123" rpy="1.56515 1.56956 -0.00565016" />
+      <geometry>
+        <box size="0.0124002 0.0300002 0.0357376" />
+      </geometry>
+    </collision>
+    <collision name="foot_R1_collision">
+      <origin xyz="-0.00137783 -0.0286494 0.0188235" rpy="3.14035 -2.65306e-06 1.5708" />
+      <geometry>
+        <box size="0.00958376 0.0700004 0.15" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="legR_gripper" type="revolute">
+    <parent link="legR_gripper" />
+    <child link="legR_moving_jaw_so101_v1" />
+    <origin xyz="0.0202 0.0188 -0.0234" rpy="1.57079633 -5.24282746e-08 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.244346" upper="0.418879" effort="2.94" velocity="4.7" />
+  </joint>
+  <link name="legL_base">
+    <inertial>
+      <origin xyz="-0.0137179 -5.19711e-05 0.0334843" rpy="0 0 0" />
+      <mass value="0.0583" />
+      <inertia ixx="0.000114686" iyy="0.000136117" izz="0.000130364" ixy="4.59787e-07" ixz="-4.97151e-06" iyz="9.75275e-08" />
+    </inertial>
+    <visual>
+      <origin xyz="0.00636471 -9.94414e-05 -0.0024" rpy="1.57079633 0 -1.57079633" />
+      <geometry>
+        <mesh filename="meshes/base_motor_holder_so101_v1_mir.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="-0.0263353 -8.97657e-09 0.0437" rpy="-5.71022e-16 2.22044605e-16 -1.225816e-15" />
+      <geometry>
+        <mesh filename="meshes/sts3215_03a_v1_mir.stl" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <collision name="legL_base_g00_collision">
+      <origin xyz="0.0105272 -1.72622e-05 0.0513999" rpy="1.53149 -1.57045 -3.14056" />
+      <geometry>
+        <box size="0.0314106 0.0348872 0.0456864" />
+      </geometry>
+    </collision>
+    <collision name="legL_base_g01_collision">
+      <origin xyz="-0.0297258 0.00354166 0.0461436" rpy="1.5711 -1.56996 1.49298" />
+      <geometry>
+        <box size="0.0209242 0.0465828 0.0476682" />
+      </geometry>
+    </collision>
+    <collision name="legL_base_g1_collision">
+      <origin xyz="-0.0263277 3.30321e-07 0.0439095" rpy="1.53486 -0.00157723 -1.57079" />
+      <geometry>
+        <box size="0.0248454 0.0391786 0.0464066" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fixed_pelvis_legL_base" type="fixed">
+    <parent link="pelvis" />
+    <child link="legL_base" />
+    <origin xyz="-0.0633 0.0416 0.4366" rpy="1.57079633 -1.57079633 0" />
+  </joint>
+  <link name="legL_shoulder">
+    <inertial>
+      <origin xyz="0.0307604 -1.66727e-05 -0.0252713" rpy="0 0 0" />
+      <mass value="0.100006" />
+      <inertia ixx="8.3759e-05" iyy="8.10403e-05" izz="2.39783e-05" ixy="-7.55525e-08" ixz="1.16342e-06" iyz="1.54663e-07" />
+    </inertial>
+    <visual>
+      <origin xyz="0.0303992 0.000422241 -0.0417" rpy="1.57079633 -1.57079633 0" />
+      <geometry>
+        <mesh filename="meshes/sts3215_03a_v1_mir.stl" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual>
+      <origin xyz="0.0675992 -0.000177759 0.0158499" rpy="1.57079633 1.57079633 0" />
+      <geometry>
+        <mesh filename="meshes/motor_holder_so101_base_v1_mir.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="-0.0122008 2.22413e-05 0.0464" rpy="-1.57079633 0 0" />
+      <geometry>
+        <mesh filename="meshes/rotation_pitch_so101_v1_mir.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <collision name="legL_shoulder_so101_0_collision">
+      <origin xyz="0.030399 0.000422 -0.0387" rpy="1.5708 -1.5708 0" />
+      <geometry>
+        <box size="0.046 0.03 0.02" />
+      </geometry>
+    </collision>
+    <collision name="legL_shoulder_so101_1_collision">
+      <origin xyz="0.025 0 0" rpy="1.5708 1.5708 0" />
+      <geometry>
+        <box size="0.076 0.05 0.04" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="legL_shoulder_pan" type="revolute">
+    <parent link="legL_base" />
+    <child link="legL_shoulder" />
+    <origin xyz="-0.0388353 -8.97657e-09 0.0624" rpy="3.14159265 8.8817842e-16 3.14159265" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.91986" upper="1.91986" effort="2.94" velocity="4.7" />
+  </joint>
+  <link name="legL_upper_arm">
+    <inertial>
+      <origin xyz="0.0898471 -0.00838224 0.0184089" rpy="0 0 0" />
+      <mass value="0.103" />
+      <inertia ixx="4.08002e-05" iyy="0.000147318" izz="0.000142487" ixy="1.97819e-05" ixz="4.03016e-08" iyz="8.97326e-09" />
+    </inertial>
+    <visual>
+      <origin xyz="0.11257 -0.0155 0.0187" rpy="-3.14159265 -2.22044605e-16 1.57079633" />
+      <geometry>
+        <mesh filename="meshes/sts3215_03a_v1_mir.stl" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual>
+      <origin xyz="0.065085 0.012 0.0182" rpy="3.14159265 0 0" />
+      <geometry>
+        <mesh filename="meshes/upper_arm_so101_v1_mir.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <collision name="legL_upper_arm_so101_0_collision">
+      <origin xyz="0.06 0 0.02" rpy="3.14159 0 1.5708" />
+      <geometry>
+        <box size="0.02 0.14 0.06" />
+      </geometry>
+    </collision>
+    <collision name="legL_upper_arm_so101_1_collision">
+      <origin xyz="0.12 -0.014 0.0182" rpy="3.14159 0 0" />
+      <geometry>
+        <box size="0.02 0.04 0.03" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="legL_shoulder_lift" type="revolute">
+    <parent link="legL_shoulder" />
+    <child link="legL_upper_arm" />
+    <origin xyz="0.0303992 -0.0182778 -0.0542" rpy="-1.57079633 1.57079633 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.74533" upper="1.74533" effort="2.94" velocity="4.7" />
+  </joint>
+  <link name="legL_lower_arm">
+    <inertial>
+      <origin xyz="0.0980701 0.00324376 0.0182831" rpy="0 0 0" />
+      <mass value="0.104" />
+      <inertia ixx="2.87438e-05" iyy="0.000159844" izz="0.00014529" ixy="-7.41152e-06" ixz="-1.26409e-06" iyz="-4.90188e-08" />
+    </inertial>
+    <visual>
+      <origin xyz="0.0648499 -0.032 0.0182" rpy="3.14159265 0 0" />
+      <geometry>
+        <mesh filename="meshes/under_arm_so101_v1_mir.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="0.0648499 -0.032 0.018" rpy="-3.14159265 1.33226763e-15 -3.99680289e-15" />
+      <geometry>
+        <mesh filename="meshes/motor_holder_so101_wrist_v1_mir.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="0.1224 0.0052 0.0187" rpy="-3.14159265 -1.33226763e-15 -3.14159265" />
+      <geometry>
+        <mesh filename="meshes/sts3215_03a_v1_mir.stl" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <collision name="legL_lower_arm_so101_0_collision">
+      <origin xyz="0.05 0 0.0182" rpy="3.14159 0 0" />
+      <geometry>
+        <box size="0.14 0.02 0.06" />
+      </geometry>
+    </collision>
+    <collision name="legL_lower_arm_so101_1_collision">
+      <origin xyz="0.125 0.005 0.018" rpy="3.14159 0 0" />
+      <geometry>
+        <box size="0.046 0.026 0.036" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="legL_elbow_flex" type="revolute">
+    <parent link="legL_upper_arm" />
+    <child link="legL_lower_arm" />
+    <origin xyz="0.11257 -0.028 1.73763e-16" rpy="0 -2.22044605e-16 -1.57079633" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.69" upper="1.69" effort="2.94" velocity="4.7" />
+  </joint>
+  <link name="legL_wrist">
+    <inertial>
+      <origin xyz="0.000103312 -0.0386143 0.0281156" rpy="0 0 0" />
+      <mass value="0.079" />
+      <inertia ixx="3.68263e-05" iyy="2.5391e-05" izz="2.1e-05" ixy="-1.7893e-08" ixz="5.28128e-08" iyz="3.6412e-06" />
+    </inertial>
+    <visual>
+      <origin xyz="-8.32667e-17 -0.0424 0.0306" rpy="1.57079633 -1.57079633 0" />
+      <geometry>
+        <mesh filename="meshes/sts3215_03a_no_horn_v1_mir.stl" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual>
+      <origin xyz="0 -0.028 0.0181" rpy="-1.57079633 1.57079633 0" />
+      <geometry>
+        <mesh filename="meshes/wrist_roll_pitch_so101_v2_mir.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <collision name="legL_wrist_so101_0_collision">
+      <origin xyz="-0 -0.0424 0.0256" rpy="1.5708 -1.5708 0" />
+      <geometry>
+        <box size="0.058 0.03 0.036" />
+      </geometry>
+    </collision>
+    <collision name="legL_wrist_so101_1_collision">
+      <origin xyz="-0 -0.02 0.0191" rpy="-1.5708 1.5708 0" />
+      <geometry>
+        <box size="0.054 0.02 0.06" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="legL_wrist_flex" type="revolute">
+    <parent link="legL_lower_arm" />
+    <child link="legL_wrist" />
+    <origin xyz="0.1349 0.0052 3.62355e-17" rpy="2.55351296e-15 -2.22044605e-16 1.57079633" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.65806" upper="1.65806" effort="2.94" velocity="4.7" />
+  </joint>
+  <link name="legL_gripper">
+    <inertial>
+      <origin xyz="-0.00152909176 -6.23864817e-05 -0.024635725" rpy="0 0 0" />
+      <mass value="0.105485" />
+      <inertia ixx="3.21195e-05" iyy="5.01926e-05" izz="4.21638e-05" ixy="1.34402e-07" ixz="6.09523e-06" iyz="3.23814e-08" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.0077 0.0001 -0.0234" rpy="-1.57079633 -1.13242749e-14 -6.66133815e-15" />
+      <geometry>
+        <mesh filename="meshes/sts3215_03a_v1_mir.stl" />
+      </geometry>
+      <material name="servo" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/legs_ankle_housing_L.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <collision name="legL_gripper_g0_collision">
+      <origin xyz="-0.0077 0.0005 -0.0234" rpy="0 -1.5708 0" />
+      <geometry>
+        <box size="0.0248 0.0396 0.0454" />
+      </geometry>
+    </collision>
+    <collision name="legL_gripper_g1_collision">
+      <origin xyz="-0.00772033 -0.00150975 -0.0220411" rpy="3.14036 1.5708 0" />
+      <geometry>
+        <box size="0.0336 0.0416 0.0514" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="legL_wrist_roll" type="revolute">
+    <parent link="legL_wrist" />
+    <child link="legL_gripper" />
+    <origin xyz="-5.55112e-17 -0.0611 0.0181" rpy="1.57079633 -0.0486795149 3.14159265" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.84121" upper="2.74385" effort="2.94" velocity="4.7" />
+  </joint>
+  <link name="legL_moving_jaw_so101_v1">
+    <inertial>
+      <origin xyz="0.00141035605 -0.0139372961 0.0188980745" rpy="0 0 0" />
+      <mass value="0.0727181" />
+      <inertia ixx="0.000134659" iyy="0.000140696" izz="4.43139e-05" ixy="3.57861e-07" ixz="5.01438e-09" iyz="-2.26851e-08" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/legs_foot_L.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision name="sole_L_collision">
+      <origin xyz="0.00137783 -0.0309911 0.0188235" rpy="1.5708 -0.0012369 -3.14159" />
+      <geometry>
+        <box size="0.0701 0.1501 0.005" />
+      </geometry>
+    </collision>
+    <collision name="foot_L0_collision">
+      <origin xyz="-4.50197e-05 -0.00586538 0.000325226" rpy="1.57079 -1.56959 -3e-06" />
+      <geometry>
+        <box size="0.012401 0.0300004 0.0355814" />
+      </geometry>
+    </collision>
+    <collision name="foot_L1_collision">
+      <origin xyz="0.00137782 -0.0285505 0.0188235" rpy="0.00120879 -2.26896e-09 1.5708" />
+      <geometry>
+        <box size="0.00978134 0.0700032 0.150001" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="legL_gripper" type="revolute">
+    <parent link="legL_gripper" />
+    <child link="legL_moving_jaw_so101_v1" />
+    <origin xyz="-0.0202 0.0188 -0.0234" rpy="1.57079633 5.24282746e-08 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.418879" upper="0.244346" effort="2.94" velocity="4.7" />
+  </joint>
+  <link name="robu_body">
+    <inertial>
+      <origin xyz="0.00242000962 -0.000788693731 0.0441052487" rpy="0 0 0" />
+      <mass value="0.140016" />
+      <inertia ixx="0.000150406" iyy="0.000213345" izz="0.000181035" ixy="2.87069e-06" ixz="-6.73578e-06" iyz="-7.09001e-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_03_body.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_04_body_lid.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_05_bearing_collar.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_07_pan_pinion.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_13_arm_left.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_14_arm_right.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_15_katana.stl" />
+      </geometry>
+      <material name="gold" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_ref_bearing_6806.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_ref_pan_servo.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_ref_robu_esp32.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision name="robu_body_g0_collision">
+      <origin xyz="-0 0.0024 0.033" rpy="3.14159 1.5708 0" />
+      <geometry>
+        <box size="0.066 0.0812 0.094" />
+      </geometry>
+    </collision>
+    <collision name="robu_body_g10_collision">
+      <origin xyz="-0.00110328 0.000205531 0.072891" rpy="1.86126 1.57063 0.11882" />
+      <geometry>
+        <box size="0.00422586 0.047752 0.0499716" />
+      </geometry>
+    </collision>
+    <collision name="robu_body_g11_collision">
+      <origin xyz="2.87389e-18 5.9556e-19 0.0663866" rpy="3.14159 1.5708 0" />
+      <geometry>
+        <box size="0.0087732 0.06 0.078" />
+      </geometry>
+    </collision>
+    <collision name="robu_body_g3_collision">
+      <origin xyz="0.0272 -6.92038e-20 0.07575" rpy="-1.5708 1.5708 0" />
+      <geometry>
+        <box size="0.0105 0.019803 0.0199884" />
+      </geometry>
+    </collision>
+    <collision name="robu_body_g4_collision_0">
+      <origin xyz="-0.0559975 0.000944351 0.0380762" rpy="0.067436 -2.22045e-16 -7.63278e-17" />
+      <geometry>
+        <cylinder radius="0.0116896" length="0.0284872" />
+      </geometry>
+    </collision>
+    <collision name="robu_body_g4_collision_1">
+      <origin xyz="-0.0559975 0.00190415 0.023865" rpy="0.067436 -2.22045e-16 -7.63278e-17" />
+      <geometry>
+        <sphere radius="0.0116896" />
+      </geometry>
+    </collision>
+    <collision name="robu_body_g4_collision_2">
+      <origin xyz="-0.0559975 -1.54519e-05 0.0522874" rpy="0.067436 -2.22045e-16 -7.63278e-17" />
+      <geometry>
+        <sphere radius="0.0116896" />
+      </geometry>
+    </collision>
+    <collision name="robu_body_g5_collision_0">
+      <origin xyz="0.0559975 1.21776e-19 0.037985" rpy="3.14159 0 3.14159" />
+      <geometry>
+        <cylinder radius="0.0117038" length="0.0284398" />
+      </geometry>
+    </collision>
+    <collision name="robu_body_g5_collision_1">
+      <origin xyz="0.0559975 1.21776e-19 0.0522049" rpy="3.14159 0 3.14159" />
+      <geometry>
+        <sphere radius="0.0117038" />
+      </geometry>
+    </collision>
+    <collision name="robu_body_g5_collision_2">
+      <origin xyz="0.0559975 1.21776e-19 0.0237651" rpy="3.14159 0 3.14159" />
+      <geometry>
+        <sphere radius="0.0117038" />
+      </geometry>
+    </collision>
+    <collision name="robu_body_g60_collision">
+      <origin xyz="-0.0238381 0.0455009 0.0371003" rpy="2.61809 -0.00593627 -1.58119" />
+      <geometry>
+        <box size="0.00499414 0.00880018 0.0686426" />
+      </geometry>
+    </collision>
+    <collision name="robu_body_g61_collision">
+      <origin xyz="0.00458452 0.0455016 0.0863286" rpy="0.523532 0.00873017 1.55567" />
+      <geometry>
+        <box size="0.00619692 0.00819446 0.0336696" />
+      </geometry>
+    </collision>
+    <collision name="robu_body_g62_collision">
+      <origin xyz="-0.00526442 0.0455008 0.0692867" rpy="3.06809 -1.0472 1.20167e-07" />
+      <geometry>
+        <box size="0.00567788 0.0150224 0.0189613" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="twistlock_pelvis_robu" type="fixed">
+    <parent link="pelvis" />
+    <child link="robu_body" />
+    <origin xyz="0 -0.011 0.4726" rpy="0 0 0" />
+  </joint>
+  <link name="robu_head">
+    <inertial>
+      <origin xyz="6.59682091e-15 -0.00552817743 0.064840417" rpy="0 0 0" />
+      <mass value="0.188815" />
+      <inertia ixx="0.000382002" iyy="0.000416152" izz="0.000383459" ixy="4.49263e-17" ixz="-2.88918e-17" iyz="-2.9682e-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_06_neck_gear.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_08_head.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_09_head_back_cover.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_10a_face_dual_round.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_11a_cam_carrier_picam.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_12_crest.stl" />
+      </geometry>
+      <material name="gold" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_ref_picam3.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_ref_round_displays.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision name="robu_head_g00_collision">
+      <origin xyz="2.174e-08 1.63438e-09 0.0112692" rpy="-3.08847 1.57071 -0.246075" />
+      <geometry>
+        <box size="0.00446656 0.0558436 0.0560002" />
+      </geometry>
+    </collision>
+    <collision name="robu_head_g01_collision">
+      <origin xyz="3.38197e-08 1.67382e-08 0.00625301" rpy="-1.90766 -1.57077 0.42415" />
+      <geometry>
+        <box size="0.0055599 0.0379136 0.0379136" />
+      </geometry>
+    </collision>
+    <collision name="robu_head_g02_collision">
+      <origin xyz="1.32888e-06 1.24499e-06 -0.00301674" rpy="2.87875 1.57017 -2.65644" />
+      <geometry>
+        <box size="0.0129852 0.0298186 0.0299042" />
+      </geometry>
+    </collision>
+    <collision name="robu_head_g1_collision">
+      <origin xyz="1.38504e-19 -0.00145535 0.069368" rpy="1.5708 0.0326234 1.5708" />
+      <geometry>
+        <box size="0.0903134 0.114126 0.13" />
+      </geometry>
+    </collision>
+    <collision name="robu_head_g50_collision">
+      <origin xyz="1.18305e-18 -0.047 0.142668" rpy="1.5708 0 -1.5708" />
+      <geometry>
+        <box size="0.003 0.0319004 0.0559394" />
+      </geometry>
+    </collision>
+    <collision name="robu_head_g51_collision">
+      <origin xyz="-5.80394e-20 -0.0500518 0.1215" rpy="1.5708 0 -1.5708" />
+      <geometry>
+        <box size="0.0027965 0.01 0.014" />
+      </geometry>
+    </collision>
+    <collision name="robu_head_g52_collision">
+      <origin xyz="1.69411e-05 -0.047071 0.118476" rpy="1.5709 -0.001166 1.5708" />
+      <geometry>
+        <box size="0.00314668 0.00395026 0.0248588" />
+      </geometry>
+    </collision>
+    <collision name="robu_head_g53_collision">
+      <origin xyz="6.39124e-07 -0.0470758 0.123585" rpy="1.57078 -0.00018 1.5708" />
+      <geometry>
+        <box size="0.00315266 0.00626086 0.0414248" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="robu_neck_yaw" type="revolute">
+    <parent link="robu_body" />
+    <child link="robu_head" />
+    <origin xyz="0 0 0.0715" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.5708" upper="1.5708" effort="0.2" velocity="4.7" />
+  </joint>
+</robot>

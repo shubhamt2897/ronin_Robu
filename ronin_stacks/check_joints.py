@@ -1,142 +1,103 @@
-"""Joint checker for the Ronin MJCF models.
+"""Automatic joint sweep for any Ronin stack: every joint goes home -> max -> min -> home in turn.
 
-Usage (from the ronin_stacks folder, in an env with mujoco, e.g. humanoid_locomotion):
+    python check_joints.py                               # humanoid, pelvis pinned, all joints
+    python check_joints.py --stack desk_bimanual
+    python check_joints.py --joint legR_elbow_flex       # one joint only
+    python check_joints.py --free                        # floating stacks: stand on the floor
+    python check_joints.py --raw                         # original XML (soles-only collision)
+    python check_joints.py --list                        # print joints and limits, then exit
 
-    python check_joints.py                      # pinned in the air, sweeps every joint one by one
-    python check_joints.py --joint legR_elbow_flex   # sweep only this joint
-    python check_joints.py --manual             # no sweeping: drag the sliders in the viewer's
-                                                #   right-hand "Control" panel yourself
-    python check_joints.py --free               # not pinned: stands on the floor (gravity on)
-    python check_joints.py --model ronin_biped.xml
-
-Options:
-    --free       let the robot stand/fall instead of pinning the pelvis in the air
-    --collide    also make every mesh collide with the floor (not just the soles);
-                 robot-vs-robot self-collision stays off
-    --key NAME   start keyframe (default: first keyframe in the file)
-    --period S   seconds per joint sweep (default 4)
-    --list       just print all joints with ranges and exit
+The terminal prints the joint being swept and warns when it fails to reach its target
+(blocked by a collision, too weak against gravity, etc.). For hand control use joint_sliders.py.
 """
 
 import argparse
 import math
 import time
+from pathlib import Path
 
 import mujoco
 import mujoco.viewer
 import numpy as np
 
-
-def enable_floor_collision(m):
-    """Let every robot geom collide with the floor, without enabling self-collision.
-
-    Floor has contype=1, conaffinity=1. Robot geoms get contype=2, conaffinity=1:
-      robot-floor : floor.contype(1) & robot.conaffinity(1) -> collide
-      robot-robot : 2 & 1 = 0 both ways                    -> no contact
-    """
-    floor = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "floor")
-    for g in range(m.ngeom):
-        if g == floor or m.geom_bodyid[g] == 0:
-            continue
-        m.geom_contype[g] = 2
-        m.geom_conaffinity[g] = 1
-
-
-def joint_table(m):
-    """Hinge/slide joints that have a position actuator: (name, joint id, actuator id, lo, hi)."""
-    rows = []
-    for a in range(m.nu):
-        if m.actuator_trntype[a] != mujoco.mjtTrn.mjTRN_JOINT:
-            continue
-        j = m.actuator_trnid[a, 0]
-        lo, hi = m.jnt_range[j] if m.jnt_limited[j] else (-math.pi, math.pi)
-        rows.append((mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_JOINT, j), j, a, lo, hi))
-    return rows
+HERE = Path(__file__).resolve().parent
+STACKS = ["humanoid", "biped", "desk_bimanual", "desk_companion"]
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="ronin_humanoid.xml")
-    ap.add_argument("--joint", help="sweep only this joint")
-    ap.add_argument("--manual", action="store_true")
+    ap.add_argument("--stack", default="humanoid", choices=STACKS)
+    ap.add_argument("--joint")
     ap.add_argument("--free", action="store_true")
-    ap.add_argument("--collide", action="store_true")
-    ap.add_argument("--key")
-    ap.add_argument("--period", type=float, default=4.0)
+    ap.add_argument("--raw", action="store_true")
+    ap.add_argument("--key", help="start keyframe name (default: the first one)")
+    ap.add_argument("--period", type=float, default=4.0, help="seconds per joint")
     ap.add_argument("--list", action="store_true")
     args = ap.parse_args()
 
-    m = mujoco.MjModel.from_xml_path(args.model)
+    scene = HERE / f"ronin_{args.stack}_scene.xml"
+    path = HERE / f"ronin_{args.stack}.xml" if args.raw or not scene.exists() else scene
+    m = mujoco.MjModel.from_xml_path(str(path))
     d = mujoco.MjData(m)
-    joints = joint_table(m)
+
+    joints = []
+    for a in range(m.nu):
+        j = m.actuator_trnid[a, 0]
+        lo, hi = m.jnt_range[j] if m.jnt_limited[j] else (-math.pi, math.pi)
+        joints.append((mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_JOINT, j), m.jnt_qposadr[j], a, lo, hi))
 
     if args.list:
-        print(f"{'#':>2}  {'joint':28s} {'min(rad)':>9} {'max(rad)':>9} {'min(deg)':>9} {'max(deg)':>9}")
+        print(f"{path.name}\n{'#':>2}  {'joint':26s} {'min deg':>8} {'max deg':>8}")
         for i, (n, _, _, lo, hi) in enumerate(joints):
-            print(f"{i:2d}  {n:28s} {lo:9.3f} {hi:9.3f} {math.degrees(lo):9.1f} {math.degrees(hi):9.1f}")
+            print(f"{i:2d}  {n:26s} {math.degrees(lo):8.1f} {math.degrees(hi):8.1f}")
         return
 
-    if args.collide:
-        enable_floor_collision(m)
-
-    # Start from a keyframe (the viewer's default qpos0 collapses the robot).
-    if m.nkey:
-        k = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_KEY, args.key) if args.key else 0
+    k = 0
+    if args.key:
+        k = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_KEY, args.key)
         if k < 0:
-            raise SystemExit(f"no keyframe named {args.key!r}")
+            raise SystemExit(f"no keyframe {args.key!r}")
+    if m.nkey:
         mujoco.mj_resetDataKeyframe(m, d, k)
-        print(f"start pose: keyframe '{mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_KEY, k)}'")
-    home_ctrl = d.ctrl.copy()
-
-    has_free = m.njnt > 0 and m.jnt_type[0] == mujoco.mjtJoint.mjJNT_FREE
-    pin = has_free and not args.free
+    home = d.ctrl.copy()
+    floating = m.njnt > 0 and m.jnt_type[0] == mujoco.mjtJoint.mjJNT_FREE
+    pin = floating and not args.free
     if pin:
-        d.qpos[2] += 0.3  # lift so the legs can swing freely
+        d.qpos[2] += 0.25
     mujoco.mj_forward(m, d)
-    root_qpos = d.qpos[:7].copy()
+    root_q = d.qpos[:7].copy()
 
-    if args.joint:
-        sweep = [r for r in joints if r[0] == args.joint]
-        if not sweep:
-            raise SystemExit(f"unknown joint {args.joint!r}; run with --list")
-    else:
-        sweep = joints
-
-    print(f"pinned={pin}  collide_all_meshes={args.collide}  manual={args.manual}")
-    if args.manual:
-        print("Open the right panel -> 'Control' and drag the sliders.")
+    sweep = [j for j in joints if not args.joint or j[0] == args.joint]
+    if not sweep:
+        raise SystemExit(f"unknown joint {args.joint!r}; see --list")
+    print(f"model {path.name}  pinned={pin}")
 
     with mujoco.viewer.launch_passive(m, d) as v:
-        v.opt.geomgroup[3] = 1  # show the red sole collision boxes
+        v.opt.geomgroup[3] = 1
         v.opt.flags[mujoco.mjtVisFlag.mjVIS_CONTACTPOINT] = True
-        v.opt.flags[mujoco.mjtVisFlag.mjVIS_JOINT] = True
-
-        t0 = time.time()
-        current = -1
+        t0, cur, worst = time.time(), -1, 0.0
         while v.is_running():
-            step_start = time.time()
-            if not args.manual:
-                t = time.time() - t0
-                idx = int(t // args.period) % len(sweep)
-                name, j, a, lo, hi = sweep[idx]
-                if idx != current:
-                    current = idx
-                    d.ctrl[:] = home_ctrl
-                    print(f"[{idx + 1}/{len(sweep)}] {name:28s} range {math.degrees(lo):7.1f} .. {math.degrees(hi):7.1f} deg")
-                # home -> max -> min -> home over one period
-                phase = (t % args.period) / args.period
-                s = math.sin(2 * math.pi * phase)
-                home = float(np.clip(home_ctrl[a], lo, hi))
-                d.ctrl[a] = home + s * ((hi - home) if s > 0 else (home - lo))
-
+            ts = time.time()
+            t = ts - t0
+            idx = int(t // args.period) % len(sweep)
+            name, adr, a, lo, hi = sweep[idx]
+            if idx != cur:
+                if cur >= 0 and worst > math.radians(5):
+                    print(f"      ! {sweep[cur][0]} lagged its target by up to {math.degrees(worst):.0f} deg")
+                cur, worst = idx, 0.0
+                d.ctrl[:] = home
+                print(f"[{idx + 1}/{len(sweep)}] {name:26s} {math.degrees(lo):7.1f} .. {math.degrees(hi):7.1f} deg")
+            s = math.sin(2 * math.pi * (t % args.period) / args.period)
+            h0 = float(np.clip(home[a], lo, hi))
+            d.ctrl[a] = h0 + s * ((hi - h0) if s > 0 else (h0 - lo))
             with v.lock():
                 mujoco.mj_step(m, d)
                 if pin:
-                    d.qpos[:7] = root_qpos
-                    d.qvel[:6] = 0
+                    d.qpos[:7] = root_q; d.qvel[:6] = 0
             v.sync()
-
-            dt = m.opt.timestep - (time.time() - step_start)
+            if (t % args.period) > 0.3:  # ignore the first moments after switching joints
+                worst = max(worst, abs(d.qpos[adr] - d.ctrl[a]) - 0.0)
+            dt = m.opt.timestep - (time.time() - ts)
             if dt > 0:
                 time.sleep(dt)
 
