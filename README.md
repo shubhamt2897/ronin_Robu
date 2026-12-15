@@ -36,8 +36,7 @@ ronin_stacks_urdf_mjcf/
     ├── ronin_<stack>_collision.urdf  URDF with the same primitive collision shapes
     ├── mjlab/ronin_<stack>.xml    robot-only MJCF for mjlab (no floor, actuators or keyframes)
     ├── meshes/                    STL meshes (metres)
-    ├── joint_sliders.py           move every joint by hand with sliders
-    ├── check_joints.py            sweep every joint through its range automatically
+    ├── jog.py                     open a stack in the MuJoCo viewer to jog its joints
     ├── build_collision.py         regenerate the *_scene.xml, mjlab/ and *_collision.urdf files
     ├── render_images.py           regenerate docs/images
     ├── stack_builder.py           original CAD -> URDF/MJCF generator (needs the CAD sources)
@@ -98,48 +97,26 @@ python -m mujoco.viewer --mjcf=ronin_desk_companion_scene.xml
 
 **Important:** the plain viewer starts at the all-zero pose with every servo target at 0. The legs
 fold and the humanoid falls over. Load the standing pose first: in the left panel open
-**Simulation → Key**, pick keyframe 0 and press **Load key**. The joint tools below do this for you.
+**Simulation → Key**, pick keyframe 0 and press **Load key**. `jog.py` below does this for you.
 
-Useful viewer keys: **3** shows or hides the collision geoms (group 3), **2** the visual meshes,
-**Space** pauses, **Backspace** resets. Contact points and forces are under **Rendering**.
+## Jogging the joints: `jog.py`
 
-## Manual joint check: `joint_sliders.py`
+`jog.py` opens a stack in the normal MuJoCo viewer, already in its standing pose. Move the joints
+with the viewer's own **Control** sliders in the right-hand panel: there is one slider per joint
+(the servo target, in radians). On the biped and humanoid, the pelvis is held in the air so the legs
+can move freely. Add `--free` to stand it on the floor instead.
 
-A window with one slider per joint opens next to the 3D viewer. It works for every stack.
-
-```bash
-python joint_sliders.py                          # humanoid, pelvis pinned in the air
-python joint_sliders.py --stack biped
-python joint_sliders.py --stack desk_bimanual
-python joint_sliders.py --stack desk_companion
-python joint_sliders.py --stack humanoid --free  # standing on the floor with gravity
-python joint_sliders.py --stack humanoid --raw   # original model (soles-only collision)
-```
-
-| Control | What it does |
-|---|---|
-| slider | servo target for that joint, in degrees, limited to the joint's range |
-| number next to it | the measured joint angle; **red** means the joint is not reaching its target (blocked by a collision, a limit or gravity) |
-| Keyframe + Load | jump to any keyframe of the stack |
-| Zero all | every target to 0° |
-| Mirror R→L | copy the right arm and leg onto the left (left q = −right q) |
-| Pin base | hold the pelvis in place (floating stacks), so you can move the legs freely |
-| Collision geoms / Contacts | show the collision shapes, and the contact points and forces |
-
-The status line counts the contacts and the robot–robot (self-collision) contacts.
-
-## Automatic joint sweep: `check_joints.py`
-
-Moves every joint in turn from home to its maximum, then its minimum, then back. The terminal prints
-each joint and warns when one lags its target by more than 5°.
+Each slider spans its joint's full range. Self-collision is on, so a few joints stop where the real
+parts touch before the joint reaches its limit. Examples are a knee at about 57° in one direction,
+the feet clashing when a hip pans inward, the upper arms hitting the torso or pelvis, and the
+desk-mounted arms hitting the table.
 
 ```bash
-python check_joints.py                               # humanoid, all 25 joints
-python check_joints.py --stack desk_bimanual
-python check_joints.py --joint legR_elbow_flex       # one joint
-python check_joints.py --period 6                    # slower: 6 s per joint
-python check_joints.py --free                        # not pinned
-python check_joints.py --list --stack humanoid       # list joints and limits, then exit
+python jog.py                     # humanoid
+python jog.py biped
+python jog.py desk_bimanual
+python jog.py desk_companion
+python jog.py humanoid --free     # pelvis not held: stands on the floor
 ```
 
 ## The stacks
@@ -159,15 +136,18 @@ knee, `wrist_flex`/`wrist_roll` are the ankle and `gripper` is the ankle roll. `
 Servos are modelled as STS3215: kp 998, kv 2.73, ±2.94 N·m, joint damping 0.6, friction loss
 0.052 and armature 0.028.
 
-## Collision model
+## Collision model (physics only)
 
-| Shown in the collision view | Applies to | Source |
-|---|---|---|
-| ![](docs/images/humanoid_collision.png) | **green**: SO-101 links (shoulder, upper arm, lower arm, wrist) | official MuJoCo Menagerie `robotstudio_so101` primitives, unchanged (mirrored for the left limbs) |
-| | **red**: arm grippers | official Menagerie gripper primitives (condim 6, higher friction) |
-| | **green**: Ronin custom parts (pelvis, hip pedestals, ankle housings, torso, shoulder armour, arm bases, Robu) | boxes/capsules fitted to each part's mesh; concave parts are split into several |
-| | **blue**: foot shells | robot-only (self-collision) |
-| | sole boxes (70 × 150 mm) | the only foot–ground contact, unchanged from the original model |
+Collision shapes exist only for the physics engine. They are in geom group 3, which the viewer hides,
+so you only ever see the visual meshes.
+
+| Parts | Collision shapes |
+|---|---|
+| SO-101 links (shoulder, upper arm, lower arm, wrist) | official MuJoCo Menagerie `robotstudio_so101` primitives, unchanged (mirrored for the left limbs) |
+| Arm grippers | official Menagerie gripper primitives (condim 6, higher friction) |
+| Ronin custom parts (pelvis, hip pedestals, ankle housings, torso, shoulder armour, arm bases, Robu) | boxes/capsules fitted to each part's mesh; concave parts are split into several |
+| Foot shells | collide only with the robot itself |
+| Sole boxes (70 × 150 mm) | the only foot–ground contact, unchanged from the original model |
 
 - Internal electronics (Pi 5, battery, hubs, IMU, camera, ESP32) have no collision.
 - Self-collision is on. MuJoCo filters parent/child bodies by itself. On the desk stacks, which are

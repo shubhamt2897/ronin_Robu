@@ -276,6 +276,12 @@ def prim_element(p, name, cls):
 
 
 # --------------------------------------------------------------------------------------------
+# Pairs whose real meshes never touch over the joint range, but whose fitted primitives do.
+# desk_bimanual: the head keeps >= 7 mm from the torso mesh over the full neck yaw (+-1.57 rad),
+# while the fitted torso box stopped the neck at +-0.47 rad.
+EXTRA_EXCLUDES = {"desk_bimanual": [("torso", "robu_head")]}
+
+
 def build_scene(stack):
     src = HERE / f"ronin_{stack}.xml"
     m = mujoco.MjModel.from_xml_path(str(src))
@@ -303,8 +309,13 @@ def build_scene(stack):
     for g in root.iter("geom"):  # keep the tuned sole boxes, rename them for mjlab regexes
         if g.get("name", "").startswith("sole_") and not g.get("name").endswith("_collision"):
             g.set("name", g.get("name") + "_collision")
+    # give each position actuator its joint's range, so control sliders (and policies) span the real limits
+    jrange = {j.get("name"): j.get("range") for j in root.iter("joint") if j.get("range")}
+    for a in root.find("actuator"):
+        if a.get("joint") in jrange and not a.get("ctrlrange"):
+            a.set("ctrlrange", jrange[a.get("joint")])
 
-    dst = HERE / f"ronin_{stack}_scene.xml"
+    dst =HERE / f"ronin_{stack}_scene.xml"
     ET.indent(tree, "  ")
     tree.write(dst, encoding="unicode")
 
@@ -323,6 +334,8 @@ def build_scene(stack):
         return out
 
     bad = overlaps(0) if m2.nkey else {}
+    for pair in EXTRA_EXCLUDES.get(stack, []):
+        bad.setdefault(tuple(sorted(pair)), 0.0)
     if bad:
         contact = ET.Element("contact")
         root.insert(list(root).index(root.find("actuator")), contact)

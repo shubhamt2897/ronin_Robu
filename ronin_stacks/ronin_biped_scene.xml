@@ -247,19 +247,19 @@
     </body>
   </worldbody>
   <actuator>
-    <position name="legR_shoulder_pan" joint="legR_shoulder_pan" class="sts3215" />
-    <position name="legR_shoulder_lift" joint="legR_shoulder_lift" class="sts3215" />
-    <position name="legR_elbow_flex" joint="legR_elbow_flex" class="sts3215" />
-    <position name="legR_wrist_flex" joint="legR_wrist_flex" class="sts3215" />
-    <position name="legR_wrist_roll" joint="legR_wrist_roll" class="sts3215" />
-    <position name="legR_gripper" joint="legR_gripper" class="sts3215" />
-    <position name="legL_shoulder_pan" joint="legL_shoulder_pan" class="sts3215" />
-    <position name="legL_shoulder_lift" joint="legL_shoulder_lift" class="sts3215" />
-    <position name="legL_elbow_flex" joint="legL_elbow_flex" class="sts3215" />
-    <position name="legL_wrist_flex" joint="legL_wrist_flex" class="sts3215" />
-    <position name="legL_wrist_roll" joint="legL_wrist_roll" class="sts3215" />
-    <position name="legL_gripper" joint="legL_gripper" class="sts3215" />
-    <position name="robu_neck_yaw" joint="robu_neck_yaw" kp="2" kv="0.05" forcerange="-0.2 0.2" />
+    <position name="legR_shoulder_pan" joint="legR_shoulder_pan" class="sts3215" ctrlrange="-1.91986218 1.91986218" />
+    <position name="legR_shoulder_lift" joint="legR_shoulder_lift" class="sts3215" ctrlrange="-1.74532925 1.74532925" />
+    <position name="legR_elbow_flex" joint="legR_elbow_flex" class="sts3215" ctrlrange="-1.69 1.69" />
+    <position name="legR_wrist_flex" joint="legR_wrist_flex" class="sts3215" ctrlrange="-1.65806285 1.65806273" />
+    <position name="legR_wrist_roll" joint="legR_wrist_roll" class="sts3215" ctrlrange="-2.7438473 2.84120631" />
+    <position name="legR_gripper" joint="legR_gripper" class="sts3215" ctrlrange="-0.244346095 0.41887902" />
+    <position name="legL_shoulder_pan" joint="legL_shoulder_pan" class="sts3215" ctrlrange="-1.91986218 1.91986218" />
+    <position name="legL_shoulder_lift" joint="legL_shoulder_lift" class="sts3215" ctrlrange="-1.74532925 1.74532925" />
+    <position name="legL_elbow_flex" joint="legL_elbow_flex" class="sts3215" ctrlrange="-1.69 1.69" />
+    <position name="legL_wrist_flex" joint="legL_wrist_flex" class="sts3215" ctrlrange="-1.65806273 1.65806285" />
+    <position name="legL_wrist_roll" joint="legL_wrist_roll" class="sts3215" ctrlrange="-2.84120631 2.7438473" />
+    <position name="legL_gripper" joint="legL_gripper" class="sts3215" ctrlrange="-0.41887902 0.244346095" />
+    <position name="robu_neck_yaw" joint="robu_neck_yaw" kp="2" kv="0.05" forcerange="-0.2 0.2" ctrlrange="-1.57079633 1.57079633" />
   </actuator>
   <keyframe>
     <key name="stance" qpos="0 0 -0.01 1 0 0 0 -0.00034906585 1.33971473 -0.884707398 -0.455007336 -1.52087991 0.00034906585 -0.00034906585 -1.3400638 0.885230997 0.454832803 1.52087991 0.00034906585 0" ctrl="-0.00034906585 1.33971473 -0.884707398 -0.455007336 -1.52087991 0.00034906585 -0.00034906585 -1.3400638 0.885230997 0.454832803 1.52087991 0.00034906585 0" />

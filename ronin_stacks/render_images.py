@@ -1,6 +1,6 @@
-"""Render the README pictures: each stack in its default keyframe, visual and collision view.
+"""Render the README pictures: each stack in its default keyframe, visual view.
 
-    python ronin_stacks/render_images.py        # writes docs/images/<stack>.png and <stack>_collision.png
+    python ronin_stacks/render_images.py        # writes docs/images/<stack>.png
 """
 
 from pathlib import Path
@@ -24,10 +24,6 @@ if __name__ == "__main__":
             top = d.geom_xpos[:, 2].max()
             cam.lookat[:] = [0, 0, top * 0.5]
             cam.distance, cam.azimuth, cam.elevation = 0.45 + 1.3 * top, 125, -12
-            for tag, collision in (("", False), ("_collision", True)):
-                opt = mujoco.MjvOption()
-                opt.geomgroup[3] = collision   # collision primitives
-                opt.geomgroup[2] = not collision  # visual meshes
-                r.update_scene(d, cam, opt)
-                Image.fromarray(r.render()).save(OUT / f"{st}{tag}.png")
+            r.update_scene(d, cam)
+            Image.fromarray(r.render()).save(OUT / f"{st}.png")
         print(f"{st}: done")

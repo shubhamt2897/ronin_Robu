@@ -7,7 +7,7 @@
 | Robu + legs | ronin_biped.urdf | ronin_biped.xml | `pelvis` (floating) | stance |
 | Humanoid v0.7.3r | ronin_humanoid.urdf | ronin_humanoid.xml | `pelvis` (floating) | stance_walk_arms, stance_relaxed_arms |
 
-Open in MuJoCo: `python joint_sliders.py --stack humanoid`, or `python -m mujoco.viewer --mjcf=ronin_humanoid_scene.xml`
+Open in MuJoCo: `python jog.py humanoid`, or `python -m mujoco.viewer --mjcf=ronin_humanoid_scene.xml`
 and then load keyframe 0. Setup and all commands are in the top-level [README](../README.md).
 URDF meshes are referenced as `meshes/<name>.stl` (metres), relative to the URDF file.
 

@@ -108,7 +108,7 @@
     <exclude body1="robu_body" body2="robu_head" />
   </contact>
   <actuator>
-    <position name="robu_neck_yaw" joint="robu_neck_yaw" kp="2" kv="0.05" forcerange="-0.2 0.2" />
+    <position name="robu_neck_yaw" joint="robu_neck_yaw" kp="2" kv="0.05" forcerange="-0.2 0.2" ctrlrange="-1.57079633 1.57079633" />
   </actuator>
   <keyframe>
     <key name="home" qpos="0" ctrl="0" />

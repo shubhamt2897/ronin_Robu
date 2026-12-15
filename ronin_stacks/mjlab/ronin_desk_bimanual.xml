@@ -313,5 +313,6 @@
     <exclude body1="armL_base" body2="armL_shoulder" />
     <exclude body1="armR_base" body2="armR_shoulder" />
     <exclude body1="robu_body" body2="robu_head" />
+    <exclude body1="robu_head" body2="torso" />
   </contact>
 </mujoco>
