@@ -1,0 +1,324 @@
+<?xml version="1.0"?>
+<robot name="ronin_desk_companion">
+  <material name="print">
+    <color rgba="0.82 0.8 0.74 1" />
+  </material>
+  <material name="servo">
+    <color rgba="0.12 0.12 0.12 1" />
+  </material>
+  <material name="navy">
+    <color rgba="0.12 0.17 0.38 1" />
+  </material>
+  <material name="gold">
+    <color rgba="0.78 0.6 0.15 1" />
+  </material>
+  <material name="dark">
+    <color rgba="0.18 0.18 0.2 1" />
+  </material>
+  <link name="dock">
+    <inertial>
+      <origin xyz="6.60602627e-06 0.000635303056 0.022786111" rpy="0 0 0" />
+      <mass value="0.305789" />
+      <inertia ixx="0.000602428" iyy="0.000654654" izz="0.001095" ixy="-1.94419e-07" ixz="5.41411e-09" iyz="6.27831e-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/dock.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/dock.stl" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/dock_sled_pi.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/dock_sled_pi.stl" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/dock_ref_pi5.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/dock_ref_pi5.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="robu_body">
+    <inertial>
+      <origin xyz="0.00242000962 -0.000788693731 0.0441052487" rpy="0 0 0" />
+      <mass value="0.140016" />
+      <inertia ixx="0.000150406" iyy="0.000213345" izz="0.000181035" ixy="2.87069e-06" ixz="-6.73578e-06" iyz="-7.09001e-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_03_body.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_03_body.stl" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_04_body_lid.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_04_body_lid.stl" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_05_bearing_collar.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_05_bearing_collar.stl" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_07_pan_pinion.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_07_pan_pinion.stl" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_13_arm_left.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_13_arm_left.stl" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_14_arm_right.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_14_arm_right.stl" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_15_katana.stl" />
+      </geometry>
+      <material name="gold" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_15_katana.stl" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_ref_bearing_6806.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_ref_bearing_6806.stl" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_ref_pan_servo.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_ref_pan_servo.stl" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_ref_robu_esp32.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_ref_robu_esp32.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="twistlock_dock_robu" type="fixed">
+    <parent link="dock" />
+    <child link="robu_body" />
+    <origin xyz="0 0 0.05" rpy="0 0 0" />
+  </joint>
+  <link name="robu_head">
+    <inertial>
+      <origin xyz="6.59682091e-15 -0.00552817743 0.064840417" rpy="0 0 0" />
+      <mass value="0.188815" />
+      <inertia ixx="0.000382002" iyy="0.000416152" izz="0.000383459" ixy="4.49263e-17" ixz="-2.88918e-17" iyz="-2.9682e-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_06_neck_gear.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_06_neck_gear.stl" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_08_head.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_08_head.stl" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_09_head_back_cover.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_09_head_back_cover.stl" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_10a_face_dual_round.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_10a_face_dual_round.stl" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_11a_cam_carrier_picam.stl" />
+      </geometry>
+      <material name="print" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_11a_cam_carrier_picam.stl" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_12_crest.stl" />
+      </geometry>
+      <material name="gold" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_12_crest.stl" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_ref_picam3.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_ref_picam3.stl" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_ref_round_displays.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/robu_ref_round_displays.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="robu_neck_yaw" type="revolute">
+    <parent link="robu_body" />
+    <child link="robu_head" />
+    <origin xyz="0 0 0.0715" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.5708" upper="1.5708" effort="0.2" velocity="4.7" />
+  </joint>
+</robot>
