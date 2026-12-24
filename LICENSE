@@ -1,0 +1,33 @@
+Ronin robot. Copyright (c) 2026 Shubham Pradip Tangadpalliwar. All rights reserved.
+
+This repository is NOT open source. It is published for viewing only.
+
+1. What is covered
+   The Ronin design and everything in this repository made for it: CAD and mesh files, robot
+   models (MJCF and URDF), simulation files, source code, documents, pictures and videos (the "Work").
+
+2. What you may do
+   You may view the Work. If the repository is public on GitHub, you may also use the functions
+   that the GitHub Terms of Service give to every user, such as viewing and forking on GitHub.
+
+3. What you may not do without prior written permission from the copyright holder
+   - copy, download for reuse, publish, share, sell or sublicense the Work or any part of it
+   - change the Work or make other designs, models or software from it
+   - print, manufacture, build or have others build the robot or its parts
+   - use the Work for any commercial purpose
+   - use the Work to train or test machine learning models
+
+4. Third-party parts
+   Some files come from other projects under the Apache License 2.0. They are listed in
+   THIRD_PARTY_NOTICES.md. Their own licence applies to them, and nothing here limits the rights
+   that it gives you.
+
+5. No warranty
+   The Work is provided "as is", without warranty of any kind. It is an untested design. To the
+   extent the law allows, the copyright holder is not liable for any damage or injury that comes
+   from it.
+
+6. Permission
+   To ask for permission, open an issue in this repository or contact the copyright holder.
+
+Rights that the law gives you and that cannot be excluded are not affected.

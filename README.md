@@ -1,26 +1,123 @@
 # Ronin: a modular, stackable robot
 
 Ronin is one robot that you build up in stages. Every module locks onto the one below it through a
-twist-lock, so the same parts grow from a desk companion into a full humanoid:
+twist-lock, so the same parts grow from a desk companion into a full humanoid. **Newest version: v0.10.**
 
-| Desk companion | Desk bimanual | Biped | Humanoid |
-|:---:|:---:|:---:|:---:|
-| ![](docs/images/desk_companion.png) | ![](docs/images/desk_bimanual.png) | ![](docs/images/biped.png) | ![](docs/images/humanoid.png) |
-| Robu head on the dock | + torso and two SO-101 arms | Robu on two SO-101 legs | legs + torso + arms + Robu |
+> Copyright (c) 2026 Shubham Pradip Tangadpalliwar. All rights reserved. This is not open source: you may look, but not copy, change, build or sell it without written permission. See [LICENSE](LICENSE).
+
+| Desk companion | Desk bimanual | Humanoid |
+|:---:|:---:|:---:|
+| ![Desk companion](docs/images/versions/v0.10/desk_companion.png) | ![Desk bimanual](docs/images/versions/v0.10/desk_bimanual.png) | ![Humanoid](docs/images/versions/v0.10/humanoid.png) |
+| Robu head on the dock | + torso and two arms | legs + torso + arms + Robu |
+
+## See it move
+
+Simulated in MuJoCo, without balance control. Nothing has been built yet.
+Full videos: [all movements](docs/images/versions/v0.10/movement_tests.mp4), [how the modules join](docs/images/versions/v0.10/module_joints.mp4).
+
+| Head: left, right, up, down | Pick and place 200 g |
+|:---:|:---:|
+| ![Head movement](docs/images/versions/v0.10/head_movement.gif) | ![Pick and place](docs/images/versions/v0.10/pick_200g.gif) |
+
+| Squat 100 mm | Walk forward |
+|:---:|:---:|
+| ![Squat](docs/images/versions/v0.10/squat.gif) | ![Walk](docs/images/versions/v0.10/walk.gif) |
+
+## How the modules join
+
+Lower the module turned 30 degrees, twist it to face forward, then fit one M3 screw.
+
+![Waist, neck and dock joints](docs/images/versions/v0.10/module_joints.gif)
+
+| Joint | Screw goes in from | Stop at the right angle |
+|---|---|---|
+| Waist: upper body onto legs | right side | yes |
+| Neck: head onto chest | behind, above the hatch | yes |
+| Dock: head or upper body onto the desk dock | right side | no |
 
 ## Project vision
 
-- **One robot, four forms.** Robu, the companion head, sits on a desk dock. Add a torso with two arms
-  and it becomes a bimanual desk assistant. Put it on legs and it becomes a biped, then a full humanoid.
+- **One robot, three versions.** Robu, the companion head, sits on a desk dock. Add a torso with two arms
+  and it becomes a bimanual desk assistant. Put it on legs and it becomes a full humanoid.
   Every stage reuses the modules of the stage before it.
 - **Built from open, affordable hardware.** Every limb is an open-source SO-101 arm (TheRobotStudio,
   as used by LeRobot) driven by STS3215 servos. Legs are SO-101 arms with an ankle housing and a foot
   in place of the gripper. All custom parts are 3D printed.
 - **Sim first.** Every stack ships as MJCF and URDF with realistic masses, servo models and
-  whole-body collision. Behaviours, such as walking for the biped and humanoid and manipulation for
+  whole-body collision. Behaviours, such as walking for the humanoid and manipulation for
   the bimanual stack, can be trained in simulation (MuJoCo / mjlab) before they run on the real robot.
 
 > The vision above was drafted from the contents of this repo. Edit it to match your own wording and goals.
+
+## What is new in v0.10
+
+| New neck | Chest and shoulders | Back |
+|:---:|:---:|:---:|
+| ![](docs/images/versions/v0.10/detail_neck.png) | ![](docs/images/versions/v0.10/detail_chest_shoulders.png) | ![](docs/images/versions/v0.10/detail_back.png) |
+
+- The head sits 25 mm lower and can now nod: 25 degrees down, 20 degrees up, and still 90 degrees left and right.
+- Two bus servos with position feedback replace the 9 g neck servo and its gears.
+- Lower inner shoulders on the chest and slanted lower sides on the head, so nothing touches over the whole range.
+- Part list and neck assembly steps: [notes](ronin_stacks/meshes/v0.10/VERSION.md)
+
+## What was new in v0.9.1
+
+- The waist and neck screws can now be fitted. In v0.9 they were blocked.
+- Lighter print settings for the hip yaw links and shoulder pods.
+- Three versions instead of four. The biped is no longer a separate build.
+
+Simulated movement, with no balance control ([video](docs/images/versions/v0.9.1/movement_tests.mp4)):
+
+| Movement | Result |
+|---|---|
+| Squat 100 mm | stays up |
+| Walk forward 210 mm in 12 s | stays up. Falls when stepping faster |
+| Pick up, move and put down 200 g | works, also with 200 g in the other hand |
+| Hop | about 13 mm at full servo strength, 5 mm at 90 %. Not usable with the 20 A converter |
+
+## What was new in v0.9
+
+| Chest and shoulders | Back | Hip crank |
+|:---:|:---:|:---:|
+| ![](docs/images/versions/v0.9/detail_chest_shoulders.png) | ![](docs/images/versions/v0.9/detail_back.png) | ![](docs/images/versions/v0.9/detail_hip_crank.png) |
+| Tapered chest, shoulder pods on bearings, round neck | Hatch with one screw, holes for switch, fuse and charge plug | 2.1:1 crank from the same servo |
+
+| Knee and ankle | Adaptive three-finger hand | Parallel jaw |
+|:---:|:---:|:---:|
+| ![](docs/images/versions/v0.9/detail_knee_ankle.png) | ![](docs/images/versions/v0.9/detail_three_finger_hand.png) | ![](docs/images/versions/v0.9/detail_parallel_jaw.png) |
+| STS3250 knee, two servos share the ankle | Opens 0 to 82 mm, wraps round objects | Opens 1 to 54 mm, same quick-change wrist |
+
+### Simulated in MuJoCo
+
+Humanoid, no balance control. Weights and friction are estimates, and nothing has been built yet.
+
+| Test | v0.8 | v0.9 |
+|---|---|---|
+| Stand, squat 60 mm | stays up | stays up |
+| Squat 100 mm | knee range too small | stays up |
+| Stand on one foot, 2 s | stays up | stays up |
+| Step in place, 4 s per two steps | stays up | stays up |
+| Step in place, 2.8 s per two steps | falls | falls |
+
+The v0.9 biped stands and squats 60 mm. It cannot yet reach a balanced one-foot pose, so it cannot step.
+
+### Main bought parts (humanoid, v0.10)
+
+| Part | Quantity | Used for |
+|---|---:|---|
+| Feetech STS3215-C018, 12 V, 30 kg cm (not the 7.4 V C001) | 22 | all other joints and both hands |
+| Feetech STS3250, 12 V, 50 kg cm | 2 | knees |
+| Feetech SCS0009, 6 V, 2.3 kg cm (or Waveshare SC09) | 2 | neck: turn and tilt. Never connect them to 12 V |
+| Bearing 6806-2RS, 30 x 42 x 7 mm | 5 | hips, shoulders, neck |
+| Flanged bearing F694ZZ with M4 x 12 screw | 12 | ankles, hip roll |
+| Bearing 693ZZ with M3 screw | 5 | hip crank links (M3 x 18), head tilt (M3 x 12) |
+| M3 rod with two ball rod ends, 133 and 81.8 mm between centres | 2 + 2 | ankles |
+| Extension spring, 1.1 N/mm, 40 mm free | 2 | shoulders |
+| DC-DC converter, 9 to 13 V in, 12 V 20 A out | 1 | a full 3S pack (12.6 V) is above the 12 V limit of the STS3250 |
+| 3S battery, Raspberry Pi 5, bus hub, ESP32, camera, round displays | 1 each | electronics |
+
+Case screws differ: 2.0 mm self-tapping for the STS3215, M2 machine screws for the STS3250.
+Cable list: [docs/wiring_v0.10.md](docs/wiring_v0.10.md). The Pi (5 V) and the neck servos (6 V) still need their own supplies, which have no place in the model yet.
 
 ## Design versions
 
@@ -28,18 +125,24 @@ Each design version has its own folder of parts in `ronin_stacks/meshes/`. Older
 
 | Version | Desk companion | Desk bimanual | Biped | Humanoid |
 |:---:|:---:|:---:|:---:|:---:|
+| **v0.10** | ![](docs/images/versions/v0.10/desk_companion.png) | ![](docs/images/versions/v0.10/desk_bimanual.png) | dropped | ![](docs/images/versions/v0.10/humanoid.png) |
+| **v0.9.1** | ![](docs/images/versions/v0.9.1/desk_companion.png) | ![](docs/images/versions/v0.9.1/desk_bimanual.png) | dropped | ![](docs/images/versions/v0.9.1/humanoid.png) |
+| **v0.9** | ![](docs/images/versions/v0.9/desk_companion.png) | ![](docs/images/versions/v0.9/desk_bimanual.png) | ![](docs/images/versions/v0.9/biped.png) | ![](docs/images/versions/v0.9/humanoid.png) |
 | **v0.8** | ![](docs/images/versions/v0.8/desk_companion.png) | ![](docs/images/versions/v0.8/desk_bimanual.png) | ![](docs/images/versions/v0.8/biped.png) | ![](docs/images/versions/v0.8/humanoid.png) |
 | **v0.7.3r** (original) | ![](docs/images/desk_companion.png) | ![](docs/images/desk_bimanual.png) | ![](docs/images/biped.png) | ![](docs/images/humanoid.png) |
 
 | Version | Parts | MuJoCo files | What changed |
 |---|---|---|---|
+| v0.10 | `meshes/v0.10/` | `ronin_<stack>_v0.10_scene.xml` | Shorter neck, head can nod, two bus servos in the neck ([notes](ronin_stacks/meshes/v0.10/VERSION.md)) |
+| v0.9.1 | `meshes/v0.9.1/` | `ronin_<stack>_v0.9.1_scene.xml` | Waist and neck screws can be fitted, twist stops, lighter hip links and pods ([notes](ronin_stacks/meshes/v0.9.1/VERSION.md)) |
+| v0.9 | `meshes/v0.9/` | `ronin_<stack>_v0.9_scene.xml` | Hip crank, STS3250 knees, new chest, shoulders and neck, adaptive hand, wiring and power ([notes](ronin_stacks/meshes/v0.9/VERSION.md)) |
 | v0.8 | `meshes/v0.8/` | `ronin_<stack>_v0.8_scene.xml` | Hip yaw joint, narrower hips, two servos per ankle, knee and shoulder springs, new feet, quick-change hands ([notes](ronin_stacks/meshes/v0.8/VERSION.md)) |
 | v0.7.3r | `meshes/*.stl` | `ronin_<stack>_scene.xml` | Original |
 
 Open a version from inside `ronin_stacks/`, then load keyframe 0 (Simulation > Key > Load key):
 
 ```bash
-python -m mujoco.viewer --mjcf=ronin_humanoid_v0.8_scene.xml
+python -m mujoco.viewer --mjcf=ronin_humanoid_v0.10_scene.xml
 ```
 
 ## Repository layout
@@ -47,6 +150,8 @@ python -m mujoco.viewer --mjcf=ronin_humanoid_v0.8_scene.xml
 ```
 ronin_stacks_urdf_mjcf/
 ├── README.md                      <- this file
+├── LICENSE                        <- all rights reserved
+├── THIRD_PARTY_NOTICES.md         <- parts from other projects (Apache-2.0)
 ├── pyproject.toml                 <- Python environment (dependencies)
 ├── docs/images/                   <- pictures used in this README
 └── ronin_stacks/
@@ -141,6 +246,8 @@ python jog.py humanoid --free     # pelvis not held: stands on the floor
 
 ## The stacks
 
+> From here on, joint names, limits and collision shapes describe the original v0.7.3r files.
+
 | Stack | Scene file | Base | Actuated joints | Keyframes |
 |---|---|---|---|---|
 | Desk companion | `ronin_desk_companion_scene.xml` | dock fixed to the world | 1 (neck yaw) | `home` |
@@ -193,6 +300,14 @@ python render_images.py                  # README pictures
 their limits and servo damping/armature, but no floor, light, actuators or keyframes (mjlab adds
 these from its Python config). Collision geoms are named `*_collision`, and the sole boxes are
 `sole_L_collision` / `sole_R_collision`. mjlab loads MJCF (not URDF) and needs Linux with an NVIDIA GPU.
+
+## License
+
+Copyright (c) 2026 Shubham Pradip Tangadpalliwar. All rights reserved. No copying, changing, building,
+selling or other use without written permission. The full terms are in [LICENSE](LICENSE).
+
+The parts below come from other projects and keep their own Apache-2.0 licence. The list is in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Credits
 
