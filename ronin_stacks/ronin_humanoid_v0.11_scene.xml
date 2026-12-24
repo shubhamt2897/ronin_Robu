@@ -1,0 +1,537 @@
+<mujoco model="ronin_humanoid_v0.11">
+  <compiler angle="radian" meshdir="meshes/v0.11" autolimits="true" />
+  <option timestep="0.002" integrator="implicitfast" cone="elliptic" />
+  <visual>
+    <global offwidth="1600" offheight="1200" />
+  </visual>
+  <default>
+    <geom contype="0" conaffinity="0" group="2" density="0" />
+    <default class="c018">
+      <joint damping="0.6" frictionloss="0.052" armature="0.028" />
+      <position kp="998.22" kv="2.731" forcerange="-2.94 2.94" />
+    </default>
+    <default class="knee">
+      <joint damping="0.6" frictionloss="0.08" armature="0.034" />
+      <position kp="1660" kv="4.5" forcerange="-4.9 4.9" />
+    </default>
+    <default class="hip_roll">
+      <joint damping="2.64" frictionloss="0.1092" armature="0.12320000000000002" />
+      <position kp="4392.168000000001" kv="12.0164" forcerange="-5.74 5.74" />
+    </default>
+    <default class="neck">
+      <joint damping="0.021" frictionloss="0.01" armature="0.0005" />
+      <position kp="6" kv="0.05" forcerange="-0.2256 0.2256" />
+    </default>
+    <default class="ankle_pitch">
+      <joint damping="2.408" frictionloss="0.147" armature="0.1124" />
+      <position kp="0" kv="0" forcerange="0 0" />
+    </default>
+    <default class="ankle_roll">
+      <joint damping="1.622" frictionloss="0.121" armature="0.0757" />
+      <position kp="0" kv="0" forcerange="0 0" />
+    </default>
+    <default class="col">
+      <geom group="3" contype="2" conaffinity="3" rgba=".2 .75 .3 .4" />
+    </default>
+  </default>
+  <asset>
+    <texture name="grid" type="2d" builtin="checker" rgb1=".85 .85 .85" rgb2=".75 .75 .75" width="512" height="512" />
+    <material name="grid" texture="grid" texrepeat="8 8" />
+    <material name="print" rgba=".82 .80 .74 1" />
+    <material name="servo" rgba=".12 .12 .12 1" />
+    <material name="navy" rgba=".12 .17 .38 1" />
+    <material name="gold" rgba=".78 .60 .15 1" />
+    <material name="dark" rgba=".18 .18 .2 1" />
+    <material name="steel" rgba=".7 .72 .75 1" />
+    <mesh name="ada_a_bar" file="ada_a_bar.stl" />
+    <mesh name="ada_a_bar_screw" file="ada_a_bar_screw.stl" />
+    <mesh name="ada_a_base_pin" file="ada_a_base_pin.stl" />
+    <mesh name="ada_a_crank" file="ada_a_crank.stl" />
+    <mesh name="ada_a_foot_pin" file="ada_a_foot_pin.stl" />
+    <mesh name="ada_a_knuckle_pin" file="ada_a_knuckle_pin.stl" />
+    <mesh name="ada_a_near" file="ada_a_near.stl" />
+    <mesh name="ada_a_pad" file="ada_a_pad.stl" />
+    <mesh name="ada_a_rod" file="ada_a_rod.stl" />
+    <mesh name="ada_a_rod_top_screw" file="ada_a_rod_top_screw.stl" />
+    <mesh name="ada_a_tip" file="ada_a_tip.stl" />
+    <mesh name="ada_cover" file="ada_cover.stl" />
+    <mesh name="ada_palm" file="ada_palm.stl" />
+    <mesh name="ada_rack_pair" file="ada_rack_pair.stl" />
+    <mesh name="ada_rack_single" file="ada_rack_single.stl" />
+    <mesh name="arm_guard_l" file="arm_guard_l.stl" />
+    <mesh name="arm_guard_r" file="arm_guard_r.stl" />
+    <mesh name="arm_hook_l" file="arm_hook_l.stl" />
+    <mesh name="arm_hook_r" file="arm_hook_r.stl" />
+    <mesh name="arm_spring_l" file="arm_spring_l.stl" />
+    <mesh name="arm_spring_r" file="arm_spring_r.stl" />
+    <mesh name="arml_lower_arm_motor_holder_wrist" file="arml_lower_arm_motor_holder_wrist.stl" />
+    <mesh name="arml_lower_arm_under_arm" file="arml_lower_arm_under_arm.stl" />
+    <mesh name="arml_shoulder_motor_holder_base" file="arml_shoulder_motor_holder_base.stl" />
+    <mesh name="arml_shoulder_rotation_pitch" file="arml_shoulder_rotation_pitch.stl" />
+    <mesh name="arml_upper_arm_upper_arm" file="arml_upper_arm_upper_arm.stl" />
+    <mesh name="arml_wrist_wrist_roll_pitch" file="arml_wrist_wrist_roll_pitch.stl" />
+    <mesh name="armr_lower_arm_motor_holder_wrist" file="armr_lower_arm_motor_holder_wrist.stl" />
+    <mesh name="armr_lower_arm_under_arm" file="armr_lower_arm_under_arm.stl" />
+    <mesh name="armr_shoulder_motor_holder_base" file="armr_shoulder_motor_holder_base.stl" />
+    <mesh name="armr_shoulder_rotation_pitch" file="armr_shoulder_rotation_pitch.stl" />
+    <mesh name="armr_upper_arm_upper_arm" file="armr_upper_arm_upper_arm.stl" />
+    <mesh name="armr_wrist_wrist_roll_pitch" file="armr_wrist_wrist_roll_pitch.stl" />
+    <mesh name="chest" file="chest.stl" />
+    <mesh name="chest_hatch" file="chest_hatch.stl" />
+    <mesh name="chest_plate" file="chest_plate.stl" />
+    <mesh name="chest_tray" file="chest_tray.stl" />
+    <mesh name="collar" file="collar.stl" />
+    <mesh name="converter" file="converter.stl" />
+    <mesh name="crank_a_l" file="crank_a_l.stl" />
+    <mesh name="crank_a_r" file="crank_a_r.stl" />
+    <mesh name="cross_l" file="cross_l.stl" />
+    <mesh name="cross_r" file="cross_r.stl" />
+    <mesh name="foot_l" file="foot_l.stl" />
+    <mesh name="foot_pad_l" file="foot_pad_l.stl" />
+    <mesh name="foot_pad_r" file="foot_pad_r.stl" />
+    <mesh name="foot_r" file="foot_r.stl" />
+    <mesh name="hand_gear_l" file="hand_gear_l.stl" />
+    <mesh name="hand_gear_r" file="hand_gear_r.stl" />
+    <mesh name="hand_key_l" file="hand_key_l.stl" />
+    <mesh name="hand_key_r" file="hand_key_r.stl" />
+    <mesh name="hand_mount_l" file="hand_mount_l.stl" />
+    <mesh name="hand_mount_r" file="hand_mount_r.stl" />
+    <mesh name="hip_bearing_r" file="hip_bearing_r.stl" />
+    <mesh name="hip_clip_l" file="hip_clip_l.stl" />
+    <mesh name="hip_clip_r" file="hip_clip_r.stl" />
+    <mesh name="hip_fork_l" file="hip_fork_l.stl" />
+    <mesh name="hip_fork_r" file="hip_fork_r.stl" />
+    <mesh name="hip_ring_l" file="hip_ring_l.stl" />
+    <mesh name="hip_ring_r" file="hip_ring_r.stl" />
+    <mesh name="jaw_a" file="jaw_a.stl" />
+    <mesh name="jaw_cover" file="jaw_cover.stl" />
+    <mesh name="jaw_palm" file="jaw_palm.stl" />
+    <mesh name="link_pins_r_0" file="link_pins_r_0.stl" />
+    <mesh name="neck_ring" file="neck_ring.stl" />
+    <mesh name="neck_yoke" file="neck_yoke.stl" />
+    <mesh name="pan_servo" file="pan_servo.stl" />
+    <mesh name="pelvis" file="pelvis.stl" />
+    <mesh name="pelvis_bus_imu" file="pelvis_bus_imu.stl" />
+    <mesh name="pod_l" file="pod_l.stl" />
+    <mesh name="pod_r" file="pod_r.stl" />
+    <mesh name="robu_body_robu_ref_robu_esp32" file="robu_body_robu_ref_robu_esp32.stl" />
+    <mesh name="robu_head_robu_08_head" file="robu_head_robu_08_head.stl" />
+    <mesh name="robu_head_robu_09_head_back_cover" file="robu_head_robu_09_head_back_cover.stl" />
+    <mesh name="robu_head_robu_10a_face_dual_round" file="robu_head_robu_10a_face_dual_round.stl" />
+    <mesh name="robu_head_robu_11a_cam_carrier_picam" file="robu_head_robu_11a_cam_carrier_picam.stl" />
+    <mesh name="robu_head_robu_12_crest" file="robu_head_robu_12_crest.stl" />
+    <mesh name="robu_head_robu_ref_picam3" file="robu_head_robu_ref_picam3.stl" />
+    <mesh name="robu_head_robu_ref_round_displays" file="robu_head_robu_ref_round_displays.stl" />
+    <mesh name="rod_a_l" file="rod_a_l.stl" />
+    <mesh name="rod_a_r" file="rod_a_r.stl" />
+    <mesh name="rod_b_l" file="rod_b_l.stl" />
+    <mesh name="rod_b_r" file="rod_b_r.stl" />
+    <mesh name="roll_cap_l" file="roll_cap_l.stl" />
+    <mesh name="roll_cap_r" file="roll_cap_r.stl" />
+    <mesh name="roll_crank_l" file="roll_crank_l.stl" />
+    <mesh name="roll_crank_r" file="roll_crank_r.stl" />
+    <mesh name="roll_link_l" file="roll_link_l.stl" />
+    <mesh name="roll_link_r" file="roll_link_r.stl" />
+    <mesh name="roll_pins_r_0" file="roll_pins_r_0.stl" />
+    <mesh name="roll_servo_r" file="roll_servo_r.stl" />
+    <mesh name="shin_l" file="shin_l.stl" />
+    <mesh name="shin_r" file="shin_r.stl" />
+    <mesh name="spindle_l" file="spindle_l.stl" />
+    <mesh name="spindle_r" file="spindle_r.stl" />
+    <mesh name="thigh_l" file="thigh_l.stl" />
+    <mesh name="thigh_r" file="thigh_r.stl" />
+    <mesh name="tilt_horn" file="tilt_horn.stl" />
+    <mesh name="tilt_pivot" file="tilt_pivot.stl" />
+    <mesh name="torso_torso_ref_battery_3s" file="torso_torso_ref_battery_3s.stl" />
+    <mesh name="torso_torso_ref_bus_hub" file="torso_torso_ref_bus_hub.stl" />
+    <mesh name="torso_torso_ref_pi5" file="torso_torso_ref_pi5.stl" />
+    <mesh name="yaw_link_l" file="yaw_link_l.stl" />
+    <mesh name="yaw_link_r" file="yaw_link_r.stl" />
+    <mesh name="yaw_servo_r" file="yaw_servo_r.stl" />
+  </asset>
+  <worldbody>
+    <light pos="0.3 -1 1.5" dir="-0.3 1 -1.5" diffuse=".8 .8 .8" />
+    <geom name="floor" type="plane" size="2 2 .05" material="grid" contype="1" conaffinity="1" group="0" />
+    <body name="pelvis">
+      <freejoint name="root" />
+      <geom name="pelvis" type="mesh" mesh="pelvis" pos="0 0 0" quat="1 0 0 0" material="dark" />
+      <geom name="pelvis_bus_imu" type="mesh" mesh="pelvis_bus_imu" pos="0 0.0683 -0.0094" quat="1 0 0 0" material="dark" />
+      <geom name="yaw_servo_r" type="mesh" mesh="yaw_servo_r" pos="0.045 -0.0195 0.4486" quat="0 0.7071068 -0.7071068 0" material="servo" />
+      <geom name="hip_bearing_r" type="mesh" mesh="hip_bearing_r" pos="0.045 -0.032 0.43" quat="1 0 0 0" material="steel" />
+      <geom name="hip_ring_r" type="mesh" mesh="hip_ring_r" pos="0.045 -0.032 0.43" quat="1 0 0 0" material="print" />
+      <geom name="yaw_servo_l" type="mesh" mesh="yaw_servo_r" pos="-0.045 -0.0195 0.4486" quat="0 0.7071068 -0.7071068 0" material="servo" />
+      <geom name="hip_bearing_l" type="mesh" mesh="hip_bearing_r" pos="-0.045 -0.032 0.43" quat="1 0 0 0" material="steel" />
+      <geom name="hip_ring_l" type="mesh" mesh="hip_ring_l" pos="-0.045 -0.032 0.43" quat="1 0 0 0" material="print" />
+      <geom name="chest" type="mesh" mesh="chest" pos="0 -0.011 0.4726" quat="1 0 0 0" material="navy" />
+      <geom name="chest_hatch" type="mesh" mesh="chest_hatch" pos="0 -0.011 0.4726" quat="1 0 0 0" material="navy" />
+      <geom name="chest_plate" type="mesh" mesh="chest_plate" pos="0 -0.011 0.4726" quat="1 0 0 0" material="print" />
+      <geom name="chest_tray" type="mesh" mesh="chest_tray" pos="0 -0.011 0.5528" quat="1 0 0 0" material="print" />
+      <geom name="converter" type="mesh" mesh="converter" pos="-0.018 -0.011 0.5527" quat="1 0 0 0" material="dark" />
+      <geom name="torso_torso_ref_battery_3s" type="mesh" mesh="torso_torso_ref_battery_3s" pos="0 -0.002 0.4828" quat="1 0 0 0" material="dark" />
+      <geom name="torso_torso_ref_bus_hub" type="mesh" mesh="torso_torso_ref_bus_hub" pos="0 -0.011 0.4527" quat="0.7071068 0 0 0.7071068" material="dark" />
+      <geom name="torso_torso_ref_pi5" type="mesh" mesh="torso_torso_ref_pi5" pos="0 -0.011 0.5094" quat="0.7071068 0 0 0.7071068" material="dark" />
+      <geom name="pod_r" type="mesh" mesh="pod_r" pos="0.1209 0.0189 0.656" quat="1 0 0 0" material="print" />
+      <geom name="pod_l" type="mesh" mesh="pod_l" pos="-0.1209 0.0189 0.656" quat="1 0 0 0" material="print" />
+      <geom name="pan_bearing_r" type="mesh" mesh="hip_bearing_r" pos="0.1209 0.0189 0.6913" quat="1 0 0 0" material="steel" />
+      <geom name="pan_bearing_l" type="mesh" mesh="hip_bearing_r" pos="-0.1209 0.0189 0.6913" quat="1 0 0 0" material="steel" />
+      <geom name="armr_base_servo" type="mesh" mesh="yaw_servo_r" pos="0.1084 0.0189 0.656" quat="1 0 0 0" material="servo" />
+      <geom name="arml_base_servo" type="mesh" mesh="yaw_servo_r" pos="-0.1084 0.0189 0.656" quat="0 0 0 1" material="servo" />
+      <geom name="collar" type="mesh" mesh="collar" pos="0 -0.011 0.6246" quat="1 0 0 0" material="print" />
+      <geom name="robu_body_robu_ref_robu_esp32" type="mesh" mesh="robu_body_robu_ref_robu_esp32" pos="0 -0.019 0.6246" quat="1 0 0 0" material="dark" />
+      <geom name="neck_bearing" type="mesh" mesh="hip_bearing_r" pos="0 -0.011 0.6654" quat="1 0 0 0" material="steel" />
+      <geom name="pan_servo" type="mesh" mesh="pan_servo" pos="0 -0.011 0.6331" quat="1 0 0 0" material="servo" />
+      <inertial pos="-0.0004719779 -0.005225036 0.5553717" mass="1.6829" fullinertia="0.01285744 0.01715692 0.007030199 -4.585811e-06 -2.335173e-05 -0.0006577627" />
+      <geom class="col" name="pelvis_col" type="box" size="0.06 0.053 0.018" pos="0 -0.005 0.452" />
+      <geom class="col" name="torso_col" type="box" size="0.075 0.055 0.07" pos="0 -0.005 0.55" />
+      <body name="yaw_r" pos="0.045 -0.032 0.43">
+        <joint name="right_hip_yaw" axis="0 0 1" type="hinge" range="-0.1047198 0.5235988" class="c018" />
+        <geom name="yaw_link_r" type="mesh" mesh="yaw_link_r" pos="0 0 0" quat="1 0 0 0" material="print" />
+        <geom name="roll_servo_r" type="mesh" mesh="roll_servo_r" pos="0 0.0295 -0.03354" quat="-0.5 0.5 0.5 0.5" material="servo" />
+        <geom name="roll_cap_r" type="mesh" mesh="roll_cap_r" pos="0 0.0456 -0.04604" quat="1 0 0 0" material="print" />
+        <geom name="roll_crank_r" type="mesh" mesh="roll_crank_r" pos="0 0.0481 -0.02104" quat="-0.6963407 0.6963407 0.1229212 0.1229212" material="gold" />
+        <geom name="roll_link_r" type="mesh" mesh="roll_link_r" pos="0.0122143 0.0666 -0.016589" quat="-0.6240312 0.6240312 -0.3325434 -0.3325434" material="print" />
+        <geom name="link_pins_r_0" type="mesh" mesh="link_pins_r_0" pos="0.0122143 0.0666 -0.016589" quat="-0.6240312 0.6240312 -0.3325434 -0.3325434" material="steel" />
+        <geom name="link_pins_r_1" type="mesh" mesh="link_pins_r_0" pos="0.032 0.0666 -0.04604" quat="-0.6240312 0.6240312 -0.3325434 -0.3325434" material="steel" />
+        <inertial pos="0.001826504 0.02845271 -0.03102312" mass="0.1216" fullinertia="8.351644e-05 4.51787e-05 7.090381e-05 -6.632396e-06 1.803254e-07 -2.303854e-06" />
+        <body name="hip_r" pos="0 0.0112 -0.04604">
+          <joint name="right_hip_roll" axis="0 1 0" type="hinge" range="-0.4363323 0.2094395" class="hip_roll" />
+          <geom name="hip_fork_r" type="mesh" mesh="hip_fork_r" pos="0 -0.0112 0" quat="1 0 0 0" material="print" />
+          <geom name="roll_pins_r_0" type="mesh" mesh="roll_pins_r_0" pos="0 -0.0078 0" quat="0.7071068 0.7071068 0 0" material="steel" />
+          <geom name="roll_pins_r_1" type="mesh" mesh="roll_pins_r_0" pos="0 0.0444 0" quat="-0.7071068 0.7071068 0 0" material="steel" />
+          <geom name="pitch_servo_r" type="mesh" mesh="yaw_servo_r" pos="0.0004 -0.0417 -0.0304" quat="0.5 0.5 -0.5 -0.5" material="servo" />
+          <geom name="hip_clip_r" type="mesh" mesh="hip_clip_r" pos="-0.0167 0.0108 0.02204" quat="-0.7071068 0 0.7071068 0" material="dark" />
+          <inertial pos="0.005215838 -0.006775775 -0.02079269" mass="0.17288" fullinertia="0.0002372963 9.00824e-05 0.0002354957 -1.372615e-05 -1.948793e-06 -2.819418e-05" />
+          <body name="thigh_r" pos="0 -0.0542 -0.0304">
+            <joint name="right_hip_pitch" axis="1 0 0" type="hinge" range="-1.745329 0.5235988" class="c018" />
+            <geom name="thigh_r" type="mesh" mesh="thigh_r" pos="-4.6e-05 -0.026587 -0.060602" quat="-0.7022694 0.08153204 0.702515 -0.08150354" material="print" />
+            <geom name="knee_servo_r" type="mesh" mesh="yaw_servo_r" pos="0.0004723 -0.0106937 -0.113123" quat="-0.4389478 0.554405 0.4391013 -0.5542112" material="servo" />
+            <geom name="thigh_clip_r" type="mesh" mesh="hip_clip_r" pos="-0.0210501 -0.0238389 -0.048928" quat="0.5542313 0.4389276 -0.4391214 0.5543848" material="dark" />
+            <inertial pos="0.0007195756 -0.01233082 -0.09127851" mass="0.12398" fullinertia="0.0002043193 0.0002043494 5.445908e-05 -1.387898e-07 -1.80742e-06 6.814044e-06" />
+            <geom class="col" name="thigh_r_col" type="capsule" size="0.02" fromto="0 -0.013 -0.01856 0 -0.017 -0.09156" />
+            <body name="shin_r" pos="0 0.00147 -0.11599">
+              <joint name="right_knee" axis="1 0 0" type="hinge" range="-0.03490659 1.919862" ref="0.1382301" class="knee" />
+              <geom name="shin_r" type="mesh" mesh="shin_r" pos="0 0.0254909 -0.1832361" quat="0.9976125 0.06905993 0 0" material="print" />
+              <geom name="ankle_servo_a_r" type="mesh" mesh="yaw_servo_r" pos="0 0.0061314 -0.044076" quat="0.7054186 0.04883274 0.7054186 0.04883274" material="servo" />
+              <geom name="ankle_servo_b_r" type="mesh" mesh="yaw_servo_r" pos="0 0.0132276 -0.095085" quat="-0.04883274 0.7054186 0.04883274 -0.7054186" material="servo" />
+              <geom name="crank_a_r" type="mesh" mesh="crank_a_r" pos="0.0187 0.0078538 -0.056457" quat="0.4646896 0.5329762 0.4646896 0.5329762" material="gold" />
+              <geom name="crank_b_r" type="mesh" mesh="crank_a_r" pos="-0.0187 0.01495 -0.107466" quat="0.533732 -0.4638213 -0.533732 0.4638213" material="gold" />
+              <geom name="rod_a_r" type="mesh" mesh="rod_a_r" pos="0.0279 0.03163 -0.053187" quat="-0.7031737 -0.07447673 -0.07447673 0.7031737" material="steel" />
+              <geom name="rod_b_r" type="mesh" mesh="rod_b_r" pos="-0.0279 0.0387154 -0.104118" quat="-0.7012862 -0.09054075 -0.09054075 0.7012862" material="steel" />
+              <geom name="ankle_pins_r_2" type="mesh" mesh="roll_pins_r_0" pos="0.0185 0.0254909 -0.1832361" quat="0.4642759 0.5333365 0.4642759 0.5333365" material="steel" />
+              <geom name="ankle_pins_r_3" type="mesh" mesh="roll_pins_r_0" pos="-0.0185 0.0254909 -0.1832361" quat="-0.5333365 0.4642759 0.5333365 -0.4642759" material="steel" />
+              <inertial pos="-0.000581931 0.01309064 -0.08538533" mass="0.2413" fullinertia="0.0006512051 0.0006498839 0.0001065053 1.187779e-06 -1.189091e-05 4.596076e-05" />
+              <geom class="col" name="shin_r_col" type="capsule" size="0.018000000000000002" fromto="0 0.00553 -0.03257 0 0.01853 -0.13757" />
+              <body name="cross_r" pos="0 0.0254912 -0.1832354">
+                <joint name="right_ankle_pitch" axis="1 0 0" type="hinge" range="-0.6981317 0.4363323" ref="-0.1382301" class="ankle_pitch" />
+                <geom name="cross_r" type="mesh" mesh="cross_r" pos="0 -3e-07 -7e-07" quat="1 0 0 0" material="print" />
+                <inertial pos="0 -3e-07 -7e-07" mass="0.0145" fullinertia="1.151493e-06 1.353768e-06 1.886595e-06 0 0 0" />
+                <body name="foot_r" pos="0 0 0">
+                  <joint name="right_ankle_roll" axis="0 1 0" type="hinge" range="-0.3141593 0.3141593" class="ankle_roll" />
+                  <geom name="foot_r" type="mesh" mesh="foot_r" pos="0 -3e-07 -7e-07" quat="1 0 0 0" material="dark" />
+                  <geom name="ankle_pins_r_0" type="mesh" mesh="roll_pins_r_0" pos="0 -0.0196003 -7e-07" quat="0.7071068 0.7071068 0 0" material="steel" />
+                  <geom name="ankle_pins_r_1" type="mesh" mesh="roll_pins_r_0" pos="0 0.0195997 -7e-07" quat="-0.7071068 0.7071068 0 0" material="steel" />
+                  <geom name="foot_pad_r" type="mesh" mesh="foot_pad_r" pos="0 -3e-07 -0.04500069" quat="1 0 0 0" material="dark" />
+                  <inertial pos="0.002889995 -0.01156028 -0.02059234" mass="0.1909" fullinertia="0.0004073319 0.0001488211 0.0004345988 2.427596e-07 4.324245e-07 -1.729698e-06" />
+                  <geom name="sole_R" type="box" size=".038 .075 .0025" pos="0.003 -0.012 -0.0445" contype="1" conaffinity="1" group="3" friction=".9 .01 .001" rgba="1 0 0 .3" />
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="shoulder_r" pos="0.1208647 0.01889999 0.6378">
+        <joint name="right_shoulder_pan" axis="7.12334e-16 8.2927e-16 1" type="hinge" range="-1.745329 1.396263" ref="-1.549852" class="c018" />
+        <geom name="spindle_r" type="mesh" mesh="spindle_r" pos="3e-07 8.97657e-09 0.04625" quat="0.6996639 0 0 0.7144721" material="gold" />
+        <geom name="armr_shoulder_motor_holder_base" type="mesh" mesh="armr_shoulder_motor_holder_base" pos="0.0015933 -0.06758049 0.01585" quat="-0.007403817 0.707068 0.007403817 0.707068" material="print" />
+        <geom name="armr_shoulder_servo" type="mesh" mesh="yaw_servo_r" pos="0.0002143 -0.03040119 -0.0417" quat="0.707068 -0.007403817 0.707068 0.007403817" material="servo" />
+        <geom name="armr_shoulder_rotation_pitch" type="mesh" mesh="armr_shoulder_rotation_pitch" pos="-0.0002777 0.01219791 0.0464" quat="-0.4947371 0.4947371 0.5052081 -0.5052081" material="print" />
+        <geom name="arm_spring_r" type="mesh" mesh="arm_spring_r" pos="0.0401353 -0.03000009 -0.0168" quat="0.9600854 -0.2795108 -0.002926668 0.01005373" material="steel" />
+        <geom name="arm_guard_r" type="mesh" mesh="arm_guard_r" pos="0.0401353 -0.03000009 -0.0168" quat="0.9600854 -0.2795108 -0.002926668 0.01005373" material="print" />
+        <inertial pos="0.005523121 -0.02675217 -0.02062011" mass="0.1251" fullinertia="0.000176413 0.000179459 7.492986e-05 1.258792e-05 1.424317e-05 -3.757236e-05" />
+        <body name="upper_arm_r" pos="0.01891042 -0.03000975 -0.0542">
+          <joint name="right_shoulder_lift" axis="-0.9997807 -0.02094242 8.881784e-16" type="hinge" range="-1.745329 1.745329" ref="0.7853982" class="c018" />
+          <geom name="armr_upper_arm_upper_arm" type="mesh" mesh="armr_upper_arm_upper_arm" pos="-0.01741012 -0.03790944 -0.054507" quat="0.2637422 0.650412 0.2774242 0.6560793" material="print" />
+          <geom name="armr_upper_arm_servo" type="mesh" mesh="yaw_servo_r" pos="-0.01679912 -0.09093024 -0.068639" quat="-0.2774242 0.6560793 -0.2637422 0.650412" material="servo" />
+          <geom name="arm_hook_r" type="mesh" mesh="arm_hook_r" pos="0.02203188 -0.03853314 -0.023198" quat="0.9600854 -0.2795108 -0.002926668 0.01005373" material="steel" />
+          <geom name="armu_clip_r" type="mesh" mesh="hip_clip_r" pos="0.002907876 -0.02899674 -0.046022" quat="-0.2734168 0.6464047 0.6600866 0.2677496" material="dark" />
+          <inertial pos="-0.01626917 -0.06825949 -0.05647273" mass="0.10588" fullinertia="0.0002022099 0.0001094381 0.0001521717 -1.037426e-06 -1.228326e-06 -3.183347e-05" />
+          <geom class="col" name="upper_arm_r_col" type="capsule" size="0.017" fromto="0.0003122452 -0.01490643 -0.008970003 0.00176939 -0.08446977 -0.05083002" />
+          <body name="forearm_r" pos="0.002081635 -0.0993762 -0.05980002">
+            <joint name="right_elbow_flex" axis="-0.9997807 -0.02094242 7.771561e-16" type="hinge" range="-1.690002 1.690002" ref="-0.5235988" class="c018" />
+            <geom name="armr_lower_arm_under_arm" type="mesh" mesh="armr_lower_arm_under_arm" pos="-0.01705776 -0.05472704 0.04769402" quat="0.556447 0.4245616 0.5654622 0.4363102" material="print" />
+            <geom name="armr_lower_arm_motor_holder_wrist" type="mesh" mesh="armr_lower_arm_motor_holder_wrist" pos="-0.01685776 -0.05472304 0.04769402" quat="0.556447 0.4245616 0.5654622 0.4363102" material="print" />
+            <geom name="armr_lower_arm_servo" type="mesh" mesh="yaw_servo_r" pos="-0.01619176 -0.11994 0.02665702" quat="-0.4363102 0.5654622 -0.4245616 0.556447" material="servo" />
+            <geom name="armf_clip_r" type="mesh" mesh="hip_clip_r" pos="0.003075241 -0.06086504 0.003899021" quat="0.09325703 0.6936779 0.7083601 -0.09132429" material="dark" />
+            <inertial pos="-0.01721757 -0.092226 0.02166898" mass="0.10488" fullinertia="0.0001958411 4.391078e-05 0.0001990546 5.639288e-06 -6.674011e-07 1.931528e-05" />
+            <geom class="col" name="forearm_r_col" type="capsule" size="0.017" fromto="0.0004135581 -0.01974306 0.004483781 0.002343496 -0.1118773 0.02540809" />
+            <body name="wrist_r" pos="0.002757054 -0.1316204 0.02989187">
+              <joint name="right_wrist_flex" axis="-0.9997807 -0.02094242 1.776357e-15" type="hinge" range="-1.658063 1.658063" ref="-0.1263618" class="c018" />
+              <geom name="armr_wrist_wrist_roll_pitch" type="mesh" mesh="armr_wrist_wrist_roll_pitch" pos="-0.01751481 -0.02811666 0.003781146" quat="-0.006885739 -0.007888606 0.7532912 0.6576038" material="print" />
+              <geom name="armr_wrist_servo" type="mesh" mesh="yaw_servo_r" pos="-0.02971281 -0.04264266 0.005725146" quat="0.7532912 0.6576038 0.006885739 0.007888606" material="servo" />
+              <inertial pos="-0.02722719 -0.0381764 0.005339989" mass="0.079" fullinertia="3.007344e-05 2.532387e-05 4.209315e-05 -1.999845e-06 1.851631e-07 3.321654e-07" />
+              <geom class="col" name="wrist_r_col" type="capsule" size="0.017" fromto="-0.002524225 -0.009135937 0.001237494 -0.01430394 -0.05177031 0.007012464" />
+              <body name="hand_r" pos="-0.01682817 -0.06090625 0.008249958">
+                <joint name="right_wrist_roll" axis="-0.02075064 0.990625 -0.1350239" type="hinge" range="-2.743658 2.841396" ref="-1.541649" class="c018" />
+                <geom name="hand_mount_r" type="mesh" mesh="hand_mount_r" pos="6.6353e-05 -0.003169411 0.0004321875" quat="0.753179 0.6576388 0.0004642703 0.01524289" material="print" />
+                <geom name="grip_servo_r" type="mesh" mesh="yaw_servo_r" pos="-0.01192165 -0.02763541 0.003485188" quat="0.753179 0.6576388 0.0004642703 0.01524289" material="servo" />
+                <geom name="jaw_palm" type="mesh" mesh="jaw_palm" pos="6.6353e-05 -0.003169411 0.0004321875" quat="0.753179 0.6576388 0.0004642703 0.01524289" material="print" />
+                <geom name="jaw_cover" type="mesh" mesh="jaw_cover" pos="0.001322353 -0.06310241 0.008601188" quat="0.753179 0.6576388 0.0004642703 0.01524289" material="dark" />
+                <inertial pos="-0.008772703 -0.0333011 0.004762398" mass="0.109" fullinertia="4.361218e-05 4.746151e-05 6.52237e-05 6.551547e-06 -7.937687e-07 1.748104e-06" />
+                <geom class="col" name="hand_r_col" type="capsule" size="0.025" fromto="0.000522853 -0.02496327 0.003402628 0.001207603 -0.05765406 0.007858288" />
+                <body name="key_r" pos="0.000958603 -0.0457665 0.006238048">
+                  <joint name="right_grip" axis="0.02075 -0.99063 0.13502" type="hinge" range="-2.216568 0" ref="-1.047198" class="c018" />
+                  <geom name="hand_key_r" type="mesh" mesh="hand_key_r" pos="7.5e-07 9e-08 1.4e-07" quat="0.6598947 0.5693001 0.3292221 -0.3633857" material="steel" />
+                  <geom name="hand_gear_r" type="mesh" mesh="hand_gear_r" pos="7.5e-07 9e-08 1.4e-07" quat="0.6598947 0.5693001 0.3292221 -0.3633857" material="dark" />
+                  <inertial pos="0.0002275014 -0.008249521 0.001314337" mass="0.009" fullinertia="8.205109e-07 1.04122e-06 7.775792e-07 2.263673e-09 -4.052584e-10 1.254271e-08" />
+                </body>
+                <body name="jaw_a" pos="6.6353e-05 -0.003169411 0.0004321875">
+                  <joint name="jaw_a_slide" axis="0.99953 0.02357 0.01935" type="slide" />
+                  <geom name="jaw_a" type="mesh" mesh="jaw_a" pos="0.012961 0.000305 0.000251" quat="0.753179 0.6576388 0.0004642703 0.01524289" material="print" />
+                  <inertial pos="0.0117955 -0.07577832 0.01238299" mass="0.018" fullinertia="5.912697e-06 9.120201e-06 1.221415e-05 0 0 0" />
+                </body>
+                <body name="jaw_b" pos="6.6353e-05 -0.003169411 0.0004321875">
+                  <joint name="jaw_b_slide" axis="-0.99953 -0.02357 -0.01935" type="slide" />
+                  <geom name="jaw_b" type="mesh" mesh="jaw_a" pos="-0.01296 -0.000306 -0.000251" quat="-0.01524289 0.0004642703 -0.6576388 0.753179" material="print" />
+                  <inertial pos="-0.009223571 -0.07841817 0.005525889" mass="0.018" fullinertia="5.851834e-06 9.565141e-06 1.150727e-05 0 0 0" />
+                </body>
+              </body>
+            </body>
+          </body>
+          <site name="arm_pin_upper_arm_r" pos="0.02202331 -0.03810714 -0.02318" size=".002" />
+        </body>
+        <site name="arm_pin_shoulder_r" pos="0.04012619 -0.02956534 -0.0168" size=".002" />
+      </body>
+      <body name="yaw_l" pos="-0.045 -0.032 0.43">
+        <joint name="left_hip_yaw" axis="0 0 1" type="hinge" range="-0.5235988 0.1047198" class="c018" />
+        <geom name="yaw_link_l" type="mesh" mesh="yaw_link_l" pos="0 0 0" quat="1 0 0 0" material="print" />
+        <geom name="roll_servo_l" type="mesh" mesh="roll_servo_r" pos="0 0.0295 -0.03354" quat="-0.5 0.5 0.5 0.5" material="servo" />
+        <geom name="roll_cap_l" type="mesh" mesh="roll_cap_l" pos="0 0.0456 -0.04604" quat="1 0 0 0" material="print" />
+        <geom name="roll_crank_l" type="mesh" mesh="roll_crank_l" pos="0 0.0481 -0.02104" quat="-0.6963407 0.6963407 -0.1229212 -0.1229212" material="gold" />
+        <geom name="roll_link_l" type="mesh" mesh="roll_link_l" pos="-0.0122143 0.0666 -0.016589" quat="-0.6240312 0.6240312 0.3325434 0.3325434" material="print" />
+        <geom name="link_pins_l_0" type="mesh" mesh="link_pins_r_0" pos="-0.0122143 0.0666 -0.016589" quat="-0.6240312 0.6240312 0.3325434 0.3325434" material="steel" />
+        <geom name="link_pins_l_1" type="mesh" mesh="link_pins_r_0" pos="-0.032 0.0666 -0.04604" quat="-0.6240312 0.6240312 0.3325434 0.3325434" material="steel" />
+        <inertial pos="-0.001822831 0.02845271 -0.03102324" mass="0.1216" fullinertia="8.351645e-05 4.517974e-05 7.090484e-05 6.639594e-06 -1.80909e-07 -2.303418e-06" />
+        <body name="hip_l" pos="0 0.0112 -0.04604">
+          <joint name="left_hip_roll" axis="0 1 0" type="hinge" range="-0.2094395 0.4363323" class="hip_roll" />
+          <geom name="hip_fork_l" type="mesh" mesh="hip_fork_l" pos="0 -0.0112 0" quat="1 0 0 0" material="print" />
+          <geom name="roll_pins_l_0" type="mesh" mesh="roll_pins_r_0" pos="0 -0.0078 0" quat="0.7071068 0.7071068 0 0" material="steel" />
+          <geom name="roll_pins_l_1" type="mesh" mesh="roll_pins_r_0" pos="0 0.0444 0" quat="-0.7071068 0.7071068 0 0" material="steel" />
+          <geom name="pitch_servo_l" type="mesh" mesh="yaw_servo_r" pos="-0.0004 -0.0417 -0.0304" quat="-0.5 0.5 -0.5 0.5" material="servo" />
+          <geom name="hip_clip_l" type="mesh" mesh="hip_clip_l" pos="0.0167 0.0108 0.02204" quat="0.7071068 0 0.7071068 0" material="dark" />
+          <inertial pos="-0.005212681 -0.006775775 -0.02079269" mass="0.17288" fullinertia="0.0002372963 9.006787e-05 0.0002354812 1.371757e-05 1.94708e-06 -2.819418e-05" />
+          <body name="thigh_l" pos="0 -0.0542 -0.0304">
+            <joint name="left_hip_pitch" axis="-1 0 0" type="hinge" range="-0.5235988 1.745329" class="c018" />
+            <geom name="thigh_l" type="mesh" mesh="thigh_l" pos="4.6e-05 -0.026587 -0.060602" quat="0.7022694 -0.08153204 0.702515 -0.08150354" material="print" />
+            <geom name="knee_servo_l" type="mesh" mesh="yaw_servo_r" pos="-0.0004723 -0.0106937 -0.113123" quat="0.5542112 0.4391013 0.554405 0.4389478" material="servo" />
+            <geom name="thigh_clip_l" type="mesh" mesh="hip_clip_l" pos="0.0210501 -0.0238389 -0.048928" quat="-0.5542313 -0.4389276 -0.4391214 0.5543848" material="dark" />
+            <inertial pos="-0.0007195756 -0.01233082 -0.09127851" mass="0.12398" fullinertia="0.0002043193 0.0002043494 5.445908e-05 1.387898e-07 1.80742e-06 6.814044e-06" />
+            <geom class="col" name="thigh_l_col" type="capsule" size="0.02" fromto="0 -0.013 -0.01856 0 -0.017 -0.09156" />
+            <body name="shin_l" pos="0 0.00147 -0.11599">
+              <joint name="left_knee" axis="-1 0 0" type="hinge" range="-1.919862 0.03490659" ref="-0.1382301" class="knee" />
+              <geom name="shin_l" type="mesh" mesh="shin_l" pos="0 0.0254909 -0.1832361" quat="0.9976125 0.06905993 0 0" material="print" />
+              <geom name="ankle_servo_a_l" type="mesh" mesh="yaw_servo_r" pos="0 0.0061314 -0.044076" quat="-0.04883274 0.7054186 0.04883274 -0.7054186" material="servo" />
+              <geom name="ankle_servo_b_l" type="mesh" mesh="yaw_servo_r" pos="0 0.0132276 -0.095085" quat="0.7054186 0.04883274 0.7054186 0.04883274" material="servo" />
+              <geom name="crank_a_l" type="mesh" mesh="crank_a_l" pos="-0.0187 0.0078538 -0.056457" quat="0.4646896 0.5329762 -0.4646896 -0.5329762" material="gold" />
+              <geom name="crank_b_l" type="mesh" mesh="crank_a_l" pos="0.0187 0.01495 -0.107466" quat="0.533732 -0.4638213 0.533732 -0.4638213" material="gold" />
+              <geom name="rod_a_l" type="mesh" mesh="rod_a_l" pos="-0.0279 0.03163 -0.053187" quat="0.7031737 0.07447673 -0.07447673 0.7031737" material="steel" />
+              <geom name="rod_b_l" type="mesh" mesh="rod_b_l" pos="0.0279 0.0387154 -0.104118" quat="0.7012862 0.09054075 -0.09054075 0.7012862" material="steel" />
+              <geom name="ankle_pins_l_2" type="mesh" mesh="roll_pins_r_0" pos="-0.0185 0.0254909 -0.1832361" quat="0.4642759 0.5333365 -0.4642759 -0.5333365" material="steel" />
+              <geom name="ankle_pins_l_3" type="mesh" mesh="roll_pins_r_0" pos="0.0185 0.0254909 -0.1832361" quat="0.5333365 -0.4642759 0.5333365 -0.4642759" material="steel" />
+              <inertial pos="0.000581931 0.01309089 -0.08538532" mass="0.2413" fullinertia="0.0006512104 0.0006498864 0.0001065082 -1.190403e-06 1.188962e-05 4.596458e-05" />
+              <geom class="col" name="shin_l_col" type="capsule" size="0.018000000000000002" fromto="0 0.00553 -0.03257 0 0.01853 -0.13757" />
+              <body name="cross_l" pos="0 0.0254912 -0.1832354">
+                <joint name="left_ankle_pitch" axis="-1 0 0" type="hinge" range="-0.4363323 0.6981317" ref="0.1382301" class="ankle_pitch" />
+                <geom name="cross_l" type="mesh" mesh="cross_l" pos="0 -3e-07 -7e-07" quat="1 0 0 0" material="print" />
+                <inertial pos="0 -3e-07 -7e-07" mass="0.0145" fullinertia="1.151493e-06 1.353768e-06 1.886595e-06 0 0 0" />
+                <body name="foot_l" pos="0 0 0">
+                  <joint name="left_ankle_roll" axis="0 1 0" type="hinge" range="-0.3141593 0.3141593" class="ankle_roll" />
+                  <geom name="foot_l" type="mesh" mesh="foot_l" pos="0 -3e-07 -7e-07" quat="1 0 0 0" material="dark" />
+                  <geom name="ankle_pins_l_0" type="mesh" mesh="roll_pins_r_0" pos="0 -0.0196003 -7e-07" quat="0.7071068 0.7071068 0 0" material="steel" />
+                  <geom name="ankle_pins_l_1" type="mesh" mesh="roll_pins_r_0" pos="0 0.0195997 -7e-07" quat="-0.7071068 0.7071068 0 0" material="steel" />
+                  <geom name="foot_pad_l" type="mesh" mesh="foot_pad_l" pos="0 -3e-07 -0.04500069" quat="1 0 0 0" material="dark" />
+                  <inertial pos="-0.002889995 -0.01156028 -0.02059234" mass="0.1909" fullinertia="0.0004073319 0.0001488211 0.0004345988 -2.427596e-07 -4.324245e-07 -1.729698e-06" />
+                  <geom name="sole_L" type="box" size=".038 .075 .0025" pos="-0.003 -0.012 -0.0445" contype="1" conaffinity="1" group="3" friction=".9 .01 .001" rgba="1 0 0 .3" />
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="shoulder_l" pos="-0.1208647 0.01889999 0.6378">
+        <joint name="left_shoulder_pan" axis="-7.12334e-16 8.2927e-16 1" type="hinge" range="-1.396263 1.745329" ref="1.549852" class="c018" />
+        <geom name="spindle_l" type="mesh" mesh="spindle_l" pos="-3e-07 8.97657e-09 0.04625" quat="-0.6996639 0 0 0.7144721" material="gold" />
+        <geom name="arml_shoulder_motor_holder_base" type="mesh" mesh="arml_shoulder_motor_holder_base" pos="-0.0015933 -0.06758049 0.01585" quat="-0.007403817 0.707068 -0.007403817 -0.707068" material="print" />
+        <geom name="arml_shoulder_servo" type="mesh" mesh="yaw_servo_r" pos="-0.0002143 -0.03040119 -0.0417" quat="-0.007403817 0.707068 -0.007403817 -0.707068" material="servo" />
+        <geom name="arml_shoulder_rotation_pitch" type="mesh" mesh="arml_shoulder_rotation_pitch" pos="0.0002777 0.01219791 0.0464" quat="0.4947371 -0.4947371 0.5052081 -0.5052081" material="print" />
+        <geom name="arm_spring_l" type="mesh" mesh="arm_spring_l" pos="-0.0401353 -0.03000009 -0.0168" quat="0.9600854 -0.2795108 0.002926668 -0.01005373" material="steel" />
+        <geom name="arm_guard_l" type="mesh" mesh="arm_guard_l" pos="-0.0401353 -0.03000009 -0.0168" quat="0.9600854 -0.2795108 0.002926668 -0.01005373" material="print" />
+        <inertial pos="-0.005523121 -0.02675217 -0.02062011" mass="0.1251" fullinertia="0.000176413 0.000179459 7.492986e-05 -1.258792e-05 -1.424317e-05 -3.757236e-05" />
+        <body name="upper_arm_l" pos="-0.01891042 -0.03000975 -0.0542">
+          <joint name="left_shoulder_lift" axis="0.9997807 -0.02094242 8.881784e-16" type="hinge" range="-1.745329 1.745329" ref="-0.7853982" class="c018" />
+          <geom name="arml_upper_arm_upper_arm" type="mesh" mesh="arml_upper_arm_upper_arm" pos="0.01741012 -0.03790944 -0.054507" quat="-0.2637422 -0.650412 0.2774242 0.6560793" material="print" />
+          <geom name="arml_upper_arm_servo" type="mesh" mesh="yaw_servo_r" pos="0.01679912 -0.09093024 -0.068639" quat="-0.650412 -0.2637422 0.6560793 0.2774242" material="servo" />
+          <geom name="arm_hook_l" type="mesh" mesh="arm_hook_l" pos="-0.02203188 -0.03853314 -0.023198" quat="0.9600854 -0.2795108 0.002926668 -0.01005373" material="steel" />
+          <geom name="armu_clip_l" type="mesh" mesh="hip_clip_l" pos="-0.002907876 -0.02899674 -0.046022" quat="0.2734168 -0.6464047 0.6600866 0.2677496" material="dark" />
+          <inertial pos="0.01626917 -0.06825949 -0.05647273" mass="0.10588" fullinertia="0.0002022099 0.0001094381 0.0001521717 1.037426e-06 1.228326e-06 -3.183347e-05" />
+          <geom class="col" name="upper_arm_l_col" type="capsule" size="0.017" fromto="-0.0003122452 -0.01490643 -0.008970003 -0.00176939 -0.08446977 -0.05083002" />
+          <body name="forearm_l" pos="-0.002081635 -0.0993762 -0.05980002">
+            <joint name="left_elbow_flex" axis="0.9997807 -0.02094242 7.771561e-16" type="hinge" range="-1.690002 1.690002" ref="0.5235988" class="c018" />
+            <geom name="arml_lower_arm_under_arm" type="mesh" mesh="arml_lower_arm_under_arm" pos="0.01705776 -0.05472704 0.04769402" quat="-0.556447 -0.4245616 0.5654622 0.4363102" material="print" />
+            <geom name="arml_lower_arm_motor_holder_wrist" type="mesh" mesh="arml_lower_arm_motor_holder_wrist" pos="0.01685776 -0.05472304 0.04769402" quat="-0.556447 -0.4245616 0.5654622 0.4363102" material="print" />
+            <geom name="arml_lower_arm_servo" type="mesh" mesh="yaw_servo_r" pos="0.01619176 -0.11994 0.02665702" quat="-0.556447 -0.4245616 0.5654622 0.4363102" material="servo" />
+            <geom name="armf_clip_l" type="mesh" mesh="hip_clip_l" pos="-0.003075241 -0.06086504 0.003899021" quat="-0.09325703 -0.6936779 0.7083601 -0.09132429" material="dark" />
+            <inertial pos="0.01721757 -0.092226 0.02166898" mass="0.10488" fullinertia="0.0001958411 4.391078e-05 0.0001990546 -5.639288e-06 6.674011e-07 1.931528e-05" />
+            <geom class="col" name="forearm_l_col" type="capsule" size="0.017" fromto="-0.0004135581 -0.01974306 0.004483781 -0.002343496 -0.1118773 0.02540809" />
+            <body name="wrist_l" pos="-0.002757054 -0.1316204 0.02989187">
+              <joint name="left_wrist_flex" axis="0.9997807 -0.02094242 1.44329e-15" type="hinge" range="-1.658063 1.658063" ref="0.1263618" class="c018" />
+              <geom name="arml_wrist_wrist_roll_pitch" type="mesh" mesh="arml_wrist_wrist_roll_pitch" pos="0.01751481 -0.02811666 0.003781146" quat="0.006885739 0.007888606 0.7532912 0.6576038" material="print" />
+              <geom name="arml_wrist_servo" type="mesh" mesh="yaw_servo_r" pos="0.02971281 -0.04264266 0.005725146" quat="0.007888606 -0.006885739 -0.6576038 0.7532912" material="servo" />
+              <inertial pos="0.02722719 -0.0381764 0.005339989" mass="0.079" fullinertia="3.007344e-05 2.532387e-05 4.209315e-05 1.999845e-06 -1.851631e-07 3.321654e-07" />
+              <geom class="col" name="wrist_l_col" type="capsule" size="0.017" fromto="0.002524225 -0.009135937 0.001237494 0.01430394 -0.05177031 0.007012464" />
+              <body name="hand_l" pos="0.01682817 -0.06090625 0.008249958">
+                <joint name="left_wrist_roll" axis="0.02075064 0.990625 -0.1350239" type="hinge" range="-2.841396 2.743658" ref="1.541649" class="c018" />
+                <geom name="hand_mount_l" type="mesh" mesh="hand_mount_l" pos="-6.6353e-05 -0.003169411 0.0004321875" quat="0.753179 0.6576388 -0.0004642703 -0.01524289" material="print" />
+                <geom name="grip_servo_l" type="mesh" mesh="yaw_servo_r" pos="0.01192165 -0.02763541 0.003485188" quat="0.01524289 -0.0004642703 -0.6576388 0.753179" material="servo" />
+                <geom name="ada_palm" type="mesh" mesh="ada_palm" pos="-6.6353e-05 -0.003169411 0.0004321875" quat="0.753179 0.6576388 -0.0004642703 -0.01524289" material="dark" />
+                <geom name="ada_cover" type="mesh" mesh="ada_cover" pos="-0.001322353 -0.06310241 0.008601188" quat="0.753179 0.6576388 -0.0004642703 -0.01524289" material="dark" />
+                <geom name="ada_rack_pair" type="mesh" mesh="ada_rack_pair" pos="0.001215647 -0.003200411 0.0004071875" quat="0.753179 0.6576388 -0.0004642703 -0.01524289" material="gold" />
+                <geom name="ada_rack_single" type="mesh" mesh="ada_rack_single" pos="-0.001349353 -0.003139411 0.0004571875" quat="0.753179 0.6576388 -0.0004642703 -0.01524289" material="gold" />
+                <geom name="ada_a_near" type="mesh" mesh="ada_a_near" pos="0.03104865 -0.06931741 0.008715188" quat="-0.01559578 0.03483671 -0.6576294 0.752374" material="print" />
+                <geom name="ada_a_tip" type="mesh" mesh="ada_a_tip" pos="0.03360135 -0.1039144 0.01335619" quat="0.01524289 -0.0004642703 -0.6576388 0.753179" material="print" />
+                <geom name="ada_a_pad" type="mesh" mesh="ada_a_pad" pos="0.02509965 -0.1173904 0.01537919" quat="0.7127982 -0.05562371 -0.6980196 0.03991655" material="print" />
+                <geom name="ada_a_crank" type="mesh" mesh="ada_a_crank" pos="0.03104865 -0.06931741 0.008715188" quat="-0.008213474 0.02639192 -0.6577636 0.7527171" material="gold" />
+                <geom name="ada_a_rod" type="mesh" mesh="ada_a_rod" pos="0.04859055 -0.08252041 0.01011219" quat="0.1423122 -0.1463161 -0.6422357 0.7388316" material="gold" />
+                <geom name="ada_a_bar" type="mesh" mesh="ada_a_bar" pos="0.04185075 -0.06730541 0.008198188" quat="-0.01559578 0.03483671 -0.6576294 0.752374" material="print" />
+                <geom name="ada_a_base_pin" type="mesh" mesh="ada_a_base_pin" pos="0.03104865 -0.06931741 0.008715188" quat="0.01524289 -0.0004642703 -0.6576388 0.753179" material="print" />
+                <geom name="ada_a_knuckle_pin" type="mesh" mesh="ada_a_knuckle_pin" pos="0.03360135 -0.1039144 0.01335619" quat="0.01524289 -0.0004642703 -0.6576388 0.753179" material="print" />
+                <geom name="ada_a_foot_pin" type="mesh" mesh="ada_a_foot_pin" pos="0.03013905 -0.05150141 0.006315188" quat="-0.008213474 0.02639192 -0.6577636 0.7527171" material="dark" />
+                <geom name="ada_a_bar_screw" type="mesh" mesh="ada_a_bar_screw" pos="0.04209885 -0.06581141 0.01919419" quat="-0.03566116 0.01360539 0.06699456 0.997023" material="print" />
+                <geom name="ada_a_bar_top_screw" type="mesh" mesh="ada_a_bar_screw" pos="0.04465155 -0.1004084 0.02383519" quat="0.01110664 0.01045006 0.06755717 0.9975989" material="print" />
+                <geom name="ada_a_rod_screw" type="mesh" mesh="ada_a_bar_screw" pos="0.04834245 -0.08401441 -0.0008838125" quat="-0.01285411 -0.02446971 0.9973605 -0.06714229" material="gold" />
+                <geom name="ada_a_rod_top_screw" type="mesh" mesh="ada_a_rod_top_screw" pos="0.03779925 -0.1079904 0.002610188" quat="-0.01045006 0.01110664 0.9975989 -0.06755717" material="gold" />
+                <geom name="ada_b_near" type="mesh" mesh="ada_a_near" pos="-0.03339535 -0.06462241 0.03325319" quat="0.7523298 0.6562013 -0.03576589 -0.04604968" material="print" />
+                <geom name="ada_b_tip" type="mesh" mesh="ada_a_tip" pos="-0.03739435 -0.09906541 0.03802119" quat="0.753179 0.6576388 -0.0004642703 -0.01524289" material="print" />
+                <geom name="ada_b_pad" type="mesh" mesh="ada_a_pad" pos="-0.02946635 -0.1129294 0.03972619" quat="0.6980196 -0.03991655 0.7127982 -0.05562371" material="print" />
+                <geom name="ada_b_crank" type="mesh" mesh="ada_a_crank" pos="-0.03339535 -0.06462241 0.03325319" quat="0.7526843 0.6566763 -0.0273191 -0.03868241" material="gold" />
+                <geom name="ada_b_rod" type="mesh" mesh="ada_a_rod" pos="-0.05147335 -0.07698641 0.03534019" quat="0.7390113 0.648141 0.1454025 0.1123993" material="gold" />
+                <geom name="ada_b_bar" type="mesh" mesh="ada_a_bar" pos="-0.04410335 -0.06210341 0.03315219" quat="0.7523298 0.6562013 -0.03576589 -0.04604968" material="print" />
+                <geom name="ada_b_base_pin" type="mesh" mesh="ada_a_base_pin" pos="-0.03339535 -0.06462241 0.03325319" quat="0.753179 0.6576388 -0.0004642703 -0.01524289" material="print" />
+                <geom name="ada_b_knuckle_pin" type="mesh" mesh="ada_a_knuckle_pin" pos="-0.03739435 -0.09906541 0.03802119" quat="0.753179 0.6576388 -0.0004642703 -0.01524289" material="print" />
+                <geom name="ada_b_foot_pin" type="mesh" mesh="ada_a_foot_pin" pos="-0.03174135 -0.04686741 0.03080419" quat="0.7526843 0.6566763 -0.0273191 -0.03868241" material="dark" />
+                <geom name="ada_b_bar_screw" type="mesh" mesh="ada_a_bar_screw" pos="-0.04435135 -0.06359741 0.02215619" quat="0.0679731 0.9959819 -0.05785234 -0.007271742" material="print" />
+                <geom name="ada_b_bar_top_screw" type="mesh" mesh="ada_a_bar_screw" pos="-0.04835035 -0.09803941 0.02692419" quat="0.06755717 0.9975989 -0.01110664 -0.01045006" material="print" />
+                <geom name="ada_b_rod_screw" type="mesh" mesh="ada_a_bar_screw" pos="-0.05122535 -0.07549241 0.04633619" quat="0.9965684 -0.06788791 0.008035073 -0.04667012" material="gold" />
+                <geom name="ada_b_rod_top_screw" type="mesh" mesh="ada_a_rod_top_screw" pos="-0.04169635 -0.09994141 0.04944219" quat="0.9975989 -0.06755717 0.01045006 -0.01110664" material="gold" />
+                <geom name="ada_c_near" type="mesh" mesh="ada_a_near" pos="-0.03444635 -0.07094741 -0.01330781" quat="0.7523298 0.6562013 -0.03576589 -0.04604968" material="print" />
+                <geom name="ada_c_tip" type="mesh" mesh="ada_a_tip" pos="-0.03844535 -0.1053894 -0.008538812" quat="0.753179 0.6576388 -0.0004642703 -0.01524289" material="print" />
+                <geom name="ada_c_pad" type="mesh" mesh="ada_a_pad" pos="-0.03051635 -0.1192534 -0.006834812" quat="0.6980196 -0.03991655 0.7127982 -0.05562371" material="print" />
+                <geom name="ada_c_crank" type="mesh" mesh="ada_a_crank" pos="-0.03444635 -0.07094741 -0.01330781" quat="0.7526843 0.6566763 -0.0273191 -0.03868241" material="gold" />
+                <geom name="ada_c_rod" type="mesh" mesh="ada_a_rod" pos="-0.05252335 -0.08331041 -0.01122081" quat="0.7390113 0.648141 0.1454025 0.1123993" material="gold" />
+                <geom name="ada_c_bar" type="mesh" mesh="ada_a_bar" pos="-0.04515335 -0.06842741 -0.01340881" quat="0.7523298 0.6562013 -0.03576589 -0.04604968" material="print" />
+                <geom name="ada_c_base_pin" type="mesh" mesh="ada_a_base_pin" pos="-0.03444635 -0.07094741 -0.01330781" quat="0.753179 0.6576388 -0.0004642703 -0.01524289" material="print" />
+                <geom name="ada_c_knuckle_pin" type="mesh" mesh="ada_a_knuckle_pin" pos="-0.03844535 -0.1053894 -0.008538812" quat="0.753179 0.6576388 -0.0004642703 -0.01524289" material="print" />
+                <geom name="ada_c_foot_pin" type="mesh" mesh="ada_a_foot_pin" pos="-0.03279135 -0.05319141 -0.01575681" quat="0.7526843 0.6566763 -0.0273191 -0.03868241" material="dark" />
+                <geom name="ada_c_bar_screw" type="mesh" mesh="ada_a_bar_screw" pos="-0.04540135 -0.06992141 -0.02440481" quat="0.0679731 0.9959819 -0.05785234 -0.007271742" material="print" />
+                <geom name="ada_c_bar_top_screw" type="mesh" mesh="ada_a_bar_screw" pos="-0.04940035 -0.1043634 -0.01963581" quat="0.06755717 0.9975989 -0.01110664 -0.01045006" material="print" />
+                <geom name="ada_c_rod_screw" type="mesh" mesh="ada_a_bar_screw" pos="-0.05227535 -0.08181641 -0.0002238125" quat="0.9965684 -0.06788791 0.008035073 -0.04667012" material="gold" />
+                <geom name="ada_c_rod_top_screw" type="mesh" mesh="ada_a_rod_top_screw" pos="-0.04274735 -0.1062664 0.002881188" quat="0.9975989 -0.06755717 0.01045006 -0.01110664" material="gold" />
+                <inertial pos="-0.0005013169 -0.05479479 0.007970112" mass="0.20528" fullinertia="0.0002416098 0.0002183299 0.0003478893 -5.633894e-05 1.09795e-05 1.887246e-05" />
+                <geom class="col" name="hand_l_col" type="capsule" size="0.025" fromto="-0.000522853 -0.02496327 0.003402628 -0.001207603 -0.05765406 0.007858288" />
+                <body name="key_l" pos="-0.000958603 -0.0457665 0.006238048">
+                  <joint name="left_grip" axis="-0.02075 -0.99063 0.13502" type="hinge" range="-1.605703 0" ref="-0.9599311" class="c018" />
+                  <geom name="hand_key_l" type="mesh" mesh="hand_key_l" pos="-7.5e-07 9e-08 1.4e-07" quat="0.6610388 0.5835465 0.3032523 -0.3613023" material="steel" />
+                  <geom name="hand_gear_l" type="mesh" mesh="hand_gear_l" pos="-7.5e-07 9e-08 1.4e-07" quat="0.6610388 0.5835465 0.3032523 -0.3613023" material="dark" />
+                  <inertial pos="-0.0001101998 -0.008190581 0.0007221319" mass="0.009" fullinertia="7.674439e-07 9.706282e-07 7.461973e-07 -6.814328e-10 4.542184e-11 4.564944e-09" />
+                </body>
+              </body>
+            </body>
+          </body>
+          <site name="arm_pin_upper_arm_l" pos="-0.02202331 -0.03810714 -0.02318" size=".002" />
+        </body>
+        <site name="arm_pin_shoulder_l" pos="-0.04012619 -0.02956534 -0.0168" size=".002" />
+      </body>
+      <body name="neck" pos="0 -0.011 0.6671">
+        <joint name="neck_yaw" axis="0 0 1" type="hinge" range="-1.570796 1.570796" class="neck" />
+        <geom name="neck_yoke" type="mesh" mesh="neck_yoke" pos="0 0 -0.0425" quat="1 0 0 0" material="gold" />
+        <geom name="neck_ring" type="mesh" mesh="neck_ring" pos="0 0 -0.0425" quat="1 0 0 0" material="print" />
+        <geom name="tilt_servo" type="mesh" mesh="pan_servo" pos="-0.0115 0 0.0455" quat="0.7071068 0 0.7071068 0" material="servo" />
+        <inertial pos="0.0008824284 0 0.02921983" mass="0.0459" fullinertia="2.637985e-05 2.696193e-05 2.203743e-05 0 -4.324172e-07 0" />
+        <body name="head" pos="0 0 0.0455">
+          <joint name="neck_tilt" axis="1 0 0" type="hinge" range="-0.3490659 0.4363323" class="neck" />
+          <geom name="robu_head_robu_08_head" type="mesh" mesh="robu_head_robu_08_head" pos="0 0 -0.0415" quat="1 0 0 0" material="print" />
+          <geom name="robu_head_robu_09_head_back_cover" type="mesh" mesh="robu_head_robu_09_head_back_cover" pos="0 0 -0.0415" quat="1 0 0 0" material="print" />
+          <geom name="robu_head_robu_10a_face_dual_round" type="mesh" mesh="robu_head_robu_10a_face_dual_round" pos="0 0 -0.0415" quat="1 0 0 0" material="dark" />
+          <geom name="robu_head_robu_11a_cam_carrier_picam" type="mesh" mesh="robu_head_robu_11a_cam_carrier_picam" pos="0 0 -0.0415" quat="1 0 0 0" material="dark" />
+          <geom name="robu_head_robu_12_crest" type="mesh" mesh="robu_head_robu_12_crest" pos="0 0 -0.0415" quat="1 0 0 0" material="gold" />
+          <geom name="robu_head_robu_ref_picam3" type="mesh" mesh="robu_head_robu_ref_picam3" pos="0 0 -0.0415" quat="1 0 0 0" material="dark" />
+          <geom name="robu_head_robu_ref_round_displays" type="mesh" mesh="robu_head_robu_ref_round_displays" pos="0 0 -0.0415" quat="1 0 0 0" material="dark" />
+          <geom name="tilt_horn" type="mesh" mesh="tilt_horn" pos="0 0 0" quat="1 0 0 0" material="print" />
+          <geom name="tilt_pivot" type="mesh" mesh="tilt_pivot" pos="0 0 0" quat="1 0 0 0" material="print" />
+          <inertial pos="0.000142061 -0.005486829 0.02324413" mass="0.1902" fullinertia="0.0003515496 0.0003996612 0.0003861025 -1.482541e-07 7.983154e-07 -2.740536e-06" />
+          <geom class="col" name="head_col" type="box" size="0.054 0.041 0.052" pos="0 -3.469447e-18 0.0274" />
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <tendon>
+    <fixed name="right_ankle_A">
+      <joint joint="right_ankle_pitch" coef="1.4167" />
+      <joint joint="right_ankle_roll" coef="1.1625" />
+    </fixed>
+    <fixed name="right_ankle_B">
+      <joint joint="right_ankle_pitch" coef="1.4167" />
+      <joint joint="right_ankle_roll" coef="-1.1625" />
+    </fixed>
+    <spatial name="right_shoulder_spring" stiffness="1100" springlength="0 .040" width=".003" rgba=".8 .8 .8 1">
+      <site site="arm_pin_shoulder_r" />
+      <site site="arm_pin_upper_arm_r" />
+    </spatial>
+    <fixed name="left_ankle_A">
+      <joint joint="left_ankle_pitch" coef="-1.4167" />
+      <joint joint="left_ankle_roll" coef="1.1625" />
+    </fixed>
+    <fixed name="left_ankle_B">
+      <joint joint="left_ankle_pitch" coef="-1.4167" />
+      <joint joint="left_ankle_roll" coef="-1.1625" />
+    </fixed>
+    <spatial name="left_shoulder_spring" stiffness="1100" springlength="0 .040" width=".003" rgba=".8 .8 .8 1">
+      <site site="arm_pin_shoulder_l" />
+      <site site="arm_pin_upper_arm_l" />
+    </spatial>
+  </tendon>
+  <equality>
+    <joint joint1="jaw_a_slide" joint2="right_grip" polycoef="0 -0.012 0 0 0" />
+    <joint joint1="jaw_b_slide" joint2="right_grip" polycoef="0 -0.012 0 0 0" />
+  </equality>
+  <actuator>
+    <position name="right_hip_yaw" joint="right_hip_yaw" class="c018" />
+    <position name="right_hip_roll" joint="right_hip_roll" class="hip_roll" />
+    <position name="right_hip_pitch" joint="right_hip_pitch" class="c018" />
+    <position name="right_knee" joint="right_knee" class="knee" />
+    <position name="right_shoulder_pan" joint="right_shoulder_pan" class="c018" />
+    <position name="right_shoulder_lift" joint="right_shoulder_lift" class="c018" />
+    <position name="right_elbow_flex" joint="right_elbow_flex" class="c018" />
+    <position name="right_wrist_flex" joint="right_wrist_flex" class="c018" />
+    <position name="right_wrist_roll" joint="right_wrist_roll" class="c018" />
+    <position name="right_grip" joint="right_grip" class="c018" />
+    <position name="left_hip_yaw" joint="left_hip_yaw" class="c018" />
+    <position name="left_hip_roll" joint="left_hip_roll" class="hip_roll" />
+    <position name="left_hip_pitch" joint="left_hip_pitch" class="c018" />
+    <position name="left_knee" joint="left_knee" class="knee" />
+    <position name="left_shoulder_pan" joint="left_shoulder_pan" class="c018" />
+    <position name="left_shoulder_lift" joint="left_shoulder_lift" class="c018" />
+    <position name="left_elbow_flex" joint="left_elbow_flex" class="c018" />
+    <position name="left_wrist_flex" joint="left_wrist_flex" class="c018" />
+    <position name="left_wrist_roll" joint="left_wrist_roll" class="c018" />
+    <position name="left_grip" joint="left_grip" class="c018" />
+    <position name="neck_yaw" joint="neck_yaw" class="neck" />
+    <position name="neck_tilt" joint="neck_tilt" class="neck" />
+    <position name="right_ankle_A" tendon="right_ankle_A" kp="998.22" kv="2.731" forcerange="-2.94 2.94" />
+    <position name="right_ankle_B" tendon="right_ankle_B" kp="998.22" kv="2.731" forcerange="-2.94 2.94" />
+    <position name="left_ankle_A" tendon="left_ankle_A" kp="998.22" kv="2.731" forcerange="-2.94 2.94" />
+    <position name="left_ankle_B" tendon="left_ankle_B" kp="998.22" kv="2.731" forcerange="-2.94 2.94" />
+  </actuator>
+  <keyframe>
+    <key name="stance" qpos="0 0 -0.00733 1 0 0 0 0 0 0 0.1382301 -0.1382301 0 -1.549852 0.7853982 -0.5235988 -0.1263618 -1.541649 -1.047198 0 0 0 0 0 -0.1382301 0.1382301 0 1.549852 -0.7853982 0.5235988 0.1263618 1.541649 -0.9599311 0 0" ctrl="0 0 0 0.1382301 -1.549852 0.7853982 -0.5235988 -0.1263618 -1.541649 -1.047198 0 0 0 -0.1382301 1.549852 -0.7853982 0.5235988 0.1263618 1.541649 -0.9599311 0 0 -0.1958306 -0.1958306 -0.1958306 -0.1958306" />
+  </keyframe>
+</mujoco>

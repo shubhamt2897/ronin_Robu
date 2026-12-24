@@ -1,0 +1,9 @@
+# Claude working files
+Claude outputs/
+_to_delete/
+.claude/
+
+# Python and MuJoCo leftovers
+__pycache__/
+*.pyc
+MUJOCO_LOG.TXT
