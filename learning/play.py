@@ -2,6 +2,7 @@
 
     python play.py                          # the policy that comes with the repo
     python play.py --run walk1              # your own training run
+    python play.py --robot biped            # legs and pelvis only, the first training robot
     python play.py --hands three_finger     # three-finger hand on both arms (or: jaw)
     python play.py --short-arms             # 34 cm arms, planned for v0.12
     python play.py --two-knee               # start with two servos on each knee
@@ -150,7 +151,7 @@ class Panel:
         self.move_knob()
 
     def tab_ground(self, f):
-        self.title(f, "Push the robot", "A short push on the chest while it walks.")
+        self.title(f, "Push the robot", "A short push on the body while it walks.")
         self.newton = self.slider(f, "Push strength", 0, 30, 10, "N")
         self.buttons(f, [(t, lambda a=a: self.w.push(self.newton.get(), a)) for t, a in
                          (("From behind", 0), ("From front", 180), ("From its left", -90), ("From its right", 90))])
@@ -161,22 +162,30 @@ class Panel:
         self.kind = tk.StringVar(value="flat")
         r = tk.Frame(f, bg=CARD)
         r.pack(anchor="w", pady=(4, 0))
-        for t, v in (("Flat", "flat"), ("Rough", "bumps"), ("Small steps", "steps"), ("Hills", "hills")):
-            ttk.Radiobutton(r, text=t, value=v, variable=self.kind, command=ch).pack(side="left", padx=4)
+        for t, v in (("Flat", "flat"), ("Rough", "bumps"), ("Small steps", "steps"), ("Hills", "hills"), ("Road bump", "road_bump"), ("Platform", "platform"), ("Course", "course")):
+            ttk.Radiobutton(r, text=t, value=v, variable=self.kind, command=ch).pack(side="left", padx=2)
         self.bumps = self.slider(f, "Terrain height", 0, 40, 8, "mm", ch)
         self.friction = self.slider(f, "Floor grip", 0.2, 1.1, 0.9, "", ch, 2)
         self.title(f, "Robot")
+        self.robot = tk.StringVar(value=C.ROBOT)
+        r = tk.Frame(f, bg=CARD)
+        r.pack(anchor="w", pady=(4, 0))
+        tk.Label(r, text="Robot", bg=CARD, fg=INK, width=22, anchor="w").pack(side="left")
+        for t, v in (("Humanoid", "humanoid"), ("Biped, legs only", "biped")):
+            ttk.Radiobutton(r, text=t, value=v, variable=self.robot, command=self.change_hands).pack(side="left", padx=4)
         self.strength = self.slider(f, "Battery / servo power", 50, 100, 100, "%", ch)
-        self.payload = self.slider(f, "Weight on the chest", 0, 1000, 0, "g", ch)
+        self.payload = self.slider(f, "Extra weight", 0, 1000, 0, "g", ch)
         self.hand = tk.StringVar(value=self.hands)
         r = tk.Frame(f, bg=CARD)
-        r.pack(anchor="w", pady=(6, 0))
+        if not C.BIPED:
+            r.pack(anchor="w", pady=(6, 0))
         tk.Label(r, text="Hands (both the same)", bg=CARD, fg=INK, width=22, anchor="w").pack(side="left")
         for t, v in (("Parallel jaw", "jaw"), ("Three-finger", "three_finger")):
             ttk.Radiobutton(r, text=t, value=v, variable=self.hand, command=self.change_hands).pack(side="left", padx=4)
         self.arms = tk.BooleanVar(value=self.short)
         r = tk.Frame(f, bg=CARD)
-        r.pack(anchor="w")
+        if not C.BIPED:
+            r.pack(anchor="w")
         tk.Label(r, text="Arms", bg=CARD, fg=INK, width=22, anchor="w").pack(side="left")
         for t, v in (("Now, 42 cm", False), ("Shorter, 34 cm", True)):
             ttk.Radiobutton(r, text=t, value=v, variable=self.arms, command=self.change_hands).pack(side="left", padx=4)
@@ -271,7 +280,7 @@ class Panel:
         self.mark()
 
     def change_hands(self):
-        if (self.hand.get(), self.arms.get()) != (self.hands, self.short):
+        if (self.hand.get(), self.arms.get(), self.robot.get()) != (self.hands, self.short, C.ROBOT):
             self.new_hands = self.hand.get()
 
     def apply(self):
@@ -384,6 +393,8 @@ class Panel:
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--stage", choices=("walk", "obstacles"), default="walk", help="obstacles: feet lifted higher, road bumps and platforms")
+    p.add_argument("--robot", choices=("humanoid", "biped"), default="humanoid", help="biped: legs and pelvis only")
     p.add_argument("--run")
     p.add_argument("--hands", choices=("jaw", "three_finger"), default=C.HANDS)
     p.add_argument("--short-arms", action="store_true", default=C.SHORT_ARMS)
@@ -411,6 +422,7 @@ def main():
             if w.bumps_changed:       # must be outside the lock, the viewer needs it to copy the new ground
                 w.bumps_changed = False
                 v.update_hfield(w.m.hfield("ground").id)
+                v.update_texture(w.m.texture("ground").id)
             frame += 1
             if frame % 2 == 0:
                 v.sync()
@@ -425,7 +437,7 @@ def main():
                 break
         v.close()
     if ui.new_hands:                  # other hands are another robot file, so the program opens again with it
-        args = [sys.executable, os.path.abspath(__file__), "--hands", ui.new_hands]
+        args = [sys.executable, os.path.abspath(__file__), "--robot", ui.robot.get(), "--hands", ui.new_hands]
         args += ["--run", a.run] if a.run else []
         args += ["--short-arms"] if ui.arms.get() else []
         args += ["--two-knee"] if ui.two.get() else []

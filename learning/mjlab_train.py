@@ -234,7 +234,7 @@ class Gait(ActionTerm):
         u = ((self.k - self.delay) / self.nsub)[:, None]
         target = torch.where(u > 0, self.now + (self.new - self.now) * u, self.old + (self.now - self.old) * (u + 1))
         ctrl = self._env.sim.data.ctrl
-        ctrl[:, self.leg], ctrl[:, self.arm] = target, self.arm_t
+        ctrl[:, self.leg], ctrl[:, self.arm] = target, self.arm_t[:, :self.arm.numel()]
 
     # ------------------------------------------------------------ rewards, the same as in ronin_env.py
     def reward(self):
@@ -445,6 +445,7 @@ class Runner(MjlabOnPolicyRunner):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--name", required=True)
+    p.add_argument("--robot", choices=("humanoid", "biped"), default="humanoid", help="biped: legs and pelvis only")
     p.add_argument("--envs", type=int, default=4096, help="robots at once. Fewer if the GPU runs out of memory")
     p.add_argument("--iterations", type=int, default=3000)
     p.add_argument("--rough", type=float, default=0.0, metavar="MM", help="height of the bumps in mm")

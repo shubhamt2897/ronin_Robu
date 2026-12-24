@@ -1,8 +1,8 @@
 # Ronin v0.8
 
-One STL per part, in metres, in the part's own axes. `ronin_<stack>_v0.8_scene.xml` places them.
+One STL per part in `meshes/`, in metres, in the part's own axes. `ronin_<stack>_v0.8_scene.xml` places them.
 
-**Changed from the original (v0.7.3r, the files directly in `meshes/`)**
+**Changed from the original (v0.7.3r, in `../v0.7.3r`)**
 - Hips 45 mm from the centre line (was 63.3), with the foot yaw servo moved up to a hip yaw joint on a 6806 bearing.
 - Two servos in each shin share ankle pitch and roll through pushrods.
 - Springs at the knees (0.5 N/mm, 45 mm free) and shoulders (1.1 N/mm, 40 mm free).

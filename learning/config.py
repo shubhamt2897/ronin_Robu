@@ -1,22 +1,28 @@
 """All settings for training Ronin to walk. Change numbers here, not in the other files."""
+import os
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 HANDS = "jaw"        # same hand on both arms: "jaw" (parallel jaw) or "three_finger"
-REFERENCE = HERE / "reference_gait.npz"
-
-
+# "humanoid", or "biped": legs and pelvis only, without upper body and head. Chosen with --robot biped on every script
+ROBOT = sys.argv[sys.argv.index("--robot") + 1] if "--robot" in sys.argv[:-1] else os.environ.get("RONIN_ROBOT", "humanoid")
+BIPED = ROBOT == "biped"
+# "walk", or "obstacles" for the later training stage with road bumps and platforms, with feet lifted higher. --stage obstacles
+STAGE = sys.argv[sys.argv.index("--stage") + 1] if "--stage" in sys.argv[:-1] else os.environ.get("RONIN_STAGE", "walk")
+OBSTACLES = STAGE == "obstacles"
+REFERENCE = HERE / f"reference_gait{'_biped' if BIPED else ''}{'_obstacles' if OBSTACLES else ''}.npz"
+PRETRAINED = HERE / "pretrained" / ("ronin_v0.11_biped.npz" if BIPED else "ronin_v0.11_walk.npz")
 
 SHORT_ARMS = False   # True: 34 cm arms without shoulder springs, planned for v0.12
 
-
 SHORT_ARMS_SHARE = 0.5   # share of the robots in training that have the short arms, so one policy fits both
 
-
 def robot_file(hands=None, short=None):
+    if BIPED:
+        return HERE.parent / "ronin_stacks" / "v0.11" / "ronin_biped_v0.11_scene.xml"
     short = SHORT_ARMS if short is None else short
-    return HERE.parent / "ronin_stacks" / f"ronin_humanoid_v0.11_{hands or HANDS}{'_short_arms' if short else ''}_scene.xml"
-
+    return HERE.parent / "ronin_stacks" / "v0.11" / f"ronin_humanoid_v0.11_{hands or HANDS}{'_short_arms' if short else ''}_scene.xml"
 
 # ---------------------------------------------------------------- servos
 # stall: most torque at zero speed (N m), rated: what the servo can hold for long (N m).
@@ -43,7 +49,7 @@ CONTROL_DT = 0.02    # s, the policy runs at 50 Hz
 EPISODE_S = 16.0
 
 # ---------------------------------------------------------------- commands (robot frame)
-VX = (-0.05, 0.16)   # m/s forward
+VX = (-0.05, 0.22)   # m/s forward
 VY = (-0.04, 0.04)   # m/s to the robot's left
 YAW = (-0.30, 0.30)  # rad/s to the left
 CMD_SLEW = (0.15, 0.10, 0.8)   # the command changes at most this fast (per second)
@@ -51,9 +57,9 @@ STAND_SHARE = 0.12   # share of commands that ask the robot to stand still
 BACK_SHARE = 0.20    # share of commands from slow forward to backwards
 START_STANDING = 0.35   # share of episodes that begin standing still
 
-LEAN = 0.07          # rad (4 degrees), upper body leans slightly forward. Takes about 20 % load off hips and knees
+LEAN = 0.0 if BIPED else 0.07          # rad (4 degrees), upper body leans slightly forward. Takes about 20 % load off hips and knees
 
-FOOT_LIFT = 0.025    # m, how high the swinging foot is lifted
+FOOT_LIFT = 0.050 if OBSTACLES else 0.025    # m, how high the swinging foot is lifted
 
 # ---------------------------------------------------------------- policy output
 ACTION_SCALE = 0.25  # rad added to the reference gait when the policy output is 1
@@ -114,6 +120,9 @@ RANDOM = dict(
     push_every=(3.0, 7.0),        # s
     noise=dict(gyro=0.10, gravity=0.02, joint_pos=0.006, joint_vel=0.25),
 )
+if OBSTACLES:
+    RANDOM.update(terrain=dict(flat=0.25, bumps=0.1, steps=0.1, hills=0.1, road_bump=0.25, platform=0.2),
+                  terrain_mm=dict(bumps=12, steps=12, hills=30, road_bump=30, platform=30), slope=0.05)
 REWARD_SCALE = 0.05   # keeps the numbers small for PPO
 MAX_TILT = 0.80      # rad, more than this counts as a fall
 

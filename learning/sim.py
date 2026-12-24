@@ -18,7 +18,12 @@ def full_model(hands=None, short_arms=None):
     s.geom("floor").size = [0, 0, 0.05]
     grid = s.material("grid")
     grid.texuniform, grid.texrepeat = True, [2, 2]
-    s.visual.headlight.ambient, s.visual.headlight.diffuse = [.35, .35, .35], [.5, .5, .5]
+    s.visual.headlight.ambient, s.visual.headlight.diffuse = [.45, .45, .45], [.55, .55, .55]
+    s.visual.quality.shadowsize = 2048
+    if not any(t.type == mujoco.mjtTexture.mjTEXTURE_SKYBOX for t in s.textures):
+        sky = s.add_texture()
+        sky.name, sky.type, sky.builtin = "sky", mujoco.mjtTexture.mjTEXTURE_SKYBOX, mujoco.mjtBuiltin.mjBUILTIN_GRADIENT
+        sky.rgb1, sky.rgb2, sky.width, sky.height = [.80, .86, .93], [.42, .52, .66], 256, 1536
     sensors(s)
     s.option.timestep = C.SIM_DT
     m = s.compile()
@@ -37,7 +42,7 @@ class Walker:
                       "body_mass", "body_ipos", "geom_friction")}
         self.d = mujoco.MjData(m)
         self.leg = np.array([m.actuator(a).id for a in LEG_ACT])
-        self.arm = np.array([m.actuator(a).id for a in ARM_ACT])
+        self.arm = np.array([m.actuator(a).id for a in ARM_ACT], int)
         self.s = Slices(m)
         self.sole = [m.geom("sole_R").id, m.geom("sole_L").id]
         self.pelvis = m.body("pelvis").id
@@ -51,7 +56,7 @@ class Walker:
     def setup(self, two_knee=False, strength=1.0, friction=0.9, payload=0.0, slope=(0.0, 0.0), ground=None, height=0.0, seed=0,
               stiffness=1.0):
         """strength: share of full torque. payload: kg on the chest. slope: uphill, uphill to the left (degrees).
-        ground: bumps, steps or hills, with height in mm."""
+        ground: bumps, steps, hills or course (all in one walk), with height in mm."""
         m = self.m
         for k, v in self.kept.items():
             getattr(m, k)[:] = v
@@ -63,7 +68,7 @@ class Walker:
         m.actuator_gainprm[self.leg, 0] *= stiffness
         m.actuator_biasprm[self.leg, 1] *= stiffness
         M = m.body_mass[self.pelvis]
-        m.body_ipos[self.pelvis] = (m.body_ipos[self.pelvis] * M + np.array([0, -0.06, 0.56]) * payload) / (M + payload)
+        m.body_ipos[self.pelvis] = (m.body_ipos[self.pelvis] * M + (np.array([0, -0.011, 0.48]) if C.BIPED else np.array([0, -0.06, 0.56])) * payload) / (M + payload)
         m.body_mass[self.pelvis] += payload
         a, b = np.radians(slope[0]), np.radians(slope[1])
         # ground stays level in the picture, gravity is tilted instead: the physics is the same
@@ -79,6 +84,10 @@ class Walker:
         z = terrain.make(kind if on else None, mm, np.random.default_rng(seed))
         self.map = z[None]
         m.hfield_data[:] = (z / terrain.TOP).ravel()
+        if on:
+            t = m.texture("ground").id
+            a = m.tex_adr[t]
+            m.tex_data[a:a + terrain.TEX ** 2 * 3] = terrain.picture(z).ravel()
         m.geom_contype[self.bumps], m.geom_conaffinity[self.bumps] = (1, 1) if on else (0, 0)
         m.geom_rgba[self.bumps, 3] = float(on)
         m.geom_pos[self.bumps, 2] = 0.0 if on else -1.0
@@ -143,11 +152,11 @@ class Walker:
         self.a1 = a
         new = ref + C.ACTION_SCALE * self.fix + self.zero
         lift = ARM_POSE["shoulder_lift"]
-        d.ctrl[self.arm] = [lift + swing[0], -lift + swing[0]]
+        d.ctrl[self.arm] = [lift + swing[0], -lift + swing[0]][:len(self.arm)]
         d.xfrc_applied[self.pelvis, :3] = self.push_force if self.push_left > 0 else 0
         if self.push_left > 0:
             # acts on the chest, 0.55 m up
-            r = d.body("pelvis").xmat.reshape(3, 3) @ (np.array([0, -0.005, 0.55]) - m.body_ipos[self.pelvis])
+            r = d.body("pelvis").xmat.reshape(3, 3) @ (np.array([0, -0.005, 0.45 if C.BIPED else 0.55]) - m.body_ipos[self.pelvis])
             d.xfrc_applied[self.pelvis, 3:] = np.cross(r, self.push_force)
             self.push_left -= 1
         else:

@@ -11,7 +11,7 @@ import config as C
 SIDES = ("right", "left")          # names as in the robot file
 LEG = ("hip_yaw", "hip_roll", "hip_pitch", "knee", "ankle_A", "ankle_B")
 LEG_ACT = [f"{s}_{j}" for s in SIDES for j in LEG]                 # what the policy moves
-ARM_ACT = ["right_shoulder_lift", "left_shoulder_lift"]            # swing with the steps
+ARM_ACT = [] if C.BIPED else ["right_shoulder_lift", "left_shoulder_lift"]            # swing with the steps
 LEG_JOINTS = [f"{s}_{j}" for s in SIDES for j in
               ("hip_yaw", "hip_roll", "hip_pitch", "knee", "ankle_pitch", "ankle_roll")]
 # arms hanging down with slightly bent elbows (right arm, the left one is mirrored)
@@ -20,6 +20,8 @@ ARM_POSE = dict(shoulder_pan=-1.549852, shoulder_lift=-0.15, elbow_flex=-0.75, w
 
 def arm_targets():
     out = {}
+    if C.BIPED:
+        return out
     for j, q in ARM_POSE.items():
         out["right_" + j], out["left_" + j] = q, -q
     return out

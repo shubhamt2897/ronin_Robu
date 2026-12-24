@@ -34,7 +34,7 @@ class NoPolicy:
 
 def find_policy(run=None):
     """The policy of a run, or the one that comes with the repo. Without any, the planned gait alone."""
-    path = C.HERE / "runs" / run / "policy.npz" if run else C.HERE / "pretrained" / "ronin_v0.11_walk.npz"
+    path = C.HERE / "runs" / run / "policy.npz" if run else C.PRETRAINED
     if path.exists():
         return NumpyPolicy(path), path
     if run:

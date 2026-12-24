@@ -20,6 +20,7 @@ from policy import NoPolicy, find_policy
 
 S = 12.0   # seconds per test
 # name, commands [(time, forward cm/s, left cm/s, turn left deg/s)], conditions
+PUSH = 5 if C.BIPED else 10       # N for 0.1 s. The biped weighs less than half
 TESTS = [
     ("stand still",             [(0, 0, 0, 0)], {}),
     ("slow walk 4 cm/s",        [(0, 4, 0, 0)], {}),
@@ -44,12 +45,16 @@ TESTS = [
     ("small steps 10 mm",       [(0, 8, 0, 0)], dict(ground="steps", height=10)),
     ("hills 20 mm",             [(0, 8, 0, 0)], dict(ground="hills", height=20)),
     ("hills 40 mm",             [(0, 8, 0, 0)], dict(ground="hills", height=40)),
+    ("road bump 20 mm",         [(0, 8, 0, 0)], dict(ground="road_bump", height=20)),
+    ("road bump 30 mm",         [(0, 8, 0, 0)], dict(ground="road_bump", height=30)),
+    ("platform 10 mm",          [(0, 8, 0, 0)], dict(ground="platform", height=10)),
+    ("platform 20 mm",          [(0, 8, 0, 0)], dict(ground="platform", height=20)),
     ("slippery floor",          [(0, 8, 0, 0)], dict(friction=0.45)),
-    ("push from behind 10 N",   [(0, 8, 0, 0)], dict(push=(10, 0))),
-    ("push from the front 10 N", [(0, 8, 0, 0)], dict(push=(10, 180))),
-    ("push from the side 10 N", [(0, 8, 0, 0)], dict(push=(10, 90))),
+    (f"push from behind {PUSH} N",   [(0, 8, 0, 0)], dict(push=(PUSH, 0))),
+    (f"push from the front {PUSH} N", [(0, 8, 0, 0)], dict(push=(PUSH, 180))),
+    (f"push from the side {PUSH} N", [(0, 8, 0, 0)], dict(push=(PUSH, 90))),
     ("weak battery, 80 % torque", [(0, 8, 0, 0)], dict(strength=0.8)),
-    ("300 g on the chest",      [(0, 8, 0, 0)], dict(payload=0.3)),
+    ("300 g extra weight",      [(0, 8, 0, 0)], dict(payload=0.3)),
     ("joint errors 1 deg",      [(0, 8, 0, 0)], dict(joint_error=1.0)),
     ("joint errors 2 deg",      [(0, 8, 0, 0)], dict(joint_error=2.0)),
 ]
@@ -96,6 +101,8 @@ def run_test(w, cmds, cond, two_knee, seed, frame=None):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--stage", choices=("walk", "obstacles"), default="walk", help="obstacles: feet lifted higher, road bumps and platforms")
+    p.add_argument("--robot", choices=("humanoid", "biped"), default="humanoid", help="biped: legs and pelvis only")
     p.add_argument("--run", help="name in runs/. Without it, the policy that comes with the repo is used")
     p.add_argument("--two-knee", action="store_true")
     p.add_argument("--hands", choices=("jaw", "three_finger"), default=C.HANDS)
@@ -109,6 +116,8 @@ def main():
     policy = NoPolicy() if a.plan_only else find_policy(a.run)[0]
     two = a.two_knee or policy.two_knee
     label = ("planned gait only" if a.plan_only else a.run or "pretrained") + (", two knee servos" if two else ", one knee servo")
+    if C.BIPED:
+        label += ", biped"
     if a.hands != C.HANDS:
         label += ", " + a.hands.replace("_", " ") + " hands"
     if a.short_arms:

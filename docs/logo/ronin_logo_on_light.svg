@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 238 84" role="img"><title>Ronin</title>
+<path d="M8 24A22 22 0 0 0 52 24A29 29 0 0 1 8 24Z" fill="#e0a526"/><rect x="7" y="52" width="46" height="19" rx="9.5" fill="#1f2b61"/>
+<g transform="translate(62 6)" fill="none" stroke="#1f2b61" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M16 61V31M16 43A12 12 0 0 1 29 31"/><circle cx="55" cy="46" r="15"/><path d="M84 61V31M84 44A12 12 0 0 1 108 44V61"/><path d="M125 61V31"/><path d="M142 61V31M142 44A12 12 0 0 1 166 44V61"/></g></svg>

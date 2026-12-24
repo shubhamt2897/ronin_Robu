@@ -4,7 +4,8 @@ The body path comes from the standard pendulum walking model, and the joints fro
 The policy starts from this gait and learns corrections to it, so it walks upright with a natural leg and
 arm motion from the first minute of training instead of discovering a crouched shuffle.
 
-    python make_reference.py            # rebuild (about one minute)
+    python make_reference.py                  # rebuild (about one minute)
+    python make_reference.py --robot biped    # the same for legs without upper body
 """
 import mujoco
 import numpy as np
@@ -13,7 +14,7 @@ from scipy.optimize import least_squares
 import config as C
 from model import ARM_ACT, ARM_POSE, LEG_ACT, LEG_JOINTS, start_pose, training_model
 
-SPEEDS = np.round(np.arange(-0.06, 0.1801, 0.03), 3)
+SPEEDS = np.round(np.arange(-0.06, 0.2401, 0.03), 3)
 N = 60               # samples per cycle
 STYLE = dict(
     straight_knee=10.0,  # degrees, how straight the straightest leg gets. The body rides as high as this allows
@@ -32,7 +33,7 @@ STYLE = dict(
 
 def step_time(v):
     """Slow walking uses slow steps, faster walking uses quicker and longer steps (s per step)."""
-    return np.interp(abs(v), [0, 0.06, 0.18], [0.70, 0.66, 0.54])
+    return np.interp(abs(v), [0, 0.06, 0.12, 0.24], [0.80, 0.90, 0.86, 0.66])
 
 
 HALF_SOLE = 0.075    # m, half the length of the sole
@@ -111,7 +112,7 @@ class IK:
         self.lo, self.hi = lo + 1e-4, hi - 1e-4
         self.sole = {s: self.d.geom("sole_" + s).xpos.copy() for s in "RL"}
         self.R0 = {s: self.d.geom("sole_" + s).xmat.reshape(3, 3).copy() for s in "RL"}
-        self.arm = np.array([m.joint(a).qposadr[0] for a in ARM_ACT])
+        self.arm = np.array([m.joint(a).qposadr[0] for a in ARM_ACT], int)
         self.v = np.r_[self.q0[:3], np.clip(self.q0[self.adr], self.lo, self.hi)]
 
     def solve(self, com, dz, left, right, swing=0.0, tilt=0.0, reach=None):
@@ -124,7 +125,7 @@ class IK:
             d.qpos[:] = self.q0
             cl, sl, ct, si = (f(x / 2) for x in (STYLE["lean"], tilt) for f in (np.cos, np.sin))
             d.qpos[3:7] = [cl * ct, sl * ct, cl * si, -sl * si]      # lean forward, then tilt sideways
-            d.qpos[self.arm] = [ARM_POSE["shoulder_lift"] + swing, -ARM_POSE["shoulder_lift"] + swing]
+            d.qpos[self.arm] = [ARM_POSE["shoulder_lift"] + swing, -ARM_POSE["shoulder_lift"] + swing][:len(self.arm)]
             d.qpos[:3], d.qpos[self.adr] = v[:3], v[3:]
             mujoco.mj_kinematics(m, d)
             mujoco.mj_comPos(m, d)
@@ -187,7 +188,7 @@ def main():
 
     acts, qs, arms, times = zip(*[cycle(v) for v in SPEEDS])
     # sideways and turning are small, so they are added on top: change of each joint per m/s and per rad/s
-    v0, ds, dw = 0.06, 0.04, 0.3
+    v0, ds, dw = 0.06, 0.04, 0.15
     side = (cycle(v0, side=ds)[0] - cycle(v0, side=-ds)[0]) / (2 * ds)
     turn = (cycle(v0, turn=dw)[0] - cycle(v0, turn=-dw)[0]) / (2 * dw)
     # sideways lean of the planned body, as the IMU sees it

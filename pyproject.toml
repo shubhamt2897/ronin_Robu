@@ -1,6 +1,6 @@
 [project]
 name = "ronin-stacks"
-version = "0.7.3"
+version = "0.11.0"
 description = "Ronin modular robot: MuJoCo (MJCF) and URDF models of every stack, whole-body collision and joint-check tools"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -10,7 +10,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# only needed to regenerate the collision models (build_collision.py) and README pictures (render_images.py)
+# only needed to regenerate the collision models (v0.7.3r/build_collision.py) and README pictures (render_images.py)
 build = [
     "trimesh>=4.0",
     "scipy>=1.10",

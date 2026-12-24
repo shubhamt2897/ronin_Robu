@@ -28,7 +28,7 @@ class RoninVecEnv(VecEnv):
         self.maps = np.zeros((n, terrain.SIZE, terrain.SIZE), np.float32)
         self.level = 1.0                 # share of the greatest terrain height and slope, raised during training
         self.models = [copy.copy(m) for _ in range(n)]
-        for e in np.nonzero((np.arange(n) // 2 * C.SHORT_ARMS_SHARE) % 1 < C.SHORT_ARMS_SHARE - 1e-9)[0]:
+        for e in [] if C.BIPED else np.nonzero((np.arange(n) // 2 * C.SHORT_ARMS_SHARE) % 1 < C.SHORT_ARMS_SHARE - 1e-9)[0]:
             self._short_arms(self.models[e])         # in pairs: one normal and one mirrored robot (see flip)
         threads = threads or os.cpu_count()
         self.pool = rollout.Rollout(nthread=threads)
@@ -37,7 +37,7 @@ class RoninVecEnv(VecEnv):
         self.nsub = round(C.CONTROL_DT / C.SIM_DT)
         self.nq, self.nv, self.nstate = m.nq, m.nv, mujoco.mj_stateSize(m, FULL)
         self.leg = np.array([m.actuator(a).id for a in LEG_ACT])
-        self.arm = np.array([m.actuator(a).id for a in ARM_ACT])
+        self.arm = np.array([m.actuator(a).id for a in ARM_ACT], int)
         self.rated, self.stall, self.drag = servo_table(m, LEG_ACT, two_knee)
         s = self.s
         self.i_ang, self.i_f, self.i_v = (s.many([f"{k}_{a}" for a in LEG_ACT]) for k in ("angle", "force", "speed"))
@@ -67,7 +67,7 @@ class RoninVecEnv(VecEnv):
 
     @staticmethod
     def _short_arms(m):
-        """Same change as in ronin_stacks/matching_hands.py: parts moved closer together, no shoulder spring."""
+        """Same change as in ronin_stacks/v0.11/matching_hands.py: parts moved closer together, no shoulder spring."""
         k = dict(forearm=0.78, wrist=0.74, hand=0.90)
         for s in "rl":
             for part, f in k.items():
@@ -179,7 +179,7 @@ class RoninVecEnv(VecEnv):
         now = self.target[:, None] + (new - self.target)[:, None] * k
         before = self.target_old[:, None] + (self.target - self.target_old)[:, None] * (k + 1)
         u[:, :, self.leg] = np.where(k > 0, now, before)
-        u[:, :, self.arm] = self.arm_t[:, None]
+        u[:, :, self.arm] = self.arm_t[:, None, :len(self.arm)]
         return u
 
     def step_async(self, actions):

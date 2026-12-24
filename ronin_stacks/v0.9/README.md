@@ -1,6 +1,6 @@
 # Ronin v0.9
 
-One STL per part, in metres, in the part's own axes. `ronin_<stack>_v0.9_scene.xml` places them.
+One STL per part in `meshes/`, in metres, in the part's own axes. `ronin_<stack>_v0.9_scene.xml` places them.
 
 **Changed from v0.8**
 - Hip roll goes through a crank and link, about 2.1:1, from the same servo.

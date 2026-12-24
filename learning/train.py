@@ -77,6 +77,8 @@ class Progress(BaseCallback):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--name", required=True)
+    p.add_argument("--stage", choices=("walk", "obstacles"), default="walk", help="obstacles: feet lifted higher, road bumps and platforms")
+    p.add_argument("--robot", choices=("humanoid", "biped"), default="humanoid", help="biped: legs and pelvis only")
     p.add_argument("--steps", type=float, default=30e6)
     p.add_argument("--envs", type=int, default=256, help="robots trained at once")
     p.add_argument("--threads", type=int, default=os.cpu_count())
@@ -104,7 +106,7 @@ def main():
     except ImportError:
         tb = None
     if a.resume or a.resume_pretrained:
-        old = (os.path.join(C.HERE, "pretrained", "ronin_v0.11_walk_model.zip") if a.resume_pretrained
+        old = (str(C.PRETRAINED).replace(".npz", "_model.zip") if a.resume_pretrained
                else os.path.join(C.HERE, "runs", a.resume, "model.zip"))
         model = PPO.load(old, env=env, device="cpu",
                          custom_objects=dict(learning_rate=rate, policy_class=torch_policy_class()),
