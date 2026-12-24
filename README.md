@@ -26,6 +26,14 @@ Both videos show v0.11, simulated in MuJoCo without balance control. Click one t
 
 [Open the full video: module_joints.mp4 (25 s)](docs/images/versions/v0.11/module_joints.mp4)
 
+## Learning to walk
+
+Ronin v0.11 trained with reinforcement learning, with the real torque limits of the servos. In simulation it walks at up to
+16 cm/s, forwards, backwards and sideways, and stays up in 123 of 125 test runs with pushes, slopes and uneven ground.
+Training, live test window and results: [learning](learning/README.md).
+
+[![Trained walk](learning/images/walk.gif)](learning/images/walk.mp4)
+
 ## Close-ups
 
 | Head and neck | Chest and shoulders | Back |
@@ -67,7 +75,8 @@ Waist, neck and desk dock all lock in the same way.
 - Waist, neck and dock have the same locking pin at the back, with an arrow and an end stop.
 - A proper walk: 550 mm in 7 s with 12 steps. The sideways sway drops from about 90 mm to 38 mm. The legs did not change, only the motion.
 - In simulation the walk also survives 35 % weaker servos, half the floor grip, a 10 N push for 0.1 s and joint errors of 1 degree. It falls with errors of 2 degrees.
-- The knee servos average about 1.45 times their rated load while walking, so keep walks short.
+- The knee servos run about 1.2 times and the hip pitch servos about 1.3 times their rated load in a normal walk, so keep walks short.
+- Same hand on both arms: use the `_jaw_scene.xml` or `_three_finger_scene.xml` robot files in `ronin_stacks`.
 - Parts to print again: [notes](ronin_stacks/meshes/v0.11/VERSION.md)
 
 ## What was new in v0.10

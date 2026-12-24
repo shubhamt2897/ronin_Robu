@@ -7,3 +7,7 @@ _to_delete/
 __pycache__/
 *.pyc
 MUJOCO_LOG.TXT
+
+# Training runs and test reports
+learning/runs/
+learning/results/

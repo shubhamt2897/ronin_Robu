@@ -1,0 +1,197 @@
+"""One complete Ronin (all joints, all pictures) driven by a trained policy. Used by play.py and evaluate.py."""
+import mujoco
+import numpy as np
+
+import config as C
+from gait import Clock, Reference, actor_obs, heading, rotate_inv, to_robot
+from model import (ARM_ACT, ARM_POSE, LEG_ACT, LEG_JOINTS, Slices, apply_two_knee, arm_targets, sensors, servo_table,
+                   soften, training_model)
+
+GROUND = 161, 4.0           # grid points per side, half size in m
+
+
+def full_model(hands=None):
+    """The complete v0.11 robot, plus a patch of uneven ground that can be switched on."""
+    s = mujoco.MjSpec.from_file(str(C.robot_file(hands)))
+    n, half = GROUND
+    h = s.add_hfield()
+    h.name, h.nrow, h.ncol, h.size, h.userdata = "bumps", n, n, [half, half, 0.02, 0.05], np.zeros(n * n)
+    g = s.worldbody.add_geom()
+    g.name, g.type, g.hfieldname, g.material = "bumps", mujoco.mjtGeom.mjGEOM_HFIELD, "bumps", "grid"
+    g.contype, g.conaffinity, g.rgba = 1, 1, [1, 1, 1, 0]   # setup() switches it off (it must be on when compiling)
+    # endless floor and light that follows the camera, so the robot can walk far
+    s.geom("floor").size = [0, 0, 0.05]
+    grid = s.material("grid")
+    grid.texuniform, grid.texrepeat = True, [2, 2]
+    s.visual.headlight.ambient, s.visual.headlight.diffuse = [.35, .35, .35], [.5, .5, .5]
+    sensors(s)
+    s.option.timestep = C.SIM_DT
+    m = s.compile()
+    soften(m)
+    return m
+
+
+class Walker:
+    def __init__(self, policy, two_knee=False, hands=None):
+        self.m, self.ref = full_model(hands), Reference()
+        m = self.m
+        self.floor = next(i for i in range(m.ngeom) if m.geom_type[i] == mujoco.mjtGeom.mjGEOM_PLANE)
+        self.bumps = m.geom("bumps").id
+        self.kept = {k: getattr(m, k).copy() for k in
+                     ("actuator_forcerange", "actuator_gainprm", "actuator_biasprm", "dof_damping", "dof_armature",
+                      "body_mass", "body_ipos", "geom_friction")}
+        self.d = mujoco.MjData(m)
+        self.leg = np.array([m.actuator(a).id for a in LEG_ACT])
+        self.arm = np.array([m.actuator(a).id for a in ARM_ACT])
+        self.s = Slices(m)
+        self.sole = [m.geom("sole_R").id, m.geom("sole_L").id]
+        self.pelvis = m.body("pelvis").id
+        self.policy, self.use_policy = policy, True
+        self.nsub = round(C.CONTROL_DT / C.SIM_DT)
+        self.zero, self.delay = np.zeros((1, 12)), 5
+        self.setup(two_knee=two_knee)
+        self.reset()
+
+    # ------------------------------------------------------------ test conditions
+    def setup(self, two_knee=False, strength=1.0, friction=0.9, payload=0.0, slope=(0.0, 0.0), bumps=0.0, seed=0,
+              stiffness=1.0):
+        """strength: share of full torque. payload: kg on the chest. slope: uphill, uphill to the left (degrees).
+        bumps: height in mm."""
+        m = self.m
+        for k, v in self.kept.items():
+            getattr(m, k)[:] = v
+        self.two_knee = two_knee
+        if two_knee:
+            apply_two_knee(m)
+        self.rated, self.stall, self.drag = servo_table(m, LEG_ACT, two_knee)
+        m.actuator_forcerange[:] *= strength
+        m.actuator_gainprm[self.leg, 0] *= stiffness
+        m.actuator_biasprm[self.leg, 1] *= stiffness
+        M = m.body_mass[self.pelvis]
+        m.body_ipos[self.pelvis] = (m.body_ipos[self.pelvis] * M + np.array([0, -0.06, 0.56]) * payload) / (M + payload)
+        m.body_mass[self.pelvis] += payload
+        a, b = np.radians(slope[0]), np.radians(slope[1])
+        # ground stays level in the picture, gravity is tilted instead: the physics is the same
+        self.grav = np.array([[-np.sin(b), np.sin(a), -np.sqrt(max(0, 1 - np.sin(a) ** 2 - np.sin(b) ** 2))]])
+        m.opt.gravity[:] = 9.81 * self.grav[0]
+        m.geom_friction[self.sole, 0] = friction
+        m.geom_friction[self.floor, 0] = m.geom_friction[self.bumps, 0] = min(friction, 0.9)
+        self.set_bumps(bumps, seed)
+
+    def set_bumps(self, mm, seed=0):
+        m, (n, half) = self.m, GROUND
+        on = mm > 0
+        if on:
+            rng = np.random.default_rng(seed)
+            z = rng.uniform(0, 1, (n, n))
+            # flat around the start, so that the robot can begin standing
+            x = np.linspace(-half, half, n)
+            r = np.hypot(*np.meshgrid(x, x))
+            m.hfield_data[:] = (z * np.clip((r - 0.15) / 0.15, 0, 1)).ravel()
+            m.hfield_size[0, 2] = mm / 1000
+        m.geom_contype[self.bumps], m.geom_conaffinity[self.bumps] = (1, 1) if on else (0, 0)
+        m.geom_rgba[self.bumps, 3] = float(on)
+        m.geom_pos[self.bumps, 2] = 0.0 if on else -1.0
+        m.geom_contype[self.floor], m.geom_conaffinity[self.floor] = (0, 0) if on else (1, 1)
+        m.geom_rgba[self.floor, 3] = 0.0 if on else 1.0
+        self.bumps_changed = True
+
+    # ------------------------------------------------------------ running
+    def reset(self):
+        m, d = self.m, self.d
+        mujoco.mj_resetDataKeyframe(m, d, 0)
+        for n, q in arm_targets().items():
+            d.qpos[m.joint(n).qposadr[0]] = q
+        st = self.ref.stand_qpos
+        d.qpos[:7] = st[:7]
+        for j, a in zip(LEG_JOINTS, self._train_adr()):
+            d.qpos[m.joint(j).qposadr[0]] = st[a]
+        d.qpos[2] += 0.001
+        mujoco.mj_forward(m, d)
+        d.ctrl[:] = d.actuator_length
+        self.clock = Clock(1, self.ref)
+        self.a1, self.fix = np.zeros((1, 12)), np.zeros((1, 12))
+        self.target = self.old = self.ref.stand[None] + self.zero
+        self.time, self.fallen = 0.0, False
+        self.vel_avg, self.heat = np.zeros(3), np.full(12, 0.4)
+        self.push_left, self.push_force = 0, np.zeros(3)
+        self.log = []
+
+    _adr = None
+
+    def _train_adr(self):
+        if Walker._adr is None:
+            t = training_model()
+            Walker._adr = [t.joint(j).qposadr[0] for j in LEG_JOINTS]
+        return Walker._adr
+
+    def command(self, vx=0.0, vy=0.0, yaw=0.0):
+        """Forward and left in m/s, turning left in rad/s."""
+        self.clock.want[0] = [vx, vy, yaw]
+
+    def push(self, newton, direction, seconds=0.1):
+        """direction in degrees: 0 from behind (pushes forward), 90 pushes to the robot's left."""
+        a = np.radians(direction)
+        h = heading(self.d.qpos[None, 3:7])[0]
+        f, l = np.array([np.sin(h), -np.cos(h)]), np.array([np.cos(h), np.sin(h)])
+        self.push_force = np.r_[newton * (np.cos(a) * f + np.sin(a) * l), 0]
+        self.push_left = int(seconds / C.CONTROL_DT)
+
+    def step(self):
+        """One control step (20 ms)."""
+        m, d, s, c = self.m, self.d, self.s, self.clock
+        x = d.sensordata
+        ang = np.array([x[s[f"angle_{a}"]][0] for a in LEG_ACT])[None]
+        vel = np.array([x[s[f"speed_{a}"]][0] for a in LEG_ACT])[None]
+        quat = d.qpos[None, 3:7]
+        obs = actor_obs(to_robot(d.qvel[None, 3:6]), to_robot(rotate_inv(quat, self.grav)), c, ang - self.zero, vel,
+                        self.a1, self.fix, self.ref.stand)
+        a = self.policy(obs) if self.use_policy else np.zeros((1, 12))
+        c.advance()
+        ref, swing, _, _ = self.ref(c.cmd, c.phase, c.g)
+        self.fix = self.fix + C.ACTION_SMOOTH * (a - self.fix)
+        self.a1 = a
+        new = ref + C.ACTION_SCALE * self.fix + self.zero
+        lift = ARM_POSE["shoulder_lift"]
+        d.ctrl[self.arm] = [lift + swing[0], -lift + swing[0]]
+        d.xfrc_applied[self.pelvis, :3] = self.push_force if self.push_left > 0 else 0
+        if self.push_left > 0:
+            # acts on the chest, 0.55 m up
+            r = d.body("pelvis").xmat.reshape(3, 3) @ (np.array([0, -0.005, 0.55]) - m.body_ipos[self.pelvis])
+            d.xfrc_applied[self.pelvis, 3:] = np.cross(r, self.push_force)
+            self.push_left -= 1
+        else:
+            d.xfrc_applied[self.pelvis] = 0
+        sq = np.zeros(12)
+        for k in range(1, self.nsub + 1):
+            u = (k - self.delay) / self.nsub
+            d.ctrl[self.leg] = (self.target + (new - self.target) * u if u > 0 else
+                                self.old + (self.target - self.old) * (u + 1))[0]
+            mujoco.mj_step(m, d)
+            sq += ((d.actuator_force[self.leg] - self.drag * d.actuator_velocity[self.leg]) / self.rated) ** 2
+        self.old, self.target = self.target, new
+        if m.geom_contype[self.bumps] and np.abs(d.qpos[:2]).max() > GROUND[1] - 0.6:
+            d.qpos[:2] = 0               # end of the uneven patch: carry on from its middle
+        self.time += C.CONTROL_DT
+        sq /= self.nsub
+        self.heat += (sq - self.heat) * C.CONTROL_DT / 2.0
+        # what happened
+        h = heading(d.qpos[None, 3:7])[0]
+        v = x[s["body_vel"]]
+        now = np.array([np.sin(h) * v[0] - np.cos(h) * v[1], np.cos(h) * v[0] + np.sin(h) * v[1], d.qvel[5]])
+        self.vel_avg += (now - self.vel_avg) * C.CONTROL_DT / 0.8
+        g = to_robot(rotate_inv(d.qpos[None, 3:7], self.grav))[0]
+        self.tilt = np.degrees(np.arccos(np.clip(-g[2], -1, 1)))
+        self.fallen |= bool(self.tilt > np.degrees(C.MAX_TILT))
+        load = np.r_[x[s["load_R"]], x[s["load_L"]]]
+        sw = c.swing()[0]
+        edge = np.minimum(abs(sw), abs(1 - sw)) < 0.06
+        knee = np.degrees(abs(d.qpos[m.joint("right_knee").qposadr[0]]))
+        self.log.append(np.r_[now, self.tilt, knee, (((load > 2) != (sw >= 0)) | ((sw >= 0) & edge)).mean(), sq,
+                              x[s["pos_R"]][2], x[s["pos_L"]][2]])
+        return not self.fallen
+
+    @property
+    def load(self):
+        """Each leg servo's average load over the last 2 s, compared with its rating."""
+        return np.sqrt(self.heat)
