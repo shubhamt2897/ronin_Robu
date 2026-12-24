@@ -22,6 +22,26 @@ twist-lock, so the same parts grow from a desk companion into a full humanoid:
 
 > The vision above was drafted from the contents of this repo. Edit it to match your own wording and goals.
 
+## Design versions
+
+Each design version has its own folder of parts in `ronin_stacks/meshes/`. Older versions are never overwritten.
+
+| Version | Desk companion | Desk bimanual | Biped | Humanoid |
+|:---:|:---:|:---:|:---:|:---:|
+| **v0.8** | ![](docs/images/versions/v0.8/desk_companion.png) | ![](docs/images/versions/v0.8/desk_bimanual.png) | ![](docs/images/versions/v0.8/biped.png) | ![](docs/images/versions/v0.8/humanoid.png) |
+| **v0.7.3r** (original) | ![](docs/images/desk_companion.png) | ![](docs/images/desk_bimanual.png) | ![](docs/images/biped.png) | ![](docs/images/humanoid.png) |
+
+| Version | Parts | MuJoCo files | What changed |
+|---|---|---|---|
+| v0.8 | `meshes/v0.8/` | `ronin_<stack>_v0.8_scene.xml` | Hip yaw joint, narrower hips, two servos per ankle, knee and shoulder springs, new feet, quick-change hands ([notes](ronin_stacks/meshes/v0.8/VERSION.md)) |
+| v0.7.3r | `meshes/*.stl` | `ronin_<stack>_scene.xml` | Original |
+
+Open a version from inside `ronin_stacks/`, then load keyframe 0 (Simulation > Key > Load key):
+
+```bash
+python -m mujoco.viewer --mjcf=ronin_humanoid_v0.8_scene.xml
+```
+
 ## Repository layout
 
 ```
