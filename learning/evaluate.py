@@ -36,8 +36,14 @@ TESTS = [
     ("slope up 2 deg",          [(0, 8, 0, 0)], dict(slope=(2, 0))),
     ("slope down 2 deg",        [(0, 8, 0, 0)], dict(slope=(-2, 0))),
     ("slope sideways 2 deg",    [(0, 8, 0, 0)], dict(slope=(0, 2))),
-    ("uneven ground 2 mm",      [(0, 8, 0, 0)], dict(bumps=2.0)),
-    ("uneven ground 4 mm",      [(0, 8, 0, 0)], dict(bumps=4.0)),
+    ("slope up 4 deg",          [(0, 8, 0, 0)], dict(slope=(4, 0))),
+    ("slope down 4 deg",        [(0, 8, 0, 0)], dict(slope=(-4, 0))),
+    ("rough ground 5 mm",       [(0, 8, 0, 0)], dict(ground="bumps", height=5)),
+    ("rough ground 10 mm",      [(0, 8, 0, 0)], dict(ground="bumps", height=10)),
+    ("small steps 5 mm",        [(0, 8, 0, 0)], dict(ground="steps", height=5)),
+    ("small steps 10 mm",       [(0, 8, 0, 0)], dict(ground="steps", height=10)),
+    ("hills 20 mm",             [(0, 8, 0, 0)], dict(ground="hills", height=20)),
+    ("hills 40 mm",             [(0, 8, 0, 0)], dict(ground="hills", height=40)),
     ("slippery floor",          [(0, 8, 0, 0)], dict(friction=0.45)),
     ("push from behind 10 N",   [(0, 8, 0, 0)], dict(push=(10, 0))),
     ("push from the front 10 N", [(0, 8, 0, 0)], dict(push=(10, 180))),
@@ -93,6 +99,7 @@ def main():
     p.add_argument("--run", help="name in runs/. Without it, the policy that comes with the repo is used")
     p.add_argument("--two-knee", action="store_true")
     p.add_argument("--hands", choices=("jaw", "three_finger"), default=C.HANDS)
+    p.add_argument("--short-arms", action="store_true", default=C.SHORT_ARMS)
     p.add_argument("--plan-only", action="store_true")
     p.add_argument("--only", default="")
     p.add_argument("--repeats", type=int, default=5)
@@ -104,7 +111,9 @@ def main():
     label = ("planned gait only" if a.plan_only else a.run or "pretrained") + (", two knee servos" if two else ", one knee servo")
     if a.hands != C.HANDS:
         label += ", " + a.hands.replace("_", " ") + " hands"
-    w = Walker(policy, two, a.hands)
+    if a.short_arms:
+        label += ", short arms"
+    w = Walker(policy, two, a.hands, a.short_arms)
     out = C.HERE / "results" / label.replace(", ", "_").replace(" ", "_")
     out.mkdir(parents=True, exist_ok=True)
     head = f"{'test':27s} {'stayed up':>9s} {'asked for / got':>22s} {'lean':>5s} {'step':>5s} | load: " + " ".join(f"{s:>9s}" for s in SERVO)

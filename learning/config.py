@@ -7,8 +7,15 @@ REFERENCE = HERE / "reference_gait.npz"
 
 
 
-def robot_file(hands=None):
-    return HERE.parent / "ronin_stacks" / f"ronin_humanoid_v0.11_{hands or HANDS}_scene.xml"
+SHORT_ARMS = False   # True: 34 cm arms without shoulder springs, planned for v0.12
+
+
+SHORT_ARMS_SHARE = 0.5   # share of the robots in training that have the short arms, so one policy fits both
+
+
+def robot_file(hands=None, short=None):
+    short = SHORT_ARMS if short is None else short
+    return HERE.parent / "ronin_stacks" / f"ronin_humanoid_v0.11_{hands or HANDS}{'_short_arms' if short else ''}_scene.xml"
 
 
 # ---------------------------------------------------------------- servos
@@ -46,6 +53,8 @@ START_STANDING = 0.35   # share of episodes that begin standing still
 
 LEAN = 0.07          # rad (4 degrees), upper body leans slightly forward. Takes about 20 % load off hips and knees
 
+FOOT_LIFT = 0.025    # m, how high the swinging foot is lifted
+
 # ---------------------------------------------------------------- policy output
 ACTION_SCALE = 0.25  # rad added to the reference gait when the policy output is 1
 ACTION_SMOOTH = 0.35 # share of a new correction that is applied each step (1 = no smoothing)
@@ -65,11 +74,11 @@ REWARD = dict(
     steady_body=0.6,      # no bouncing, rocking or twisting
     natural_joints=2.0,   # hips, knees and ankles move like the planned human-like gait
     step_timing=1.2,      # left and right foot take turns, no hopping or shuffling
-    foot_clearance=0.6,   # the swinging foot is lifted clear of the floor
+    foot_clearance=1.0,   # the swinging foot is lifted clear of the floor
     feet_flat=0.4,        # feet land flat and point forward
     height=0.5,           # no crouching
     # standard: follow the velocity command, deliberately smaller than the style terms together
-    speed=1.5,
+    speed=2.0,
     turning=0.7,
     alive=0.5,
     # torque costs, see TORQUE_COSTS
@@ -80,7 +89,7 @@ REWARD = dict(
     jerky=-0.06,          # changes between policy outputs
     correction=-0.015,    # size of the change to the reference gait
     joint_shake=-0.003,   # joint speeds beyond the planned gait
-    foot_slip=-0.6,
+    foot_slip=-1.8,      # sliding feet
     hard_landing=-0.3,
     feet_close=-1.0,      # feet about to touch each other
     fall=-100.0,
@@ -98,7 +107,9 @@ RANDOM = dict(
     stiffness=(0.7, 1.3),         # servo position gain
     joint_zero=0.0175,            # rad, wrong zero position (1 degree)
     delay=(0, 10),                # physics steps before a new target arrives (0 to 20 ms)
-    slope=0.035,                  # rad (2 degrees), any direction
+    slope=0.070,                  # rad (4 degrees), any direction
+    terrain=dict(flat=0.45, bumps=0.2, steps=0.2, hills=0.15),      # share of robots on each ground
+    terrain_mm=dict(bumps=12, steps=12, hills=30),                  # greatest height
     push=0.18,                    # m/s sudden push
     push_every=(3.0, 7.0),        # s
     noise=dict(gyro=0.10, gravity=0.02, joint_pos=0.006, joint_vel=0.25),

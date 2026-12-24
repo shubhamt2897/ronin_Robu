@@ -29,10 +29,12 @@ Both videos show v0.11, simulated in MuJoCo without balance control. Click one t
 ## Learning to walk
 
 Ronin v0.11 trained with reinforcement learning, with the real torque limits of the servos. In simulation it walks at up to
-16 cm/s, forwards, backwards and sideways, and stays up in 123 of 125 test runs with pushes, slopes and uneven ground.
+14 cm/s on flat floor, slopes of 4 degrees, rough ground and small steps, and stays up in 146 of 155 test runs.
 Training, live test window and results: [learning](learning/README.md).
 
-[![Trained walk](learning/images/walk.gif)](learning/images/walk.mp4)
+| Flat floor | Small steps |
+|:---:|:---:|
+| [![Trained walk](learning/images/walk.gif)](learning/images/walk.mp4) | [![Small steps](learning/images/terrain.gif)](learning/images/walk.mp4) |
 
 ## Close-ups
 

@@ -256,7 +256,7 @@ class Gait(ActionTerm):
         fly = sw >= 0
         P, V, up, toe = (x[:, i] for i in (self.i_pos, self.i_fv, self.i_up, self.i_toe))
         base = self._env.scene.env_origins[:, 2]
-        goal = 0.017 * torch.sin(math.pi * sw.clamp(0, 1)) ** 2
+        goal = C.FOOT_LIFT * torch.sin(math.pi * sw.clamp(0, 1)) ** 2
         clear = torch.where(goal > 0.006, ((P[..., 2] - base[:, None] - 0.0025) / goal.clamp(min=1e-6)).clamp(0, 1), 1.0).mean(1)
         fy = torch.atan2(-toe[..., 0], toe[..., 1]) - yaw[:, None]
         fy = (fy + math.pi) % (2 * math.pi) - math.pi
@@ -282,7 +282,7 @@ class Gait(ActionTerm):
             jerky=((a - self.a1) ** 2).sum(1) + 0.5 * ((a - 2 * self.a1 + self.a2) ** 2).sum(1),
             correction=(a ** 2).sum(1),
             joint_shake=(vel ** 2).sum(1),
-            foot_slip=(touch * ((V[..., :2] ** 2).sum(-1) / 0.01).clamp(max=1)).sum(1),
+            foot_slip=(touch * (V[..., :2].norm(dim=-1) / 0.05).clamp(max=2)).sum(1),
             hard_landing=(self.peak / self.weight - 1.5).clamp(min=0).sum(1),
             feet_close=((0.086 - gap) / 0.01).clamp(0, 2),
         )

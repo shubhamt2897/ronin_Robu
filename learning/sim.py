@@ -3,22 +3,17 @@ import mujoco
 import numpy as np
 
 import config as C
+import terrain
 from gait import Clock, Reference, actor_obs, heading, rotate_inv, to_robot
 from model import (ARM_ACT, ARM_POSE, LEG_ACT, LEG_JOINTS, Slices, apply_two_knee, arm_targets, sensors, servo_table,
                    soften, training_model)
 
-GROUND = 161, 4.0           # grid points per side, half size in m
 
 
-def full_model(hands=None):
+def full_model(hands=None, short_arms=None):
     """The complete v0.11 robot, plus a patch of uneven ground that can be switched on."""
-    s = mujoco.MjSpec.from_file(str(C.robot_file(hands)))
-    n, half = GROUND
-    h = s.add_hfield()
-    h.name, h.nrow, h.ncol, h.size, h.userdata = "bumps", n, n, [half, half, 0.02, 0.05], np.zeros(n * n)
-    g = s.worldbody.add_geom()
-    g.name, g.type, g.hfieldname, g.material = "bumps", mujoco.mjtGeom.mjGEOM_HFIELD, "bumps", "grid"
-    g.contype, g.conaffinity, g.rgba = 1, 1, [1, 1, 1, 0]   # setup() switches it off (it must be on when compiling)
+    s = mujoco.MjSpec.from_file(str(C.robot_file(hands, short_arms)))
+    terrain.add_to(s, "grid")
     # endless floor and light that follows the camera, so the robot can walk far
     s.geom("floor").size = [0, 0, 0.05]
     grid = s.material("grid")
@@ -32,13 +27,13 @@ def full_model(hands=None):
 
 
 class Walker:
-    def __init__(self, policy, two_knee=False, hands=None):
-        self.m, self.ref = full_model(hands), Reference()
+    def __init__(self, policy, two_knee=False, hands=None, short_arms=None):
+        self.m, self.ref = full_model(hands, short_arms), Reference()
         m = self.m
         self.floor = next(i for i in range(m.ngeom) if m.geom_type[i] == mujoco.mjtGeom.mjGEOM_PLANE)
-        self.bumps = m.geom("bumps").id
+        self.bumps = m.geom("ground").id
         self.kept = {k: getattr(m, k).copy() for k in
-                     ("actuator_forcerange", "actuator_gainprm", "actuator_biasprm", "dof_damping", "dof_armature",
+                     ("actuator_forcerange", "actuator_gainprm", "actuator_biasprm", "dof_damping", "dof_armature", "dof_frictionloss",
                       "body_mass", "body_ipos", "geom_friction")}
         self.d = mujoco.MjData(m)
         self.leg = np.array([m.actuator(a).id for a in LEG_ACT])
@@ -53,10 +48,10 @@ class Walker:
         self.reset()
 
     # ------------------------------------------------------------ test conditions
-    def setup(self, two_knee=False, strength=1.0, friction=0.9, payload=0.0, slope=(0.0, 0.0), bumps=0.0, seed=0,
+    def setup(self, two_knee=False, strength=1.0, friction=0.9, payload=0.0, slope=(0.0, 0.0), ground=None, height=0.0, seed=0,
               stiffness=1.0):
         """strength: share of full torque. payload: kg on the chest. slope: uphill, uphill to the left (degrees).
-        bumps: height in mm."""
+        ground: bumps, steps or hills, with height in mm."""
         m = self.m
         for k, v in self.kept.items():
             getattr(m, k)[:] = v
@@ -76,19 +71,14 @@ class Walker:
         m.opt.gravity[:] = 9.81 * self.grav[0]
         m.geom_friction[self.sole, 0] = friction
         m.geom_friction[self.floor, 0] = m.geom_friction[self.bumps, 0] = min(friction, 0.9)
-        self.set_bumps(bumps, seed)
+        self.set_ground(ground, height, seed)
 
-    def set_bumps(self, mm, seed=0):
-        m, (n, half) = self.m, GROUND
-        on = mm > 0
-        if on:
-            rng = np.random.default_rng(seed)
-            z = rng.uniform(0, 1, (n, n))
-            # flat around the start, so that the robot can begin standing
-            x = np.linspace(-half, half, n)
-            r = np.hypot(*np.meshgrid(x, x))
-            m.hfield_data[:] = (z * np.clip((r - 0.15) / 0.15, 0, 1)).ravel()
-            m.hfield_size[0, 2] = mm / 1000
+    def set_ground(self, kind, mm, seed=0):
+        m = self.m
+        on = bool(kind) and mm > 0
+        z = terrain.make(kind if on else None, mm, np.random.default_rng(seed))
+        self.map = z[None]
+        m.hfield_data[:] = (z / terrain.TOP).ravel()
         m.geom_contype[self.bumps], m.geom_conaffinity[self.bumps] = (1, 1) if on else (0, 0)
         m.geom_rgba[self.bumps, 3] = float(on)
         m.geom_pos[self.bumps, 2] = 0.0 if on else -1.0
@@ -170,7 +160,7 @@ class Walker:
             mujoco.mj_step(m, d)
             sq += ((d.actuator_force[self.leg] - self.drag * d.actuator_velocity[self.leg]) / self.rated) ** 2
         self.old, self.target = self.target, new
-        if m.geom_contype[self.bumps] and np.abs(d.qpos[:2]).max() > GROUND[1] - 0.6:
+        if m.geom_contype[self.bumps] and np.abs(d.qpos[:2]).max() > terrain.HALF - 0.6:
             d.qpos[:2] = 0               # end of the uneven patch: carry on from its middle
         self.time += C.CONTROL_DT
         sq /= self.nsub

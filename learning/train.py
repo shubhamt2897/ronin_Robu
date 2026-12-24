@@ -30,7 +30,7 @@ class Progress(BaseCallback):
         super().__init__()
         self.folder, self.two_knee, self.every, self.next = folder, two_knee, every, 0
         self.t0, self.done, self.falls = time.time(), 0, 0
-        self.file = None
+        self.file, self.start_level, self.saves = None, 0.3, 0
 
     def _on_step(self):
         for i in self.locals["infos"]:
@@ -41,6 +41,9 @@ class Progress(BaseCallback):
 
     def _on_rollout_end(self):
         env, n = self.training_env, self.num_timesteps
+        # the ground gets rougher over the first 40 % of the run
+        done = 1 - self.model._current_progress_remaining
+        env.level = min(1.0, self.start_level + (1 - self.start_level) * done / 0.4)
         fall = 100 * self.falls / max(self.done, 1)
         for k, v in env.ep_terms.items():
             self.logger.record("style/" + k, float(v))
@@ -64,6 +67,10 @@ class Progress(BaseCallback):
                   f"upright {row['upright']:.2f} | knee load {env.stats['knee_load']:.2f}", flush=True)
             export(self.model, os.path.join(self.folder, "policy.npz"), self.two_knee)
             self.model.save(os.path.join(self.folder, "model.zip"))
+            if self.saves % 10 == 0:          # keep some older ones too: the last policy is not always the best
+                self.model.save(os.path.join(self.folder, f"model_{n/1e6:.1f}M.zip"))
+                export(self.model, os.path.join(self.folder, f"policy_{n/1e6:.1f}M.npz"), self.two_knee)
+            self.saves += 1
             self.done = self.falls = 0
 
 
@@ -76,6 +83,7 @@ def main():
     p.add_argument("--resume", help="name of an earlier run to continue from")
     p.add_argument("--resume-pretrained", action="store_true", help="start from the policy that comes with the repo")
     p.add_argument("--two-knee", action="store_true")
+    p.add_argument("--level", type=float, default=0.3, help="how rough the ground is at the start, 0 to 1")
     p.add_argument("--lr", type=float, help="learning rate at the start (default 5e-4, or 2e-4 when continuing)")
     p.add_argument("--seed", type=int, default=0)
     a = p.parse_args()
@@ -108,6 +116,7 @@ def main():
         model.policy.log_std.fill_(C.LOG_STD)
     model.policy.log_std.requires_grad_(False)          # constant exploration, see config.LOG_STD
     cb = Progress(folder, a.two_knee, max(a.steps / 100, a.envs * C.PPO["n_steps"]))
+    cb.start_level = a.level
     print(f"Training '{a.name}': {a.steps/1e6:.0f} M steps, {a.envs} robots, {a.threads} threads, "
           f"{'two servos' if a.two_knee else 'one servo'} per knee")
     try:

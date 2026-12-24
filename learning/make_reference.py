@@ -21,7 +21,7 @@ STYLE = dict(
     heel_off=0.03,       # rad, the heel of the rear foot lifts before the foot leaves the ground
     narrow=0.003,        # m, each foot is placed this much closer to the middle
     double_support=0.20, # share of each step with both feet down
-    lift=0.017,          # m, foot clearance
+    lift=C.FOOT_LIFT,    # m, foot clearance
     toe_up=0.07,         # rad, toes lift a little while the foot swings
     sway=0.60,           # how far the weight moves over the standing foot (1 = all the way)
     lean=C.LEAN,          # rad, upper body leans forward a little. Takes load off the hip servos
@@ -32,7 +32,7 @@ STYLE = dict(
 
 def step_time(v):
     """Slow walking uses slow steps, faster walking uses quicker and longer steps (s per step)."""
-    return np.interp(abs(v), [0, 0.06, 0.18], [0.58, 0.54, 0.44])
+    return np.interp(abs(v), [0, 0.06, 0.18], [0.70, 0.66, 0.54])
 
 
 HALF_SOLE = 0.075    # m, half the length of the sole
@@ -65,7 +65,7 @@ def plan(v, zc, half, side=0.0, turn=0.0):
     for first in (True, False):
         u = ph * 2 - (0 if first else 1)
         w = np.clip((u - ds) / (1 - ds - 0.03), 0, 1)
-        bump = np.sin(np.pi * w ** 0.75) ** 2          # lifts quickly, comes down gently
+        bump = np.sin(np.pi * w ** 0.9) ** 2          # lifts quickly, comes down gently
         # forward, up, toe up, sideways, yaw seen from the turning body
         # heel lift: grows during double support, before the foot takes off, and fades early in the swing
         e = ph * 2 - (0 if first else 1)

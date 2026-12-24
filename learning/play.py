@@ -3,6 +3,7 @@
     python play.py                          # the policy that comes with the repo
     python play.py --run walk1              # your own training run
     python play.py --hands three_finger     # three-finger hand on both arms (or: jaw)
+    python play.py --short-arms             # 34 cm arms, planned for v0.12
     python play.py --two-knee               # start with two servos on each knee
 
 The speeds are those of the whole robot, not of its joints: the policy is given a velocity to follow, as in training.
@@ -35,8 +36,8 @@ SIDE_NAME = ("left", "right")            # robot's own sides, in the order of th
 
 
 class Panel:
-    def __init__(self, walker, hands):
-        self.w, self.hands, self.new_hands = walker, hands, None
+    def __init__(self, walker, hands, short_arms=False):
+        self.w, self.hands, self.short, self.new_hands = walker, hands, short_arms, None
         self.test, self.queue, self.push, self.keys = None, [], None, []
         self.reset_wanted = self.changed = False
         self.alive, self.frames = True, 0
@@ -157,7 +158,12 @@ class Panel:
         self.title(f, "Ground", "Slopes are made by tilting gravity, so the floor still looks level.")
         self.up = self.slider(f, "Slope uphill", -5, 5, 0, "deg", ch, 1)
         self.side = self.slider(f, "Slope to the side", -5, 5, 0, "deg", ch, 1)
-        self.bumps = self.slider(f, "Uneven ground", 0, 10, 0, "mm", ch, 1)
+        self.kind = tk.StringVar(value="flat")
+        r = tk.Frame(f, bg=CARD)
+        r.pack(anchor="w", pady=(4, 0))
+        for t, v in (("Flat", "flat"), ("Rough", "bumps"), ("Small steps", "steps"), ("Hills", "hills")):
+            ttk.Radiobutton(r, text=t, value=v, variable=self.kind, command=ch).pack(side="left", padx=4)
+        self.bumps = self.slider(f, "Terrain height", 0, 40, 8, "mm", ch)
         self.friction = self.slider(f, "Floor grip", 0.2, 1.1, 0.9, "", ch, 2)
         self.title(f, "Robot")
         self.strength = self.slider(f, "Battery / servo power", 50, 100, 100, "%", ch)
@@ -168,6 +174,12 @@ class Panel:
         tk.Label(r, text="Hands (both the same)", bg=CARD, fg=INK, width=22, anchor="w").pack(side="left")
         for t, v in (("Parallel jaw", "jaw"), ("Three-finger", "three_finger")):
             ttk.Radiobutton(r, text=t, value=v, variable=self.hand, command=self.change_hands).pack(side="left", padx=4)
+        self.arms = tk.BooleanVar(value=self.short)
+        r = tk.Frame(f, bg=CARD)
+        r.pack(anchor="w")
+        tk.Label(r, text="Arms", bg=CARD, fg=INK, width=22, anchor="w").pack(side="left")
+        for t, v in (("Now, 42 cm", False), ("Shorter, 34 cm", True)):
+            ttk.Radiobutton(r, text=t, value=v, variable=self.arms, command=self.change_hands).pack(side="left", padx=4)
         self.buttons(f, [("Back to normal", self.normal)])
 
     def tab_servos(self, f):
@@ -253,11 +265,13 @@ class Panel:
         self.next_random = 0.0
 
     def normal(self):
-        for v, x in ((self.up, 0), (self.side, 0), (self.bumps, 0), (self.friction, 0.9), (self.strength, 100), (self.payload, 0)):
+        for v, x in ((self.up, 0), (self.side, 0), (self.bumps, 8), (self.friction, 0.9), (self.strength, 100), (self.payload, 0)):
             v.set(x)
+        self.kind.set("flat")
+        self.mark()
 
     def change_hands(self):
-        if self.hand.get() != self.hands:
+        if (self.hand.get(), self.arms.get()) != (self.hands, self.short):
             self.new_hands = self.hand.get()
 
     def apply(self):
@@ -265,7 +279,7 @@ class Panel:
         self.changed = False
         self.w.setup(two_knee=self.two.get(), strength=self.strength.get() / 100, friction=self.friction.get(),
                      payload=self.payload.get() / 1000, slope=(self.up.get(), self.side.get()),
-                     bumps=self.bumps.get() if self.bumps.get() >= 0.5 else 0.0)
+                     ground=None if self.kind.get() == "flat" else self.kind.get(), height=self.bumps.get())
 
     def ask_reset(self):
         self.test, self.queue, self.reset_wanted = None, [], True
@@ -372,12 +386,13 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--run")
     p.add_argument("--hands", choices=("jaw", "three_finger"), default=C.HANDS)
+    p.add_argument("--short-arms", action="store_true", default=C.SHORT_ARMS)
     p.add_argument("--two-knee", action="store_true")
     p.add_argument("--seconds", type=float, default=0, help="close by itself after this time (for testing)")
     a = p.parse_args()
     policy, path = find_policy(a.run)
-    w = Walker(policy, a.two_knee or policy.two_knee, a.hands)
-    ui = Panel(w, a.hands)
+    w = Walker(policy, a.two_knee or policy.two_knee, a.hands, a.short_arms)
+    ui = Panel(w, a.hands, a.short_arms)
     print(f"Policy: {path}  ({policy.steps/1e6:.1f} million steps)")
     # key presses arrive in the viewer's thread, so they are only noted there
     with mujoco.viewer.launch_passive(w.m, w.d, key_callback=ui.keys.append, show_left_ui=False, show_right_ui=False) as v:
@@ -395,7 +410,7 @@ def main():
                 v.cam.lookat[:] = 0.9 * v.cam.lookat + 0.1 * np.r_[w.d.qpos[:2], 0.36]
             if w.bumps_changed:       # must be outside the lock, the viewer needs it to copy the new ground
                 w.bumps_changed = False
-                v.update_hfield(w.m.hfield("bumps").id)
+                v.update_hfield(w.m.hfield("ground").id)
             frame += 1
             if frame % 2 == 0:
                 v.sync()
@@ -412,6 +427,7 @@ def main():
     if ui.new_hands:                  # other hands are another robot file, so the program opens again with it
         args = [sys.executable, os.path.abspath(__file__), "--hands", ui.new_hands]
         args += ["--run", a.run] if a.run else []
+        args += ["--short-arms"] if ui.arms.get() else []
         args += ["--two-knee"] if ui.two.get() else []
         subprocess.Popen(args)
     time.sleep(0.5)                   # let the viewer finish before Python does

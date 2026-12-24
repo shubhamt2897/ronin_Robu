@@ -9,9 +9,10 @@ from mujoco import rollout
 from stable_baselines3.common.vec_env import VecEnv
 
 import config as C
+import terrain
 from gait import (ACTOR_OBS, CRITIC_EXTRA, MIRROR_ACT, MIRROR_OBS, Clock, Reference, actor_obs, heading,
                   rotate_inv, to_robot)
-from model import ARM_ACT, ARM_POSE, LEG_ACT, Slices, servo_table, training_model
+from model import ARM_ACT, ARM_POSE, LEG_ACT, Slices, servo_table, training_spec
 
 FULL = mujoco.mjtState.mjSTATE_FULLPHYSICS
 
@@ -20,8 +21,15 @@ class RoninVecEnv(VecEnv):
     def __init__(self, n=256, threads=None, two_knee=False, seed=0, randomize=True):
         self.rng = np.random.default_rng(seed)
         self.two_knee, self.randomize = two_knee, randomize
-        self.base = m = training_model(two_knee)
+        spec = training_spec(two_knee)
+        terrain.add_to(spec)
+        self.base = m = spec.compile()
+        self.floor, self.ground = m.geom("floor").id, m.geom("ground").id
+        self.maps = np.zeros((n, terrain.SIZE, terrain.SIZE), np.float32)
+        self.level = 1.0                 # share of the greatest terrain height and slope, raised during training
         self.models = [copy.copy(m) for _ in range(n)]
+        for e in np.nonzero((np.arange(n) // 2 * C.SHORT_ARMS_SHARE) % 1 < C.SHORT_ARMS_SHARE - 1e-9)[0]:
+            self._short_arms(self.models[e])         # in pairs: one normal and one mirrored robot (see flip)
         threads = threads or os.cpu_count()
         self.pool = rollout.Rollout(nthread=threads)
         self.datas = [mujoco.MjData(m) for _ in range(threads)]
@@ -57,6 +65,18 @@ class RoninVecEnv(VecEnv):
         act = spaces.Box(-C.ACTION_CLIP, C.ACTION_CLIP, (12,), np.float32)
         super().__init__(n, obs, act)
 
+    @staticmethod
+    def _short_arms(m):
+        """Same change as in ronin_stacks/matching_hands.py: parts moved closer together, no shoulder spring."""
+        k = dict(forearm=0.78, wrist=0.74, hand=0.90)
+        for s in "rl":
+            for part, f in k.items():
+                m.body_pos[m.body(f"{part}_{s}").id] *= f
+            m.body_ipos[m.body("upper_arm_" + s).id] *= k["forearm"]
+            m.body_ipos[m.body("forearm_" + s).id] *= k["wrist"]
+        for t in ("right_shoulder_spring", "left_shoulder_spring"):
+            m.tendon_stiffness[m.tendon(t).id] = 0
+
     # ------------------------------------------------------------ start of an episode
     def _reset(self, ids):
         k, rng = C.RANDOM, self.rng
@@ -73,7 +93,8 @@ class RoninVecEnv(VecEnv):
                 m.actuator_forcerange[:] = self.gear_kp[2] * self.strength[e]
                 self.zero[e] = rng.uniform(-1, 1, 12) * k["joint_zero"]
                 self.delay[e] = rng.integers(k["delay"][0], k["delay"][1] + 1)
-                sl, d = rng.uniform(0, k["slope"]), rng.uniform(0, 2 * np.pi)
+                self._new_ground(e)
+                sl, d = rng.uniform(0, k["slope"]) * self.level, rng.uniform(0, 2 * np.pi)
                 self.grav[e] = [np.sin(sl) * np.cos(d), np.sin(sl) * np.sin(d), -np.cos(sl)]
                 m.opt.gravity[:] = 9.81 * self.grav[e]
         n = len(ids)
@@ -110,6 +131,18 @@ class RoninVecEnv(VecEnv):
         self._schedule_push(ids)
         act = self.ref(c.cmd, c.phase, c.g)[0]
         self.target[ids] = self.target_old[ids] = act[ids] + self.zero[ids]
+
+    def _new_ground(self, e):
+        k, m, rng = C.RANDOM, self.models[e], self.rng
+        kind = rng.choice(list(k["terrain"]), p=np.array(list(k["terrain"].values())) / sum(k["terrain"].values()))
+        rough = kind != "flat"
+        if rough:
+            z = terrain.make(kind, rng.uniform(0.2, 1) * k["terrain_mm"][kind] * self.level, rng)
+            self.maps[e], m.hfield_data[:] = z, (z / terrain.TOP).ravel()
+        else:
+            self.maps[e] = 0
+        m.geom_contype[self.ground] = m.geom_conaffinity[self.ground] = rough
+        m.geom_contype[self.floor] = m.geom_conaffinity[self.floor] = not rough
 
     def _new_command(self, ids):
         rng, n = self.rng, len(ids)
@@ -264,14 +297,17 @@ class RoninVecEnv(VecEnv):
         V = np.stack([end[:, s["vel_R"]], end[:, s["vel_L"]]], 1)
         up = np.stack([end[:, s["up_R"]], end[:, s["up_L"]]], 1)
         toe = np.stack([end[:, s["fwd_R"]], end[:, s["fwd_L"]]], 1)
-        goal_z = 0.017 * np.sin(np.pi * np.clip(sw, 0, 1)) ** 2
-        clear = np.where(goal_z > 0.006, np.clip((P[..., 2] - 0.0025) / np.maximum(goal_z, 1e-6), 0, 1), 1).mean(1)
+        under = terrain.height(self.maps, P[..., :2])             # ground height below each foot
+        base = np.where(touch, under, 0).sum(1) / np.maximum(touch.sum(1), 1)
+        base = np.where(touch.any(1), base, under.mean(1))
+        goal_z = C.FOOT_LIFT * np.sin(np.pi * np.clip(sw, 0, 1)) ** 2
+        clear = np.where(goal_z > 0.006, np.clip((P[..., 2] - under - 0.0025) / np.maximum(goal_z, 1e-6), 0, 1), 1).mean(1)
         foot_yaw = np.arctan2(-toe[..., 0], toe[..., 1]) - yaw[:, None]
         foot_yaw = (foot_yaw + np.pi) % (2 * np.pi) - np.pi
         gap = np.abs(np.cos(yaw) * (P[:, 0, 0] - P[:, 1, 0]) + np.sin(yaw) * (P[:, 0, 1] - P[:, 1, 1]))
         edge = np.minimum(np.abs(sw), np.abs(1 - sw)) < 0.06      # do not judge the exact moment of contact
         ok = (touch != should_fly) | (should_fly & edge)
-        cost_slip = (touch * np.minimum((V[..., :2] ** 2).sum(-1) / 0.1 ** 2, 1)).sum(1)
+        cost_slip = (touch * np.minimum(np.linalg.norm(V[..., :2], axis=-1) / 0.05, 2)).sum(1)
         E = lambda e2: np.exp(-e2)
         r = dict(
             upright=E(((grav[:, 0] - np.sin(C.LEAN)) ** 2 + (grav[:, 1] - self.tilt) ** 2) / 0.08 ** 2),
@@ -280,7 +316,7 @@ class RoninVecEnv(VecEnv):
             step_timing=ok.mean(1),
             foot_clearance=clear,
             feet_flat=E(((up[..., :2] ** 2).sum(-1) + 0.5 * foot_yaw ** 2).sum(1) / 0.15 ** 2),
-            height=E(((q[:, 2] - zref) / 0.015) ** 2),
+            height=E(((q[:, 2] - base - zref) / 0.020) ** 2),
             speed=E((err[:, 0] / 0.025) ** 2 + (err[:, 1] / 0.025) ** 2),
             turning=E((err[:, 2] / 0.12) ** 2),
             alive=np.ones(len(q)),
@@ -295,7 +331,7 @@ class RoninVecEnv(VecEnv):
             feet_close=np.clip((0.086 - gap) / 0.01, 0, 2),
         )
         self.heat += (ratio.__pow__(2).mean(1) - self.heat) * C.CONTROL_DT / 2.0
-        fell = (grav[:, 2] > -np.cos(C.MAX_TILT)) | (np.abs(q[:, 2] - zref) > 0.12)
+        fell = (grav[:, 2] > -np.cos(C.MAX_TILT)) | (np.abs(q[:, 2] - base - zref) > 0.12)
         # never below zero while standing, so falling early can not pay off
         total = np.maximum(sum(W[k] * v for k, v in r.items()), 0.0) + W["fall"] * fell
         for k, v in r.items():
