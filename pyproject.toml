@@ -1,6 +1,6 @@
 [project]
 name = "ronin-stacks"
-version = "0.11.0"
+version = "0.12.3"
 description = "Ronin modular robot: MuJoCo (MJCF) and URDF models of every stack, whole-body collision and joint-check tools"
 readme = "README.md"
 requires-python = ">=3.10"

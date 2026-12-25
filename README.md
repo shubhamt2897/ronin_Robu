@@ -12,7 +12,7 @@
   <a href="#the-robots">Robots</a> &nbsp;·&nbsp;
   <a href="#learning-to-walk">Walking</a> &nbsp;·&nbsp;
   <a href="#try-it">Try it</a> &nbsp;·&nbsp;
-  <a href="docs/bom/BOM_v0.11.md">Parts list</a> &nbsp;·&nbsp;
+  <a href="docs/bom/BOM_v0.12.3.md">Parts list</a> &nbsp;·&nbsp;
   <a href="docs/drawings/README.md">2D drawings</a> &nbsp;·&nbsp;
   <a href="docs/DESIGN.md">Design journey</a>
 </p>
@@ -25,12 +25,20 @@ Every module locks onto the one below it with a twist-lock, so all robots share 
 
 | Desk companion | Desk bimanual | Biped | Humanoid |
 |:---:|:---:|:---:|:---:|
-| ![Desk companion](docs/images/versions/v0.11/desk_companion.png) | ![Desk bimanual](docs/images/versions/v0.11/desk_bimanual.png) | ![Biped](docs/images/versions/v0.11/biped.png) | ![Humanoid](docs/images/versions/v0.11/humanoid.png) |
+| ![Desk companion](docs/images/versions/v0.12.3/desk_companion.png) | ![Desk bimanual](docs/images/versions/v0.12.3/desk_bimanual.png) | ![Biped](docs/images/versions/v0.12.3/biped.png) | ![Humanoid](docs/images/versions/v0.12.3/humanoid.png) |
 | Head on a desk dock | Head, torso and two arms on the dock | Legs and pelvis only, the first robot to train | Legs, torso, arms and head |
-| 2 servos, 0.66 kg | 14 servos, 2.97 kg | 12 servos, 2.11 kg | 26 servos, 4.79 kg |
+| 2 servos, 0.80 kg | 14 servos, 3.21 kg | 12 servos, 2.11 kg | 26 servos, 5.02 kg |
 
 Both arms carry the same hand: a parallel jaw or an adaptive three-finger hand, on a quick-change wrist.
 The biped has no chest, so its battery and electronics stay on the bench.
+
+**Camera and display are open:** depth camera or Pi camera, round or flat display. The computer is a Jetson, other boards fit too. [Which part fits where](ronin_stacks/v0.12.1/README.md)
+
+![Bays in the head and the chest](docs/images/versions/v0.12.1/electronics_bays.png)
+
+**Control and power:** one program finds out which modules are plugged in and runs every robot. A Jetson is the only computer, in the chest or on the desk by USB cable. It runs from a wall supply first, the battery comes later. [Control and power](docs/control_and_power.md)
+
+![Wiring of the whole humanoid](docs/images/versions/v0.12.3/wiring.png)
 
 ## Learning to walk
 
@@ -48,13 +56,15 @@ The walk is trained with reinforcement learning (trial and error in simulation) 
 |---|---:|---:|
 | Speed | up to 20 cm/s | up to 19 cm/s |
 | Step length at 12 cm/s | 10.5 cm | 10.6 cm |
-| Test runs without a fall | 157 of 175 | 149 of 175 |
+| Test runs without a fall | 158 of 175 | 152 of 175 |
 
-Both handle slopes of 4 degrees, small steps of 5 mm, pushes and a weak battery. Road bumps and higher platforms are the next training stage.
+Both handle slopes of 4 degrees, small steps of 10 mm, pushes and a weak battery. Road bumps and higher platforms are the next training stage.
 
 Training scripts, live test window and all results: **[learning](learning/README.md)**.
 
 ## Movements and assembly
+
+Filmed with v0.11, before the new hip and the shorter arms. The locks are the same.
 
 | All movements | How the modules join |
 |:---:|:---:|
@@ -88,13 +98,13 @@ Waist, neck and desk dock all lock in the same way:
 
 | | |
 |---|---|
-| [Parts list (BOM)](docs/bom/BOM_v0.11.md) | Printed and bought parts for each robot, with material and print settings ([spreadsheet](docs/bom/BOM_v0.11.csv)) |
-| [2D drawings](docs/drawings/README.md) | 61 sheets with dimensions and hole tables, and a DXF of every printed part |
-| [Print files](ronin_stacks/v0.11/meshes) | One STL per part. They are in metres, so scale them by 1000 if your slicer expects millimetres |
-| [Wiring](docs/wiring_v0.10.md) | Every cable with length and plug |
+| [Parts list (BOM)](docs/bom/BOM_v0.12.3.md) | Printed and bought parts for each robot, with material and print settings ([spreadsheet](docs/bom/BOM_v0.12.3.csv)) |
+| [2D drawings](docs/drawings/README.md) | 62 sheets with dimensions and hole tables, and a DXF of every printed part |
+| [Print files](ronin_stacks/v0.12.3/meshes) | One STL per part. They are in metres, so scale them by 1000 if your slicer expects millimetres |
+| [Wiring](docs/control_and_power.md) | Drawing, boards, fuses and power. Every cable [in 3D](docs/wiring_3d.html) (download, open in a browser) and as a [list](docs/wiring_v0.12.3_cables.csv) |
 
 **Servos of the humanoid:** 22 x STS3215-C018 (12 V, 30 kg cm), 2 x STS3250 (12 V, 50 kg cm) in the knees, 2 x SCS0009 (6 V) in the neck.
-Never connect the neck servos to 12 V. The Pi (5 V) and the neck servos (6 V) still need supplies that have no place in the model yet.
+Never connect the neck servos to 12 V. The USB hub with the fans (5 V) and the neck servos (6 V) each have their own regulator on the power tray.
 
 ## Try it
 
@@ -121,10 +131,11 @@ Without it all servos go to zero and the robot falls over.
 
 | Folder | What is in it |
 |---|---|
-| [ronin_stacks](ronin_stacks/README.md) | Robot files and print files, one folder for each version. Use **v0.11** |
+| [control](control/README.md) | One control program for all robots, tested in simulation |
+| [ronin_stacks](ronin_stacks/README.md) | Robot files and print files, one folder for each version. Use **v0.12.3** |
 | [learning](learning/README.md) | Training, trained walks and the live test window |
 | [docs](docs) | Parts list, drawings, wiring, pictures, and the [design journey](docs/DESIGN.md) |
-| [tools](tools) | Scripts that make the parts list, drawings, slideshow and logo again |
+| [tools](tools) | Scripts that make the parts list, drawings, wiring, slideshow and logo again |
 | [releases](releases) | Each version as a zip file, in the older folder layout |
 
 ## Licence

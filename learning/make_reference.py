@@ -55,7 +55,7 @@ def foot_path(L, swings_first):
 
 
 def plan(v, zc, half, side=0.0, turn=0.0):
-    """Foot, body and arm paths over one cycle. First half: left foot swings, second half: right foot.
+    """Foot, body and arm paths over one cycle. First half: right foot swings, second half: left foot.
     v, side: m/s forward and to the robot's left. turn: rad/s to the left."""
     st = STYLE
     Ts = step_time(v)
@@ -78,10 +78,10 @@ def plan(v, zc, half, side=0.0, turn=0.0):
         inward = st["narrow"] * (1 if first else -1)
         feet.append(np.stack([foot_path(v * Ts, first) + ahead, up, pitch,
                               foot_path(side * Ts, first) + inward, foot_path(turn * Ts, first) - turn * t], 1))
-    left, right = feet
+    right, left = feet
     # pressure point: moves to the new standing foot during double support, then stays there
     L, B = v * Ts, side * Ts
-    p = np.zeros((N, 2))             # forward, lateral (+ = side of the "right_" foot = robot's left)
+    p = np.zeros((N, 2))             # forward, lateral (+ = robot's left)
     for i, q in enumerate(ph):
         k, u = int(q * 2), (q * 2) % 1
         s0 = 1 if k == 0 else -1
@@ -93,9 +93,9 @@ def plan(v, zc, half, side=0.0, turn=0.0):
     A = np.eye(N) * (1 + 2 * a) - a * (np.roll(np.eye(N), 1, 0) + np.roll(np.eye(N), -1, 0))
     drift = np.stack([v * t, side * t], 1)
     com = drift + np.linalg.solve(A, p - drift)
-    tilt = -st["hip_tilt"] * np.sin(2 * np.pi * (ph - ds / 4))     # drops the "left_" hip first, that leg swings first
+    tilt = -st["hip_tilt"] * np.sin(2 * np.pi * (ph - ds / 4))     # drops the right hip first, that leg swings first
     swing = -(st["arm_swing"] + st["arm_swing_speed"] * abs(v)) * np.cos(2 * np.pi * (ph - ds / 4))
-    return Ts, com, tilt, left, right, swing
+    return Ts, com, tilt, right, left, swing
 
 
 class IK:
@@ -115,11 +115,11 @@ class IK:
         self.arm = np.array([m.joint(a).qposadr[0] for a in ARM_ACT], int)
         self.v = np.r_[self.q0[:3], np.clip(self.q0[self.adr], self.lo, self.hi)]
 
-    def solve(self, com, dz, left, right, swing=0.0, tilt=0.0, reach=None):
-        """dz: body height. With reach = "R" or "L" the height is found instead, so that this leg is at its straightest."""
+    def solve(self, com, dz, right, left, swing=0.0, tilt=0.0, reach=None):
+        """dz: body height. With reach = "L" or "R" the height is found instead, so that this leg is at its straightest."""
         m, d = self.m, self.d
         want = np.radians(STYLE["straight_knee"])
-        cy = self.sole["R"][1]
+        cy = self.sole["L"][1]
 
         def f(v):
             d.qpos[:] = self.q0
@@ -130,7 +130,7 @@ class IK:
             mujoco.mj_kinematics(m, d)
             mujoco.mj_comPos(m, d)
             e = []
-            for s, foot in (("R", right), ("L", left)):
+            for s, foot in (("L", left), ("R", right)):
                 target = self.sole[s] + [foot[3], -foot[0], foot[1]]
                 e += list((d.geom("sole_" + s).xpos - target) * 100)
                 cz, sz = np.cos(foot[4]), np.sin(foot[4])
@@ -139,7 +139,7 @@ class IK:
             c = d.subtree_com[1]
             e += [(c[0] - com[1]) * 100, (c[1] - (cy - com[0])) * 100,
                   (v[2] - self.q0[2] - dz) * 100 if reach is None else
-                  ((v[3 + self.k[0]] if reach == "R" else -v[3 + self.k[1]]) - want) * 20]
+                  ((v[3 + self.k[0]] if reach == "L" else -v[3 + self.k[1]]) - want) * 20]
             return np.array(e + list((v[3:] - self.q0[self.adr]) * 1e-3))
         b = (np.r_[-9, -9, -9, self.lo], np.r_[9, 9, 9, self.hi])
         r = least_squares(f, np.clip(self.v, b[0] + 1e-6, b[1] - 1e-6), bounds=b)
@@ -153,20 +153,20 @@ class IK:
 def main():
     m = training_model()
     ik = IK(m)
-    half, zc = abs(ik.sole["R"][0]), ik.d.subtree_com[1][2]
-    ik.solve((0, 0), 0, np.zeros(5), np.zeros(5), reach="R")
+    half, zc = abs(ik.sole["L"][0]), ik.d.subtree_com[1][2]
+    ik.solve((0, 0), 0, np.zeros(5), np.zeros(5), reach="L")
     stand, qstand, err = ik.solve((0, 0), ik.v[2] - ik.q0[2], np.zeros(5), np.zeros(5))
     def cycle(v, side=0.0, turn=0.0):
-        Ts, com, tilt, left, right, swing = plan(v, zc, half, side, turn)
+        Ts, com, tilt, right, left, swing = plan(v, zc, half, side, turn)
         # highest body path that both legs can reach: for the swinging foot as if it were on the ground
         top = []
         for leg in "RL":
-            f = {"R": right.copy(), "L": left.copy()}
+            f = {"L": left.copy(), "R": right.copy()}
             # once the rear foot lifts it no longer holds the body down, but before landing the leg must reach the ground
-            half_way = (np.arange(N) * 2 / N - (0 if leg == "L" else 1)) > 0.55
+            half_way = (np.arange(N) * 2 / N - (0 if leg == "R" else 1)) > 0.55
             f[leg][half_way, 1] = 0
             for i in range(N):
-                ik.solve(com[i], 0, f["L"][i], f["R"][i], swing[i], tilt[i], reach=leg)
+                ik.solve(com[i], 0, f["R"][i], f["L"][i], swing[i], tilt[i], reach=leg)
                 top.append(ik.v[2] - ik.q0[2])
             ik.v[1] += 2 * v * Ts
             ik.v[0] -= 2 * side * Ts
@@ -178,9 +178,9 @@ def main():
             if warm:
                 ik.v[1] += 2 * v * Ts
                 ik.v[0] -= 2 * side * Ts
-            out = [ik.solve(com[i], height[i], left[i], right[i], swing[i], tilt[i]) for i in range(N)]
+            out = [ik.solve(com[i], height[i], right[i], left[i], swing[i], tilt[i]) for i in range(N)]
         a, q, e = (np.array(x) for x in zip(*out))
-        knee = np.degrees(np.abs(q[:, m.joint("right_knee").qposadr[0]]))
+        knee = np.degrees(np.abs(q[:, m.joint("left_knee").qposadr[0]]))
         z = q[:, 2] * 1000
         print(f"{v*100:5.0f} cm/s, side {side*100:3.0f} cm/s, turn {np.degrees(turn):3.0f} deg/s  step {Ts:.2f} s  "
               f"knee {knee.min():.0f} to {knee.max():.0f} deg, body moves {np.ptp(z):.0f} mm up and down  largest foot error {e.max()*1000:.1f} mm")

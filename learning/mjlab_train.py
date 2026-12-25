@@ -95,9 +95,9 @@ class Gait(ActionTerm):
         three = lambda s: I([adr[s], adr[s] + 1, adr[s] + 2])
         self.i_f, self.i_v = (I([adr[f"{k}_{a}"] for a in LEG_ACT]) for k in ("force", "speed"))
         self.i_ang = I([adr[f"angle_{a}"] for a in LEG_ACT])
-        self.i_load, self.i_vel = I([adr["load_R"], adr["load_L"]]), three("body_vel")
+        self.i_load, self.i_vel = I([adr["load_L"], adr["load_R"]]), three("body_vel")
         self.i_pos, self.i_fv, self.i_up, self.i_toe = (
-            torch.stack([three(k + "_R"), three(k + "_L")]) for k in ("pos", "vel", "up", "fwd"))
+            torch.stack([three(k + "_L"), three(k + "_R")]) for k in ("pos", "vel", "up", "fwd"))
         self.weight = float(m.body_mass[1:].sum() * 9.81)
         self.nsub = round(C.CONTROL_DT / C.SIM_DT)
         z = lambda *s: torch.zeros((n,) + s, device=dev)
@@ -446,6 +446,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--name", required=True)
     p.add_argument("--robot", choices=("humanoid", "biped"), default="humanoid", help="biped: legs and pelvis only")
+    p.add_argument("--version", choices=("v0.12.3", "v0.12.2", "v0.12.1", "v0.12", "v0.11"), default="v0.12.3", help="robot version")
     p.add_argument("--envs", type=int, default=4096, help="robots at once. Fewer if the GPU runs out of memory")
     p.add_argument("--iterations", type=int, default=3000)
     p.add_argument("--rough", type=float, default=0.0, metavar="MM", help="height of the bumps in mm")
@@ -473,7 +474,7 @@ def main():
         runner.load(str(old[-1]))
         print("Continuing from", old[-1])
     elif a.pretrained:
-        runner.start_from(C.HERE / "pretrained" / "ronin_v0.11_walk.npz")
+        runner.start_from(C.PRETRAINED)
     runner.learn(num_learning_iterations=a.iterations, init_at_random_ep_len=True)
     env.close()
     print(f"Saved in {folder}\nNext, on any PC:  python play.py --run {a.name}     python evaluate.py --run {a.name}")

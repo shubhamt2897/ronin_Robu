@@ -1,0 +1,101 @@
+﻿type,group,part,file,drawing,material,other option or use,walls,infill %,g each (estimate),Humanoid,Desk bimanual,Desk companion,Biped (legs only),of these mirrored (humanoid)
+printed,legs,Pelvis,pelvis.stl,RN-012-06,PETG,,5,60,183.5,1,0,0,1,0
+printed,legs,Hip bearing ring,hip_ring_r.stl,RN-012-07,PETG,,4,40,13.0,2,0,0,2,1
+printed,legs,"Hip yaw link, print on its side",yaw_link_r.stl,RN-012-08,PETG,,6,100,68.0,2,0,0,2,1
+printed,legs,Hip roll cap,roll_cap_r.stl,RN-012-09,PETG,PA12 SLS,6,100,3.3,2,0,0,2,1
+printed,legs,Hip roll crank,roll_crank_r.stl,RN-012-10,PETG,machined 6061-T6,6,100,11.1,2,0,0,2,1
+printed,legs,Hip roll link,roll_link_r.stl,RN-012-11,PETG,machined 6061-T6,6,100,3.1,2,0,0,2,1
+printed,legs,"Hip fork, print on its side",hip_fork_r.stl,RN-012-12,PETG,PA12 SLS,6,100,74.8,2,0,0,2,1
+printed,legs,Thigh,thigh_r.stl,RN-012-13,PLA,,4,40,48.6,2,0,0,2,1
+printed,legs,Shin,shin_r.stl,RN-012-14,PETG,,6,100,106.0,2,0,0,2,1
+printed,legs,Ankle crank,crank_a_r.stl,RN-012-15,PETG,,6,100,4.6,4,0,0,4,2
+printed,legs,Ankle cross,cross_r.stl,RN-012-16,PETG,,6,100,14.5,2,0,0,2,1
+printed,legs,Foot,foot_r.stl,RN-012-17,PETG,,5,70,141.1,2,0,0,2,1
+printed,legs,Foot pad,foot_pad_r.stl,RN-012-18,TPU,cut 2 mm rubber sheet,3,100,25.1,2,0,0,2,1
+printed,legs and arms,Cable clip,hip_clip_r.stl,RN-012-19,PETG,TPU,3,100,0.9,8,4,0,4,4
+printed,torso,Chest,chest.stl,RN-012-20,PETG,,5,25,400.1,1,1,0,0,0
+printed,torso,Chest front plate,chest_plate.stl,RN-012-21,PETG,,3,25,41.0,1,1,0,0,0
+printed,torso,Rear hatch,chest_hatch.stl,RN-012-22,PETG,,3,25,48.8,1,1,0,0,0
+printed,torso,Electronics tray,chest_tray.stl,RN-012-23,PETG,,3,40,20.2,1,1,0,0,0
+printed,torso,"Computer cradle, 103 x 90.5 mm",cradle.stl,RN-012-24,PETG,,4,40,20.9,1,1,0,0,0
+printed,torso,Power tray,power_tray.stl,RN-012-25,PETG,,4,40,14.2,1,1,0,0,0
+printed,torso,Shoulder pod,pod_r.stl,RN-012-26,PETG,,5,40,61.6,2,2,0,0,1
+printed,arms,Shoulder spindle,spindle_r.stl,RN-012-27,PETG,machined 6061-T6,6,100,9.2,2,2,0,0,1
+printed,arms,Shoulder servo holder,armr_shoulder_motor_holder_base.stl,RN-012-28,PLA,,4,40,11.2,2,2,0,0,1
+printed,arms,Shoulder pitch bracket (SO-101),armr_shoulder_rotation_pitch.stl,RN-012-29,PLA,,,,52.3,2,2,0,0,1
+printed,arms,"Upper arm, 26 mm shorter",armr_upper_arm_upper_arm.stl,RN-012-30,PLA,,4,40,37.2,2,2,0,0,1
+printed,arms,"Forearm, 35 mm shorter",armr_lower_arm_under_arm.stl,RN-012-31,PLA,,,,47.6,2,2,0,0,1
+printed,arms,Wrist servo holder (SO-101),armr_lower_arm_motor_holder_wrist.stl,RN-012-32,PLA,,,,17.1,2,2,0,0,1
+printed,arms,Wrist bracket (SO-101),armr_wrist_wrist_roll_pitch.stl,RN-012-33,PLA,,,,34.0,2,2,0,0,1
+printed,arms,Quick-change wrist mount,hand_mount_r.stl,RN-012-34,PETG,PA12 SLS,4,40,26.2,2,2,0,0,1
+printed,arms,Hand coupler,hand_key_r.stl,RN-012-35,PETG,PA12 SLS,6,100,1.9,2,2,0,0,1
+printed,jaw hand,Jaw palm,jaw_palm.stl,RN-012-36,PETG,PA12 SLS,3,20,27.3,2,2,0,0,1
+printed,jaw hand,Jaw cover,jaw_cover.stl,RN-012-37,PETG,PA12 SLS,4,40,1.8,2,2,0,0,1
+printed,jaw hand,Jaw finger,jaw_a.stl,RN-012-38,PETG,PA12 SLS,4,40,18.2,4,4,0,0,2
+printed,jaw hand,"Pinion, 16 teeth",hand_gear_r.stl,RN-012-39,PETG,PA12 SLS,6,100,6.9,2,2,0,0,1
+printed,three-finger hand,Three-finger palm,ada_palm.stl,RN-012-40,PETG,PA12 SLS,3,15,26.9,2,2,0,0,1
+printed,three-finger hand,Three-finger cover,ada_cover.stl,RN-012-41,PETG,PA12 SLS,5,50,14.4,2,2,0,0,1
+printed,three-finger hand,Rack for two fingers,ada_rack_pair.stl,RN-012-42,PETG,PA12 SLS,6,100,7.4,2,2,0,0,1
+printed,three-finger hand,Rack for one finger,ada_rack_single.stl,RN-012-43,PETG,PA12 SLS,6,100,5.6,2,2,0,0,1
+printed,three-finger hand,"Pinion, 14 teeth",hand_gear_l.stl,RN-012-44,PETG,PA12 SLS,6,100,5.8,2,2,0,0,1
+printed,three-finger hand,"Finger, near link",ada_a_near.stl,RN-012-45,PETG,PA12 SLS,5,60,4.3,6,6,0,0,3
+printed,three-finger hand,"Finger, tip link",ada_a_tip.stl,RN-012-46,PETG,PA12 SLS,6,100,4.5,6,6,0,0,3
+printed,three-finger hand,Fingertip pad,ada_a_pad.stl,RN-012-47,TPU 95A,,3,40,1.3,6,6,0,0,3
+printed,three-finger hand,Finger crank,ada_a_crank.stl,RN-012-48,PETG,PA12 SLS,6,100,3.3,6,6,0,0,3
+printed,three-finger hand,Finger rod,ada_a_rod.stl,RN-012-49,PETG,PA12 SLS,5,100,0.8,6,6,0,0,3
+printed,three-finger hand,Finger parallel bar,ada_a_bar.stl,RN-012-50,PETG,PA12 SLS,5,100,0.8,6,6,0,0,3
+printed,head,Neck collar,collar.stl,RN-012-51,PETG,,4,25,65.5,1,1,1,0,0
+printed,head,Neck yoke,neck_yoke.stl,RN-012-52,PETG,,4,40,35.9,1,1,1,0,0
+printed,head,Neck bearing ring,neck_ring.stl,RN-012-53,PETG,,4,100,1.8,1,1,1,0,0
+printed,head,"Tilt bracket, servo side",tilt_horn.stl,RN-012-54,PETG,,4,60,11.3,1,1,1,0,0
+printed,head,"Tilt bracket, bearing side",tilt_pivot.stl,RN-012-55,PETG,,4,60,10.2,1,1,1,0,0
+printed,head,"Head shell, depth camera",robu_head_robu_08_head.stl,RN-012-56,PLA,,,,96.9,1,1,1,0,0
+printed,head,Head back cover,robu_head_robu_09_head_back_cover.stl,RN-012-57,PLA,,,,33.8,1,1,1,0,0
+printed,head,Face plate,robu_head_robu_10a_face_dual_round.stl,RN-012-58,PLA,,,,32.1,1,1,1,0,0
+printed,head,Camera shelf,camera_shelf.stl,RN-012-59,PETG,,4,50,16.6,1,1,1,0,0
+printed,head,Crest,robu_head_robu_12_crest.stl,RN-012-60,PLA,,,,3.4,1,1,1,0,0
+printed,dock,Desk dock,dock.stl,RN-012-61,PLA,,,,185.2,0,1,1,0,0
+printed,dock,Dock electronics sled,dock_sled.stl,RN-012-62,PLA,,,,78.3,0,1,1,0,0
+bought,Servos,"Feetech STS3215-C018, 12 V, 30 kg cm (not the 7.4 V C001)",,,,"hips, ankles, arms, hands",,,,22,12,0,10,
+bought,Servos,"Feetech STS3250, 12 V, 50 kg cm",,,,knees,,,,2,0,0,2,
+bought,Servos,"Feetech SCS0009 or Waveshare SC09, 6 V, 2.3 kg cm. Never on 12 V",,,,neck: turn and nod,,,,2,2,2,0,
+bought,"Bearings, rods and springs","Bearing 6806-2RS, 30 x 42 x 7 mm",,,,"hip yaw, shoulders",,,,4,2,0,2,
+bought,"Bearings, rods and springs","Bearing 6808-2RS, 40 x 52 x 7 mm",,,,neck,,,,1,1,1,0,
+bought,"Bearings, rods and springs","Flanged bearing F694ZZ, 4 x 11 x 4 mm",,,,"ankles, hip roll",,,,12,0,0,12,
+bought,"Bearings, rods and springs","Bearing 693ZZ, 3 x 8 x 4 mm",,,,"hip crank links, head nod",,,,5,1,1,4,
+bought,"Bearings, rods and springs","M3 rod with two ball rod ends, 133 mm between centres",,,,"ankle, long rod",,,,2,0,0,2,
+bought,"Bearings, rods and springs","M3 rod with two ball rod ends, 81.8 mm between centres",,,,"ankle, short rod",,,,2,0,0,2,
+bought,Screws and inserts,M3 x 25 screw,,,,"locking pins: waist, neck, dock",,,,2,2,1,0,
+bought,Screws and inserts,M4 x 12 screw,,,,through the F694ZZ bearings,,,,12,0,0,12,
+bought,Screws and inserts,M3 x 18 screw,,,,hip crank links,,,,4,0,0,4,
+bought,Screws and inserts,M3 x 12 screw,,,,head nod bearing,,,,1,1,1,0,
+bought,Screws and inserts,"M4 screw and brass insert, length not fixed yet",,,,"shoulder pods, six each",,,,12,12,0,0,
+bought,Screws and inserts,M4 brass insert,,,,"hip yaw link, front roll screw",,,,2,0,0,2,
+bought,Screws and inserts,"M3 screw, length not fixed yet",,,,rear hatch,,,,1,1,0,0,
+bought,Screws and inserts,"M3 screw, length not fixed yet",,,,tilt brackets to the head floor,,,,4,4,4,0,
+bought,Screws and inserts,"M2.5 screw, length not fixed yet",,,,neck bearing,,,,3,3,3,0,
+bought,Screws and inserts,"M2 screw, length not fixed yet",,,,neck ring,,,,4,4,4,0,
+bought,Screws and inserts,Case screw set STS3215: 2.0 mm self-tapping,,,,one set for each servo,,,,22,12,0,10,
+bought,Screws and inserts,Case screw set STS3250: M2 machine screws,,,,one set for each servo,,,,2,0,0,2,
+bought,Electronics,"Computer, one of: Jetson Orin Nano Super kit, RK3588 board (Radxa ROCK 5B+), Raspberry Pi 5",,,,"main computer, not decided yet",,,,1,1,1,1,
+bought,Electronics,ESP32 board,,,,displays and neck servos,,,,1,1,1,0,
+bought,Electronics,"Depth camera, 90 x 25 x 25 to 30 mm: Orbbec Gemini 2 or 335, or RealSense D435i",,,,"head, not decided yet",,,,1,1,1,0,
+bought,Electronics,"Pair of round displays, or one flat display of about 3.5 inch",,,,"face, not decided yet",,,,1,1,1,0,
+bought,Electronics,Waveshare Bus Servo Adapter (A),,,,"one for each arm, one for the legs",,,,3,2,0,1,
+bought,Electronics,"Fuse block, 4 mini blade fuses",,,,one 12 V cable for each limb,,,,1,1,0,1,
+bought,Electronics,Bus board with IMU,,,,pelvis,,,,1,0,0,1,
+bought,Electronics,"3S battery, 35 x 25 x 106 mm bay",,,,power,,,,1,1,0,1,
+bought,Electronics,"DC-DC converter, 9 to 13 V in, 12 V 20 A out",,,,keeps a full pack (12.6 V) off the STS3250,,,,1,1,0,1,
+bought,Electronics,"Fuse, switch and XT30 charge plug",,,,back panel,,,,1,1,0,1,
+bought,Electronics,"Pololu D36V50F5 step-down regulator, 5 V 5.5 A",,,,"Pi 5 or RK3588 board, on the power tray",,,,1,1,1,1,
+bought,Electronics,"Pololu D36V50F6 step-down regulator, 6 V 5.5 A",,,,"neck servos, on the power tray",,,,1,1,1,0,
+bought,"Wall supply instead of battery and converter, planned as the first stage","MEAN WELL GST280A12-C6P desktop supply, 12 V 21 A",,,,"one for the legs, one for arms and computer",,,,2,1,0,1,
+bought,"Wall supply instead of battery and converter, planned as the first stage","XT60E panel plug with cable, 12 AWG, 3 m",,,,"from the desk to the back door, or straight to the pelvis of the biped",,,,2,1,0,1,
+bought,"Wall supply instead of battery and converter, planned as the first stage","Emergency stop button that cuts the servo supply, rated for the DC current",,,,on the desk,,,,1,1,0,1,
+bought,"Wall supply instead of battery and converter, planned as the first stage","Noctua NF-A4x20 5V fan, 40 x 40 x 20 mm",,,,"back door, only needed with a Jetson inside",,,,2,2,0,0,
+bought,"Three-finger hand, for each hand",Steel pin 3 x 18 mm,,,,finger base,,,,6,6,0,0,
+bought,"Three-finger hand, for each hand",Steel pin 3 x 14 mm,,,,knuckle,,,,6,6,0,0,
+bought,"Three-finger hand, for each hand",Steel pin 3 x 10 mm,,,,finger foot,,,,6,6,0,0,
+bought,"Three-finger hand, for each hand",M3 x 8 screw,,,,bars and rod,,,,18,18,0,0,
+bought,"Three-finger hand, for each hand",M3 x 6 screw,,,,"rod, top",,,,6,6,0,0,
+bought,"Three-finger hand, for each hand",NBR O-ring 22 x 1 mm,,,,finger return,,,,6,6,0,0,

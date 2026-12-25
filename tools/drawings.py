@@ -20,7 +20,7 @@ from reportlab.pdfgen import canvas
 sys.path.insert(0, str(Path(__file__).parent))
 from parts import NUMBER, PRINTED, SETS  # noqa: E402
 
-V = "v0.11"
+V = "v0.12.3"
 ROOT = Path(__file__).resolve().parent.parent
 DIR = ROOT / "ronin_stacks" / V
 OUT = ROOT / "docs" / "drawings"
@@ -258,7 +258,7 @@ class Sheet:
         self.text(x + 3, y + 33.5, title, 13, True)
         self.text(x + 3, y + 23, info[0], 8), self.text(x + 78, y + 23, info[1], 8)
         self.text(x + 3, y + 13, info[2], 8), self.text(x + 78, y + 13, f"Scale {scale}    Unit mm    First angle    A3", 8)
-        self.text(x + 3, y + 3, f"RONIN {V}    2026-12-24", 8), self.text(x + 78, y + 3, no, 8)
+        self.text(x + 3, y + 3, f"RONIN {V}    2026-12-25", 8), self.text(x + 78, y + 3, no, 8)
         self.text(12, 12, "(c) 2026 Shubham Pradip Tangadpalliwar. All rights reserved. Made from the STL file: check fits on a test print. No tolerances are set.", 6)
         # first-angle symbol
         cx, cy = x + w - 16, y + 35.8
@@ -451,7 +451,7 @@ def robot_sheet(c, file, title, no, joints):
     lo[2] = 0
     mesh.vertices -= lo
     w, d, h = mesh.extents
-    shown = [(n, p, r) for n, p, r in axes if not (n.startswith("left_") or n.endswith("_l") or "jaw" in n or "ada" in n or r[1] - r[0] < 1)]
+    shown = [(n, p, r) for n, p, r in axes if not (n.startswith("right_") or n.endswith("_r") or "jaw" in n or "ada" in n or r[1] - r[0] < 1)]
     s, label, org, tbox, ibox = arrange((w, d, h), (96, 16 + 5 * len(shown)), robot_layouts)
     sh = Sheet(c, title, (f"File ronin_{file}_scene.xml", f"Mass {mass:.2f} kg (estimate)", "General arrangement"), no, label)
     corner = org
@@ -485,7 +485,7 @@ def robot_sheet(c, file, title, no, joints):
     c.line(tx * MM, ty * MM, tbox[2] * MM, ty * MM)
     for n, p, r in shown:
         ty -= 5
-        for x, t in ((0, n.replace("right_", "").replace("_", " ")), (44, f"{r[0]:.0f} to {r[1]:.0f}"), (74, f"{p[2]:.0f}")):
+        for x, t in ((0, n.replace("left_", "").replace("_", " ")), (44, f"{r[0]:.0f} to {r[1]:.0f}"), (74, f"{p[2]:.0f}")):
             sh.text(tx + x, ty, t, 8)
     c.showPage()
 
@@ -509,11 +509,11 @@ def main():
                          (f"desk_bimanual_{V}_jaw", "Desk bimanual, jaw hands"), (f"desk_companion_{V}", "Desk companion"),
                          (f"biped_{V}", "Biped, legs only")):
                 n += 1
-                robot_sheet(c, f, t, f"Drawing RN-011-{n:02d}", J)
+                robot_sheet(c, f, t, f"Drawing RN-012-{n:02d}", J)
         else:
             for k, p in PRINTED.items():
                 if p[1] in groups:
-                    print(f"RN-011-{NUMBER[k]:02d}", k, part_sheet(c, k, f"Drawing RN-011-{NUMBER[k]:02d}"), "holes", flush=True)
+                    print(f"RN-012-{NUMBER[k]:02d}", k, part_sheet(c, k, f"Drawing RN-012-{NUMBER[k]:02d}"), "holes", flush=True)
         c.save()
 
 

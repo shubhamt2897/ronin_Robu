@@ -2,8 +2,7 @@
 
 Everything works on arrays with one row per robot, so the same code runs 256 robots or one.
 Robot frame: x forward, y to the robot's left, z up. In the robot file forward is -y and left is +x.
-(The robot file's "right_" parts are on the right when you look at the robot's face, so they are on the
-robot's own left side.)
+Left and right are always the robot's own sides, left first (see side_names.py for files before v0.12.3).
 """
 import numpy as np
 
@@ -77,9 +76,9 @@ class Clock:
         self.phase[self.g <= 0] = 0.0
 
     def swing(self, lead=0.0):
-        """How far each foot is through its swing: (robot file right, left), 0 to 1, or -1 when it should stand."""
+        """How far each foot is through its swing: (left, right), 0 to 1, or -1 when it should stand."""
         out = np.full((len(self.phase), 2), -1.0)
-        for f, start in ((1, 0.0), (0, 0.5)):      # the first half of the clock swings the "left_" leg
+        for f, start in ((1, 0.0), (0, 0.5)):      # the first half of the clock swings the right leg
             u = ((self.phase - start) % 1) * 2
             w = (u - 0.20) / 0.77
             on = (u < 1) & (w > 0) & (w < 1) & (self.g > 0.99)
@@ -105,7 +104,7 @@ def actor_obs(gyro, grav, clock, pos, vel, a1, fix, stand):
 # ---------------------------------------------------------------- left-right mirror image
 # Half of the robots in training see and act as their own mirror image, so the policy learns both sides equally.
 _LEG = [6, 7, 8, 9, 11, 10, 0, 1, 2, 3, 5, 4]        # other leg, and the two ankle pushrods change places
-_SGN = [-1, -1, -1, -1, 1, 1] * 2                     # the left leg's joints count the other way
+_SGN = [-1, -1, -1, -1, 1, 1] * 2                     # the right leg's joints count the other way
 MIRROR_ACT = np.array(_LEG), np.array(_SGN, float)
 MIRROR_OBS = (np.array(list(range(12)) + [12 + 12 * b + i for b in range(4) for i in _LEG]),
               np.array([-1, 1, -1, 1, -1, 1, 1, -1, -1, -1, -1, 1] + _SGN * 4, float))

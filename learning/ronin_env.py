@@ -44,7 +44,7 @@ class RoninVecEnv(VecEnv):
         self.weight = m.body_mass.sum() * 9.81
         k = C.RANDOM
         self.gear_kp = m.actuator_gainprm[:, 0].copy(), m.actuator_biasprm.copy(), m.actuator_forcerange.copy()
-        self.sole = [m.geom("sole_R").id, m.geom("sole_L").id]
+        self.sole = [m.geom("sole_L").id, m.geom("sole_R").id]
         self.pelvis = m.body("pelvis").id
         self.state = np.zeros((n, self.nstate))
         self.clock = Clock(n, self.ref)
@@ -248,7 +248,7 @@ class RoninVecEnv(VecEnv):
         nz = lambda a, w: a + on * w * rng.uniform(-1, 1, a.shape)
         o = actor_obs(nz(gyro, k["gyro"]), nz(grav, k["gravity"]), self.clock, nz(pos - self.zero, k["joint_pos"]),
                       nz(vel, k["joint_vel"]), self.a1, self.fix, self.ref.stand)
-        load = np.concatenate([x[:, s["load_R"]], x[:, s["load_L"]]], 1) / self.weight
+        load = np.concatenate([x[:, s["load_L"]], x[:, s["load_R"]]], 1) / self.weight
         v = self.vel_avg - self.clock.cmd
         slope = to_robot(self.grav)[:, :2]
         extra = np.concatenate([to_robot(rotate_inv(quat, qd[:, :3])) * 3, load, slope * 20, v[:, :1] * 15,
@@ -289,14 +289,14 @@ class RoninVecEnv(VecEnv):
         self.vel_avg += (np.stack([fwd, left, gyro[:, 2]], 1) - self.vel_avg) * (C.CONTROL_DT / 0.8)
         err = self.vel_avg - c.cmd
         pos, vel = self._servo_state(q, qd)
-        load = np.concatenate([x[:, :, s["load_R"]], x[:, :, s["load_L"]]], 2)
+        load = np.concatenate([x[:, :, s["load_L"]], x[:, :, s["load_R"]]], 2)
         touch = load[:, -1] > 2.0
         sw = c.swing()
         should_fly = sw >= 0
-        P = np.stack([end[:, s["pos_R"]], end[:, s["pos_L"]]], 1)
-        V = np.stack([end[:, s["vel_R"]], end[:, s["vel_L"]]], 1)
-        up = np.stack([end[:, s["up_R"]], end[:, s["up_L"]]], 1)
-        toe = np.stack([end[:, s["fwd_R"]], end[:, s["fwd_L"]]], 1)
+        P = np.stack([end[:, s["pos_L"]], end[:, s["pos_R"]]], 1)
+        V = np.stack([end[:, s["vel_L"]], end[:, s["vel_R"]]], 1)
+        up = np.stack([end[:, s["up_L"]], end[:, s["up_R"]]], 1)
+        toe = np.stack([end[:, s["fwd_L"]], end[:, s["fwd_R"]]], 1)
         under = terrain.height(self.maps, P[..., :2])             # ground height below each foot
         base = np.where(touch, under, 0).sum(1) / np.maximum(touch.sum(1), 1)
         base = np.where(touch.any(1), base, under.mean(1))

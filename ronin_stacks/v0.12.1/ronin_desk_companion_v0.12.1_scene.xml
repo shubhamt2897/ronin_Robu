@@ -1,0 +1,109 @@
+<mujoco model="ronin_desk_companion_v0.12.1">
+  <compiler angle="radian" meshdir="meshes" autolimits="true" />
+  <option timestep="0.002" integrator="implicitfast" cone="elliptic" />
+  <visual>
+    <global offwidth="1600" offheight="1200" />
+  </visual>
+  <default>
+    <geom contype="0" conaffinity="0" group="2" density="0" />
+    <default class="c018">
+      <joint damping="0.6" frictionloss="0.052" armature="0.028" />
+      <position kp="998.22" kv="2.731" forcerange="-2.94 2.94" />
+    </default>
+    <default class="knee">
+      <joint damping="0.6" frictionloss="0.08" armature="0.034" />
+      <position kp="1660" kv="4.5" forcerange="-4.9 4.9" />
+    </default>
+    <default class="hip_roll">
+      <joint damping="2.64" frictionloss="0.1092" armature="0.12320000000000002" />
+      <position kp="4392.168000000001" kv="12.0164" forcerange="-5.74 5.74" />
+    </default>
+    <default class="neck">
+      <joint damping="0.021" frictionloss="0.01" armature="0.0005" />
+      <position kp="6" kv="0.05" forcerange="-0.2256 0.2256" />
+    </default>
+    <default class="ankle_pitch">
+      <joint damping="2.408" frictionloss="0.147" armature="0.1124" />
+      <position kp="0" kv="0" forcerange="0 0" />
+    </default>
+    <default class="ankle_roll">
+      <joint damping="1.622" frictionloss="0.121" armature="0.0757" />
+      <position kp="0" kv="0" forcerange="0 0" />
+    </default>
+    <default class="col">
+      <geom group="3" contype="2" conaffinity="3" rgba=".2 .75 .3 .4" />
+    </default>
+  </default>
+  <asset>
+    <texture name="grid" type="2d" builtin="checker" rgb1=".85 .85 .85" rgb2=".75 .75 .75" width="512" height="512" />
+    <material name="grid" texture="grid" texrepeat="8 8" />
+    <material name="print" rgba=".82 .80 .74 1" />
+    <material name="servo" rgba=".12 .12 .12 1" />
+    <material name="navy" rgba=".12 .17 .38 1" />
+    <material name="gold" rgba=".78 .60 .15 1" />
+    <material name="dark" rgba=".18 .18 .2 1" />
+    <material name="steel" rgba=".7 .72 .75 1" />
+    <mesh name="camera_shelf" file="camera_shelf.stl" />
+    <mesh name="collar" file="collar.stl" />
+    <mesh name="depth_camera" file="depth_camera.stl" />
+    <mesh name="dock" file="dock.stl" />
+    <mesh name="dock_pi" file="dock_pi.stl" />
+    <mesh name="dock_sled" file="dock_sled.stl" />
+    <mesh name="hip_bearing_r" file="hip_bearing_r.stl" />
+    <mesh name="neck_ring" file="neck_ring.stl" />
+    <mesh name="neck_yoke" file="neck_yoke.stl" />
+    <mesh name="pan_servo" file="pan_servo.stl" />
+    <mesh name="robu_body_robu_ref_robu_esp32" file="robu_body_robu_ref_robu_esp32.stl" />
+    <mesh name="robu_head_robu_08_head" file="robu_head_robu_08_head.stl" />
+    <mesh name="robu_head_robu_09_head_back_cover" file="robu_head_robu_09_head_back_cover.stl" />
+    <mesh name="robu_head_robu_10a_face_dual_round" file="robu_head_robu_10a_face_dual_round.stl" />
+    <mesh name="robu_head_robu_12_crest" file="robu_head_robu_12_crest.stl" />
+    <mesh name="robu_head_robu_ref_round_displays" file="robu_head_robu_ref_round_displays.stl" />
+    <mesh name="tilt_horn" file="tilt_horn.stl" />
+    <mesh name="tilt_pivot" file="tilt_pivot.stl" />
+  </asset>
+  <worldbody>
+    <light pos="0.3 -1 1.5" dir="-0.3 1 -1.5" diffuse=".8 .8 .8" />
+    <geom name="floor" type="plane" size="2 2 .05" material="grid" contype="1" conaffinity="1" group="0" />
+    <body name="dock">
+      <geom name="dock" type="mesh" mesh="dock" pos="0 0 0" quat="1 0 0 0" material="dark" />
+      <geom name="dock_sled" type="mesh" mesh="dock_sled" pos="0 0 0" quat="1 0 0 0" material="dark" />
+      <geom name="dock_pi" type="mesh" mesh="dock_pi" pos="0 0 0" quat="1 0 0 0" material="dark" />
+      <geom name="collar" type="mesh" mesh="collar" pos="0 0 0.05" quat="1 0 0 0" material="print" />
+      <geom name="neck_bearing" type="mesh" mesh="hip_bearing_r" pos="0 0 0.0908" quat="1 0 0 0" material="steel" />
+      <geom name="pan_servo" type="mesh" mesh="pan_servo" pos="0 0 0.0585" quat="1 0 0 0" material="servo" />
+      <geom name="robu_body_robu_ref_robu_esp32" type="mesh" mesh="robu_body_robu_ref_robu_esp32" pos="0 -0.008 0.05" quat="1 0 0 0" material="dark" />
+      <inertial pos="0.0001796578 0.004284695 0.03950659" mass="0.4208" fullinertia="0.0007728901 0.0007645754 0.0009935423 3.239229e-07 -2.532101e-06 3.748139e-05" />
+      <body name="neck" pos="0 0 0.0925">
+        <joint name="neck_yaw" axis="0 0 1" type="hinge" range="-1.570796 1.570796" class="neck" />
+        <geom name="neck_yoke" type="mesh" mesh="neck_yoke" pos="0 0 -0.0425" quat="1 0 0 0" material="gold" />
+        <geom name="neck_ring" type="mesh" mesh="neck_ring" pos="0 0 -0.0425" quat="1 0 0 0" material="print" />
+        <geom name="tilt_servo" type="mesh" mesh="pan_servo" pos="-0.0115 0 0.0455" quat="0.7071068 0 0.7071068 0" material="servo" />
+        <inertial pos="0.0007867786 0 0.02882976" mass="0.05148" fullinertia="3.02566e-05 3.084256e-05 2.564623e-05 0 -4.482199e-07 0" />
+        <body name="head" pos="0 0 0.0455">
+          <joint name="neck_tilt" axis="1 0 0" type="hinge" range="-0.3490659 0.4363323" class="neck" />
+          <geom name="tilt_horn" type="mesh" mesh="tilt_horn" pos="0 0 0" quat="1 0 0 0" material="print" />
+          <geom name="tilt_pivot" type="mesh" mesh="tilt_pivot" pos="0 0 0" quat="1 0 0 0" material="print" />
+          <geom name="robu_head_robu_08_head" type="mesh" mesh="robu_head_robu_08_head" pos="0 0 -0.0415" quat="1 0 0 0" material="print" />
+          <geom name="robu_head_robu_09_head_back_cover" type="mesh" mesh="robu_head_robu_09_head_back_cover" pos="0 0 -0.0415" quat="1 0 0 0" material="print" />
+          <geom name="robu_head_robu_10a_face_dual_round" type="mesh" mesh="robu_head_robu_10a_face_dual_round" pos="0 0 -0.0415" quat="1 0 0 0" material="dark" />
+          <geom name="camera_shelf" type="mesh" mesh="camera_shelf" pos="0 0 0.0507" quat="1 0 0 0" material="dark" />
+          <geom name="robu_head_robu_12_crest" type="mesh" mesh="robu_head_robu_12_crest" pos="0 0 -0.0365" quat="1 0 0 0" material="gold" />
+          <geom name="depth_camera" type="mesh" mesh="depth_camera" pos="0 -0.024 0.0507" quat="1 0 0 0" material="dark" />
+          <geom name="robu_head_robu_ref_round_displays" type="mesh" mesh="robu_head_robu_ref_round_displays" pos="0 0 -0.0415" quat="1 0 0 0" material="dark" />
+          <inertial pos="0.0001040513 -0.01163309 0.03620783" mass="0.2962" fullinertia="0.0004828333 0.0005852858 0.0004901196 -3.585317e-07 1.310129e-06 4.346495e-05" />
+          <geom class="col" name="head_col" type="box" size="0.054 0.041 0.052" pos="0 0 0.0274" />
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <tendon />
+  <equality />
+  <actuator>
+    <position name="neck_yaw" joint="neck_yaw" class="neck" />
+    <position name="neck_tilt" joint="neck_tilt" class="neck" />
+  </actuator>
+  <keyframe>
+    <key name="home" qpos="0 0" ctrl="0 0" />
+  </keyframe>
+</mujoco>

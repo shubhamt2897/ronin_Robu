@@ -33,7 +33,7 @@ from sim import Walker
 BG, CARD, INK, SOFT, LINE = "#eef1f5", "#ffffff", "#1d2733", "#6b7787", "#d8dee6"
 BLUE, GREEN, AMBER, RED = "#2563c9", "#22915a", "#d08a10", "#cf3b3b"
 FONT = "Segoe UI" if os.name == "nt" else "DejaVu Sans"
-SIDE_NAME = ("left", "right")            # robot's own sides, in the order of the robot file (right_ first)
+SIDE_NAME = ("left", "right")            # robot's own sides, in the order of the robot file
 
 
 class Panel:
@@ -395,6 +395,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--stage", choices=("walk", "obstacles"), default="walk", help="obstacles: feet lifted higher, road bumps and platforms")
     p.add_argument("--robot", choices=("humanoid", "biped"), default="humanoid", help="biped: legs and pelvis only")
+    p.add_argument("--version", choices=("v0.12.3", "v0.12.2", "v0.12.1", "v0.12", "v0.11"), default="v0.12.3", help="robot version")
     p.add_argument("--run")
     p.add_argument("--hands", choices=("jaw", "three_finger"), default=C.HANDS)
     p.add_argument("--short-arms", action="store_true", default=C.SHORT_ARMS)
@@ -437,7 +438,7 @@ def main():
                 break
         v.close()
     if ui.new_hands:                  # other hands are another robot file, so the program opens again with it
-        args = [sys.executable, os.path.abspath(__file__), "--robot", ui.robot.get(), "--hands", ui.new_hands]
+        args = [sys.executable, os.path.abspath(__file__), "--version", C.VERSION, "--robot", ui.robot.get(), "--hands", ui.new_hands]
         args += ["--run", a.run] if a.run else []
         args += ["--short-arms"] if ui.arms.get() else []
         args += ["--two-knee"] if ui.two.get() else []

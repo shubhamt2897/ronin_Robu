@@ -108,6 +108,7 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("--policy")
     a.add_argument("--robot", choices=("humanoid", "biped"), default="humanoid")
+    a.add_argument("--version", choices=("v0.12.3", "v0.12.2", "v0.12.1", "v0.12", "v0.11"), default="v0.12.3", help="robot version")
     a.add_argument("--only", choices=["walk", "terrain"])
     a = a.parse_args()
     p = NumpyPolicy(a.policy) if a.policy else find_policy()[0]

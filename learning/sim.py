@@ -3,6 +3,7 @@ import mujoco
 import numpy as np
 
 import config as C
+import side_names
 import terrain
 from gait import Clock, Reference, actor_obs, heading, rotate_inv, to_robot
 from model import (ARM_ACT, ARM_POSE, LEG_ACT, LEG_JOINTS, Slices, apply_two_knee, arm_targets, sensors, servo_table,
@@ -11,8 +12,8 @@ from model import (ARM_ACT, ARM_POSE, LEG_ACT, LEG_JOINTS, Slices, apply_two_kne
 
 
 def full_model(hands=None, short_arms=None):
-    """The complete v0.11 robot, plus a patch of uneven ground that can be switched on."""
-    s = mujoco.MjSpec.from_file(str(C.robot_file(hands, short_arms)))
+    """The complete robot, plus a patch of uneven ground that can be switched on."""
+    s = side_names.load(C.robot_file(hands, short_arms), C.VERSION)
     terrain.add_to(s, "grid")
     # endless floor and light that follows the camera, so the robot can walk far
     s.geom("floor").size = [0, 0, 0.05]
@@ -44,7 +45,7 @@ class Walker:
         self.leg = np.array([m.actuator(a).id for a in LEG_ACT])
         self.arm = np.array([m.actuator(a).id for a in ARM_ACT], int)
         self.s = Slices(m)
-        self.sole = [m.geom("sole_R").id, m.geom("sole_L").id]
+        self.sole = [m.geom("sole_L").id, m.geom("sole_R").id]
         self.pelvis = m.body("pelvis").id
         self.policy, self.use_policy = policy, True
         self.nsub = round(C.CONTROL_DT / C.SIM_DT)
@@ -182,12 +183,12 @@ class Walker:
         g = to_robot(rotate_inv(d.qpos[None, 3:7], self.grav))[0]
         self.tilt = np.degrees(np.arccos(np.clip(-g[2], -1, 1)))
         self.fallen |= bool(self.tilt > np.degrees(C.MAX_TILT))
-        load = np.r_[x[s["load_R"]], x[s["load_L"]]]
+        load = np.r_[x[s["load_L"]], x[s["load_R"]]]
         sw = c.swing()[0]
         edge = np.minimum(abs(sw), abs(1 - sw)) < 0.06
         knee = np.degrees(abs(d.qpos[m.joint("right_knee").qposadr[0]]))
         self.log.append(np.r_[now, self.tilt, knee, (((load > 2) != (sw >= 0)) | ((sw >= 0) & edge)).mean(), sq,
-                              x[s["pos_R"]][2], x[s["pos_L"]][2]])
+                              x[s["pos_L"]][2], x[s["pos_R"]][2]])
         return not self.fallen
 
     @property

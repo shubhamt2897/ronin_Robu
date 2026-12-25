@@ -1,5 +1,5 @@
 partdown 2
-part "Hip fork A" {
+part "Hip fork" {
   // The density gives the filament weight of the print, not that of solid plastic.
   material "PETG" (density: 0.001278 g/mm3)
   color "#d6d0c2"
@@ -10,21 +10,26 @@ part "Hip fork A" {
   // Socket for the hip pitch servo, which slides in from the front.
   sketch socket_plan on xz(-40) { socket = rect(45.2, 33.4, center: [0.2, -38.6], corner: 2.5) }
   socket = extrude(socket_plan, 23.3)
-  sketch front_plan on xz(-6.4) { front = circle(d: 24) + polygon([[-12, 0], [12, 0], [17, -17], [17, -25.3], [-17, -25.3], [-17, -17]], corner: 1) }
+  sketch front_plan on xz(-6.4) { front = circle(d: 24) + polygon([[-12, 0], [12, 0], [16, -17], [16, -25.3], [-16, -25.3], [-16, -17]], corner: 1) }
   front_arm = extrude(front_plan, 5.8)
   // A roof over the servo carries the front bearing. The tail reaches the rear one.
-  sketch roof_plan on xz(-20) { roof = rect(34, 4.2, center: [0, -23.2]) }
+  sketch roof_plan on xz(-20) { roof = rect(32, 4.2, center: [0, -23.2]) }
   roof = extrude(roof_plan, 19.4)
   sketch tail_plan on xz(-66.6) { tail = rect(30, 14, center: [0, -31.5], corner: 2) }
   tail = extrude(tail_plan, 27.6)
-  sketch rear_plan on xz(-58.4) { rear = circle(d: 24) + polygon([[-12, 0], [12, 0], [15, -25], [15, -38.5], [-15, -38.5], [-15, -25]], corner: 1) }
+  sketch rear_plan on xz(-58.4) { rear = circle(d: 26, center: [-1.5, -3]) + polygon([[-14.5, -3], [10.3, 0], [15, -25], [15, -38.5], [-15, -38.5], [-15, -25]], corner: 1) }
   rear_arm = extrude(rear_plan, 5.8)
+  // Two cheeks join the front arm, the roof and the socket. They stay clear of the turning thigh and of the servo as it slides in.
+  sketch cheek_r_plan on yz(15.5) { cheek_r = polygon([[0.6, -17.3], [22, -17.3], [27, -22], [27, -36], [17, -36], [17, -25.3], [0.6, -25.3]], corner: 0.5) - circle(d: 29.4, center: [0, -38.4]) }
+  cheek_r = extrude(cheek_r_plan, 7.1)
+  sketch cheek_l_plan on yz(-22.4) { cheek_l = polygon([[0.6, -17.3], [22, -17.3], [27, -22], [27, -36], [17, -36], [17, -25.3], [0.6, -25.3]], corner: 0.5) - circle(d: 29.4, center: [0, -38.4]) }
+  cheek_l = extrude(cheek_l_plan, 7.1)
   // The lever holds the link between two cheeks, so its pin is loaded evenly.
-  sketch lever_plan on xz(-66.6) { arm = slot(from: [lever, 0], to: [0, -1.5], width: 14, end_width: 27) + polygon([[-4, -38.4], [14.9, -38.4], [lever + 3, -6], [8, -4]]) }
+  sketch lever_plan on xz(-66.6) { arm = slot(from: [lever, 0], to: [-1.5, -3], width: 14, end_width: 26) + polygon([[-4, -38.4], [14.9, -38.4], [lever + 3, -6], [8, -4]]) }
   lever_arm = extrude(lever_plan, 18)
   sketch trim_plan on xz(-48) { inner_room = circle(d: 43) }
   cap_room = cut(trim_plan, depth: 4.6)
-  sketch gap_plan on xz(-56.1) { gap = circle(d: 16.4, center: [lever, 0]) + polygon([[lever + 8.2, 0], [lever + 8.2, 20], [lever - 40, 20], [lever - 16, -1], [lever - 6, -6]]) - circle(d: 24.4) }
+  sketch gap_plan on xz(-56.1) { gap = circle(d: 16.4, center: [lever, 0]) + polygon([[lever + 8.2, 0], [lever + 8.2, 20], [lever - 40, 20], [lever - 16, -1], [lever - 6, -6]]) - circle(d: 27, center: [-1.5, -3]) }
   link_gap = cut(gap_plan, depth: 5.6)
   // The servo and its raised caps.
   sketch room_plan on xz(-16.2) { room = rect(30.2, 25.3, center: [0.2, -38.4]) + rect(33.4, 14.8, center: [0.2, -38.4]) }
@@ -51,5 +56,5 @@ part "Hip fork A" {
   frame pin_front = place(origin: [0, 3.4, 0], z: [0, -1, 0], x: [1, 0, 0])
   frame pin_rear = place(origin: [0, 55.6, 0], z: [0, 1, 0], x: [1, 0, 0])
   frame lever_pin = place(origin: [lever, 66.6, 0], z: [0, 1, 0], x: [1, 0, 0])
-  frame print_bed = place(origin: [0, 66.6, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame print_bed = place(origin: [-22.4, 30, -38.4], z: [-1, 0, 0], x: [0, 1, 0])
 }

@@ -11,18 +11,25 @@ BIPED = ROBOT == "biped"
 # "walk", or "obstacles" for the later training stage with road bumps and platforms, with feet lifted higher. --stage obstacles
 STAGE = sys.argv[sys.argv.index("--stage") + 1] if "--stage" in sys.argv[:-1] else os.environ.get("RONIN_STAGE", "walk")
 OBSTACLES = STAGE == "obstacles"
-REFERENCE = HERE / f"reference_gait{'_biped' if BIPED else ''}{'_obstacles' if OBSTACLES else ''}.npz"
-PRETRAINED = HERE / "pretrained" / ("ronin_v0.11_biped.npz" if BIPED else "ronin_v0.11_walk.npz")
+# Robot version: "v0.12.3" (servos can be assembled), "v0.12.2" (room for thicker cables), "v0.12.1" (Jetson and depth camera), "v0.12" (new hip, shorter arms) or "v0.11". --version v0.11 on every script
+VERSION = sys.argv[sys.argv.index("--version") + 1] if "--version" in sys.argv[:-1] else os.environ.get("RONIN_VERSION", "v0.12.3")
+V11 = VERSION == "v0.11"
+REFERENCE = HERE / f"reference_gait{'' if V11 else '_' + VERSION}{'_biped' if BIPED else ''}{'_obstacles' if OBSTACLES else ''}.npz"
+PRETRAINED = HERE / "pretrained" / f"ronin_{VERSION}_{'biped' if BIPED else 'walk'}.npz"
+if not PRETRAINED.exists():      # a new version starts from the policy of the one before
+    PRETRAINED = HERE / "pretrained" / f"ronin_v0.11_{'biped' if BIPED else 'walk'}.npz"
+START_Z = -0.00733 if V11 else 0.00067      # m, puts the soles on the floor in the design pose
 
-SHORT_ARMS = False   # True: 34 cm arms without shoulder springs, planned for v0.12
+SHORT_ARMS = False       # only for v0.11: True tries 36 cm arms without shoulder springs. v0.12 has them built in
+SHORT_ARMS_SHARE = 0.5 if V11 else 0.0      # share of the v0.11 robots in training that have the short arms
 
-SHORT_ARMS_SHARE = 0.5   # share of the robots in training that have the short arms, so one policy fits both
 
 def robot_file(hands=None, short=None):
+    folder = HERE.parent / "ronin_stacks" / VERSION
     if BIPED:
-        return HERE.parent / "ronin_stacks" / "v0.11" / "ronin_biped_v0.11_scene.xml"
-    short = SHORT_ARMS if short is None else short
-    return HERE.parent / "ronin_stacks" / "v0.11" / f"ronin_humanoid_v0.11_{hands or HANDS}{'_short_arms' if short else ''}_scene.xml"
+        return folder / f"ronin_biped_{VERSION}_scene.xml"
+    short = (SHORT_ARMS if short is None else short) and V11
+    return folder / f"ronin_humanoid_{VERSION}_{hands or HANDS}{'_short_arms' if short else ''}_scene.xml"
 
 # ---------------------------------------------------------------- servos
 # stall: most torque at zero speed (N m), rated: what the servo can hold for long (N m).
@@ -57,7 +64,7 @@ STAND_SHARE = 0.12   # share of commands that ask the robot to stand still
 BACK_SHARE = 0.20    # share of commands from slow forward to backwards
 START_STANDING = 0.35   # share of episodes that begin standing still
 
-LEAN = 0.0 if BIPED else 0.07          # rad (4 degrees), upper body leans slightly forward. Takes about 20 % load off hips and knees
+LEAN = 0.07 if V11 and not BIPED else 0.0      # rad (4 degrees), only v0.11 leans forward, as its legs start in front of the weight
 
 FOOT_LIFT = 0.050 if OBSTACLES else 0.025    # m, how high the swinging foot is lifted
 

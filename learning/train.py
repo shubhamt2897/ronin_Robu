@@ -79,6 +79,7 @@ def main():
     p.add_argument("--name", required=True)
     p.add_argument("--stage", choices=("walk", "obstacles"), default="walk", help="obstacles: feet lifted higher, road bumps and platforms")
     p.add_argument("--robot", choices=("humanoid", "biped"), default="humanoid", help="biped: legs and pelvis only")
+    p.add_argument("--version", choices=("v0.12.3", "v0.12.2", "v0.12.1", "v0.12", "v0.11"), default="v0.12.3", help="robot version")
     p.add_argument("--steps", type=float, default=30e6)
     p.add_argument("--envs", type=int, default=256, help="robots trained at once")
     p.add_argument("--threads", type=int, default=os.cpu_count())

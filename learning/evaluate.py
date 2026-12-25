@@ -103,6 +103,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--stage", choices=("walk", "obstacles"), default="walk", help="obstacles: feet lifted higher, road bumps and platforms")
     p.add_argument("--robot", choices=("humanoid", "biped"), default="humanoid", help="biped: legs and pelvis only")
+    p.add_argument("--version", choices=("v0.12.3", "v0.12.2", "v0.12.1", "v0.12", "v0.11"), default="v0.12.3", help="robot version")
     p.add_argument("--run", help="name in runs/. Without it, the policy that comes with the repo is used")
     p.add_argument("--two-knee", action="store_true")
     p.add_argument("--hands", choices=("jaw", "three_finger"), default=C.HANDS)
@@ -118,6 +119,7 @@ def main():
     label = ("planned gait only" if a.plan_only else a.run or "pretrained") + (", two knee servos" if two else ", one knee servo")
     if C.BIPED:
         label += ", biped"
+    label += "" if C.V11 else ", " + C.VERSION
     if a.hands != C.HANDS:
         label += ", " + a.hands.replace("_", " ") + " hands"
     if a.short_arms:

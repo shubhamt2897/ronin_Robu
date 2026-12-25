@@ -14,7 +14,7 @@ from pathlib import Path
 import mujoco
 
 HERE = Path(__file__).resolve().parent
-NEWEST = "v0.11"
+NEWEST = "v0.12.3"
 
 
 def scene(stack, version=NEWEST, hands="jaw"):

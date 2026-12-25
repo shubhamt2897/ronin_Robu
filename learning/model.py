@@ -1,4 +1,4 @@
-"""Builds the training model from the v0.11 robot file.
+"""Builds the training model from the robot file.
 
 Same masses, joints, servo limits, feet and springs. Only the pictures (meshes) are removed and the
 joints that do not matter for walking (elbows, wrists, hands, neck) are held still, so it runs fast.
@@ -7,14 +7,15 @@ import mujoco
 import numpy as np
 
 import config as C
+import side_names
 
-SIDES = ("right", "left")          # names as in the robot file
+SIDES = ("left", "right")          # the robot's own sides, in the order of the robot file
 LEG = ("hip_yaw", "hip_roll", "hip_pitch", "knee", "ankle_A", "ankle_B")
 LEG_ACT = [f"{s}_{j}" for s in SIDES for j in LEG]                 # what the policy moves
-ARM_ACT = [] if C.BIPED else ["right_shoulder_lift", "left_shoulder_lift"]            # swing with the steps
+ARM_ACT = [] if C.BIPED else ["left_shoulder_lift", "right_shoulder_lift"]            # swing with the steps
 LEG_JOINTS = [f"{s}_{j}" for s in SIDES for j in
               ("hip_yaw", "hip_roll", "hip_pitch", "knee", "ankle_pitch", "ankle_roll")]
-# arms hanging down with slightly bent elbows (right arm, the left one is mirrored)
+# arms hanging down with slightly bent elbows (left arm, the right one is mirrored)
 ARM_POSE = dict(shoulder_pan=-1.549852, shoulder_lift=-0.15, elbow_flex=-0.75, wrist_flex=-0.13, wrist_roll=-1.541649)
 
 
@@ -23,14 +24,14 @@ def arm_targets():
     if C.BIPED:
         return out
     for j, q in ARM_POSE.items():
-        out["right_" + j], out["left_" + j] = q, -q
+        out["left_" + j], out["right_" + j] = q, -q
     return out
 
 
 def sensors(s):
     """Sensors read by the training environment and by the test tools."""
     T, O = mujoco.mjtSensor, mujoco.mjtObj
-    for side, foot in (("R", "foot_r"), ("L", "foot_l")):
+    for side, foot in (("L", "foot_l"), ("R", "foot_r")):
         g = s.geom("sole_" + side)
         site = s.body(foot).add_site()
         site.name, site.pos = "sole_site_" + side, g.pos
@@ -51,7 +52,7 @@ def sensors(s):
 
 def training_spec(two_knee=False, hands=None, floor=True):
     """The training robot as an editable MuJoCo spec. floor=False leaves out the floor and light (mjlab adds its own)."""
-    s = mujoco.MjSpec.from_file(str(C.robot_file(hands)))
+    s = side_names.load(C.robot_file(hands), C.VERSION)
     full = s.compile()
     d = mujoco.MjData(full)
     mujoco.mj_resetDataKeyframe(full, d, 0)
@@ -96,7 +97,7 @@ def training_spec(two_knee=False, hands=None, floor=True):
         a.biasprm[1] *= C.SERVO_STIFFNESS
     if two_knee:
         k = C.TWO_KNEE_SERVOS
-        for side, leg in zip(SIDES, "rl"):
+        for side, leg in zip(SIDES, "lr"):
             a, j, b = s.actuator(side + "_knee"), s.joint(side + "_knee"), s.body("thigh_" + leg)
             a.forcerange = a.forcerange * k["torque"]
             j.damping, j.armature = j.damping * k["torque"], j.armature * 2
@@ -150,7 +151,7 @@ def servo_table(m, names, two_knee=False):
 def start_pose(m):
     """Free base at the design height, legs in the stance pose, arms down."""
     q = m.qpos0.copy()
-    q[2] = -0.00733
+    q[2] = C.START_Z
     for n, v in zip(ARM_ACT, (ARM_POSE["shoulder_lift"], -ARM_POSE["shoulder_lift"])):
         q[m.joint(n).qposadr[0]] = v
     return q
