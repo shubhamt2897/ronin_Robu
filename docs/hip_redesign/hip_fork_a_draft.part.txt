@@ -1,0 +1,55 @@
+partdown 2
+part "Hip fork A" {
+  // The density gives the filament weight of the print, not that of solid plastic.
+  material "PETG" (density: 0.001278 g/mm3)
+  color "#d6d0c2"
+  made by print(walls: 6, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  param lever: length = 32 in 28..36 "Lever of the roll link"
+  // One part replaces the old hip link and motor holder. Its zero is on the roll axis.
+  // Socket for the hip pitch servo, which slides in from the front.
+  sketch socket_plan on xz(-40) { socket = rect(45.2, 33.4, center: [0.2, -38.6], corner: 2.5) }
+  socket = extrude(socket_plan, 23.3)
+  sketch front_plan on xz(-6.4) { front = circle(d: 24) + polygon([[-12, 0], [12, 0], [17, -17], [17, -25.3], [-17, -25.3], [-17, -17]], corner: 1) }
+  front_arm = extrude(front_plan, 5.8)
+  // A roof over the servo carries the front bearing. The tail reaches the rear one.
+  sketch roof_plan on xz(-20) { roof = rect(34, 4.2, center: [0, -23.2]) }
+  roof = extrude(roof_plan, 19.4)
+  sketch tail_plan on xz(-66.6) { tail = rect(30, 14, center: [0, -31.5], corner: 2) }
+  tail = extrude(tail_plan, 27.6)
+  sketch rear_plan on xz(-58.4) { rear = circle(d: 24) + polygon([[-12, 0], [12, 0], [15, -25], [15, -38.5], [-15, -38.5], [-15, -25]], corner: 1) }
+  rear_arm = extrude(rear_plan, 5.8)
+  // The lever holds the link between two cheeks, so its pin is loaded evenly.
+  sketch lever_plan on xz(-66.6) { arm = slot(from: [lever, 0], to: [0, -1.5], width: 14, end_width: 27) + polygon([[-4, -38.4], [14.9, -38.4], [lever + 3, -6], [8, -4]]) }
+  lever_arm = extrude(lever_plan, 18)
+  sketch trim_plan on xz(-48) { inner_room = circle(d: 43) }
+  cap_room = cut(trim_plan, depth: 4.6)
+  sketch gap_plan on xz(-56.1) { gap = circle(d: 16.4, center: [lever, 0]) + polygon([[lever + 8.2, 0], [lever + 8.2, 20], [lever - 40, 20], [lever - 16, -1], [lever - 6, -6]]) - circle(d: 24.4) }
+  link_gap = cut(gap_plan, depth: 5.6)
+  // The servo and its raised caps.
+  sketch room_plan on xz(-16.2) { room = rect(30.2, 25.3, center: [0.2, -38.4]) + rect(33.4, 14.8, center: [0.2, -38.4]) }
+  servo_room = cut(room_plan, depth: 19.2)
+  sketch case_plan on yz(-25) { case_holes = circle(d: 2.7, center: [32.8, -28.2]) + circle(d: 2.7, center: [32.8, -48.6]) }
+  case_screws = cut(case_plan)
+  // Bearing seats. The screw heads sit inside the arms.
+  sketch race_plan on xz { races = circle(d: 11.1) }
+  bearing_bores = cut(race_plan)
+  sketch front_head_plan on xz(1) { front_head = circle(d: 13) }
+  front_recess = cut(front_head_plan, depth: 4.4)
+  sketch rear_head_plan on xz(-55.6) { rear_head = circle(d: 13) }
+  rear_recess = cut(rear_head_plan, depth: 14)
+  sketch pin_plan on xz(-40) { pin_hole = circle(d: 3.1, center: [lever, 0]) }
+  pin_bore = cut(pin_plan, depth: 30)
+  sketch nut_plan on xz(-48) { nut_pocket = circle(d: 6.6, center: [lever, 0]) }
+  nut_pocket = cut(nut_plan, depth: 2.9)
+  // A way for the servo cable.
+  sketch cable_plan on xz { cable = rect(12, 7, center: [0, -46], corner: 2) }
+  cable_way = cut(cable_plan, from: 33, depth: 14)
+  frame roll = place(origin: [0, 11.2, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame on_servo = place(origin: [0.4, 12.5, -38.4], z: [-1, 0, 0], x: [0, -1, 0])
+  frame pitch = place(origin: [0, 0, -38.4], z: [1, 0, 0], x: [0, 1, 0])
+  frame pin_front = place(origin: [0, 3.4, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame pin_rear = place(origin: [0, 55.6, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame lever_pin = place(origin: [lever, 66.6, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 66.6, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

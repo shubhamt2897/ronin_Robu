@@ -83,9 +83,31 @@ Movement with no balance control ([video](images/versions/v0.9.1/movement_tests.
 
 Found by simulating v0.11, planned for v0.12:
 
-- **Hip pitch axis back over the ankle.** It sits 4 to 5 cm in front, which loads the hip servo all the time and makes the legs look bent.
-- **STS3250 on hip pitch**, and possibly a second servo on each knee.
+- **New hip, layout A.** See below. No stronger hip servo and no second knee servo are needed then.
 - **Shorter arms, 34 instead of 42 cm.** They need no shoulder spring, and the shoulder holds about 17 % less.
 - **Places for the 5 V and 6 V supplies.**
+
+## Hip redesign, 24 December 2026
+
+**Problem:** the pitch servo hangs in front of the roll servo, so the leg starts 33 mm in front of the weight it carries.
+Hip and knee fight that offset all the time.
+
+Average load compared with the servo's rating (1.0), planned walk without RL, whole humanoid, same servos:
+
+| Layout | Hip pitch, 8 cm/s | Knee, 8 cm/s | Hip pitch, 12 cm/s | Knee, 12 cm/s |
+|---|---:|---:|---:|---:|
+| v0.11 | 1.02 | 0.98 | 1.09 | 1.22 |
+| **A.** pitch axis 43 mm back and 8 mm down | 0.53 | 0.67 | **0.76** | **0.93** |
+| B. all three axes in one point | 0.42 | 0.62 | 0.58 | 0.85 |
+
+- **Decision:** A first, B only if A does not work out.
+- **Fit of A:** the pitch servo has 6.7 mm of space and the thigh at least 12.6 mm, over the full roll and pitch range. Without the 8 mm drop
+  the servo hits the yaw link. The new fork that holds the servo is not drawn or strength-tested yet.
+- **Hip width stays.** 10 mm more on each side raises hip roll from about 0.90 to 1.08 and the ankles from about 0.80 to 1.0.
+- **Hip yaw range stays.** With both legs turning inward the feet nearly touch at about 6 degrees.
+- **New parts for each leg:** only the hip fork. With the old thigh the robot stands 8 mm taller and the loads stay as low (0.72 and 0.92
+  at 12 cm/s). First draft with a 3D comparison: [hip_redesign](hip_redesign/README.md).
+
+Scripts: `tools/hip_test.py` (loads) and `tools/hip_fit.py` (space).
 
 Looked at and dropped: a 1.5:1 gear on the knee. It did not lower the knee load, and the hip load went up.

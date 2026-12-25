@@ -95,7 +95,7 @@ Start each stage from the result of the one before. That is what "pretrained" me
 | 1 | Planned gait: a natural walking cycle from geometry, no learning | done |
 | 2 | Flat floor, all speeds, pushes, model errors | done |
 | 3 | Rough ground and small steps up to 5 mm, slopes up to 4 degrees, low hills | done. 10 mm needs more training |
-| 4 | Road bumps and platforms, 20 to 30 mm | **next.** Settings are ready, not trained yet |
+| 4 | Road bumps and platforms, 20 to 30 mm | first try [brought no gain](pretrained/experiments/README.md). 10 mm works. Needs ground sensing and longer steps |
 | 5 | Step up and down 40 to 60 mm | needs a camera or depth sensor that sees the step, and new foot planning |
 
 ```

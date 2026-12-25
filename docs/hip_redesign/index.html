@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Ronin hip: now and new fork</title>
+<meta name="claude:search" content="Interactive 3D comparison of two hip layouts for the Ronin robot leg, side by side: the current v0.11 hip and layout A with a new hip fork. Walk, full swing and take-apart animations, a hip close-up, and bars for hip and knee servo load.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12162b);--ink:light-dark(#1b2450,#f2f3fa);--soft:light-dark(#59618a,#aab2d6);--line:light-dark(#d5d9ea,#323a63);--gold:light-dark(#b87a00,#f0b93a);--view:light-dark(#e6e9f4,#1c2244)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(26px,4.6vw,40px);line-height:1.08;margin:0;font-weight:700;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding:20px 20px 14px;max-width:1240px;margin:auto}header p{margin:8px 0 0;color:var(--soft);max-width:66ch}
+#stage{position:relative;height:min(66vh,620px);background:var(--view);touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+.tag{position:absolute;top:12px;font-weight:700;font-size:18px;padding-left:20px;pointer-events:none;width:50%;padding-right:8px}
+.tag small{display:block;font-weight:400;font-size:14px;color:var(--soft)}#t2{left:50%}
+#mid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line)}
+#msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);pointer-events:none}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:14px 20px;max-width:1240px;margin:auto}
+button{font:inherit;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.gap{flex:1 0 8px}
+</style>
+<header><h1>The new fork puts the leg under the weight</h1>
+<p>Left is the hip you have now, right is layout A. Gold is the hip fork, the only part that changes. Drag to turn both, scroll or pinch to zoom.</p></header>
+<div id="stage"><div id="msg">Loading the 3D parts</div><div id="mid"></div>
+<div class="tag" id="t1">Now, v0.11<small>Leg starts 33 mm in front of the weight</small></div>
+<div class="tag" id="t2">New fork, layout A<small>Leg starts under the weight</small></div></div>
+<nav aria-label="Animation and view"><button data-m="walk" aria-pressed="true">Walk</button><button data-m="swing" aria-pressed="false">Full swing</button><button data-m="apart" aria-pressed="false">Take apart</button><span class="gap"></span>
+<button id="zoom" aria-pressed="false">Hip close-up</button><button id="line" aria-pressed="true">Weight line</button><button id="pause" aria-pressed="false">Pause</button></nav>
+<style>
+main{max-width:1240px;margin:auto;padding:14px 20px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 48px}
+h2{font-size:20px;margin:0 0 10px}.r{display:grid;grid-template-columns:92px 1fr 44px;gap:10px;align-items:center;margin:7px 0;font-size:15px}
+.b{position:relative;height:18px;background:var(--view)}.b i{position:absolute;inset:0 auto 0 0;background:#d85a30}.b.n i{background:var(--gold)}.b::after{content:"";position:absolute;left:71.4%;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
+.r b{font-variant-numeric:tabular-nums}main p{margin:8px 0 0;font-size:15px;color:var(--soft)}ul{margin:0;padding-left:18px}li{margin:5px 0}
+.k{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:7px}
+</style>
+<main><section><h2>Servo load, planned walk at 12 cm/s</h2>
+<div class="r"><span>Hip, now</span><div class="b"><i style="width:77.9%"></i></div><b>1.09</b></div>
+<div class="r"><span>Hip, new</span><div class="b n"><i style="width:51.4%"></i></div><b>0.72</b></div>
+<div class="r"><span>Knee, now</span><div class="b"><i style="width:87.1%"></i></div><b>1.22</b></div>
+<div class="r"><span>Knee, new</span><div class="b n"><i style="width:65.7%"></i></div><b>0.92</b></div>
+<p>The dark mark is 1.0, the most a servo can hold for long without overheating. Simulated.</p></section>
+<section><h2>What changes</h2><ul><li>The pitch servo moves 43 mm back and 8 mm down, under the roll servo.</li><li>The thigh and everything below stay as they are. The robot stands 8 mm taller.</li><li>The leg swings from 100 degrees forward to 20 degrees back. Now it is 30 back, where the parts already touch.</li></ul></section>
+<section><h2>Colours</h2><ul style="list-style:none;padding:0"><li><span class="k" style="background:#e0a526"></span>Hip fork</li><li><span class="k" style="background:#1d9e75"></span>Pitch servo, swings the leg</li><li><span class="k" style="background:#378add"></span>Roll servo, tilts the leg sideways. It sits inside the hip, press Take apart to see it</li><li><span class="k" style="background:#d85a30"></span>Line through the weight that the leg carries</li></ul>
+<p>First sketch of the fork: not strength-tested yet. The sideways tilt is left out here.</p></section></main>
+<script src="parts.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+const D=window.RONIN,$=i=>document.getElementById(i),stage=$('stage'),V=THREE.Vector3;
+const COL={frame:0xc9cdd9,servo:0x4a4f60,roll:0x378add,fork:0xe0a526,metal:0x8a90a0,pitch:0x1d9e75,leg:0xdfe2ea,pad:0x3a3f50};
+const bin=(s,T)=>new T(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
+const geo={};
+for(const p of D.parts){let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(bin(p.v,Int16Array),x=>x/50),3));g.setIndex(new THREE.BufferAttribute(bin(p.f,Uint16Array),1));geo[p.n]=toCreasedNormals(g,0.6)}
+const J=D.joints,add=(a,b)=>a.map((x,i)=>x+b[i]);
+function robot(k){
+  const S=k?D.shift:[0,0,0],scene=new THREE.Scene(),root=new THREE.Group(),W=D.walk[k];scene.add(root);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x9aa0b8,1.9));const l=new THREE.DirectionalLight(0xffffff,2);l.position.set(500,-500,900);scene.add(l);
+  const at={hip_pitch:add(J.hip_pitch,S),knee:add(J.knee,S),ankle_pitch:add(J.ankle_pitch,S)};
+  // groups turn about their joint; their meshes are stored in robot coordinates
+  const G={};const mk=(n,par,o,po)=>{const g=new THREE.Group();g.position.set(o[0]-po[0],o[1]-po[1],o[2]-po[2]);g.userData.o=o;g.userData.p=g.position.clone();par.add(g);G[n]=g;return g};
+  const O=[0,0,0],pelvis=mk('pelvis',root,O,O),yaw=mk('yaw',pelvis,O,O),hip=mk('hip',pelvis,O,O),thigh=mk('thigh',hip,at.hip_pitch,O),shin=mk('shin',thigh,at.knee,at.hip_pitch),foot=mk('foot',shin,at.ankle_pitch,at.knee);G.cross=foot;
+  const special={};
+  for(const p of D.parts){if(p.n==='hip_fork_r'&&k||p.n==='fork_a'&&!k)continue;
+    const m=new THREE.Mesh(geo[p.n],new THREE.MeshStandardMaterial({color:COL[p.c],roughness:.75,metalness:p.c==='metal'?.4:0})),g=G[p.b],o=g.userData.o;
+    const moved=p.b==='thigh'||p.b==='shin'||p.b==='foot'||p.b==='cross'||p.n==='pitch_servo_r',s=moved?S:O;
+    m.position.set(s[0]-o[0],s[1]-o[1],s[2]-o[2]);m.userData.p=m.position.clone();g.add(m);special[p.n]=m}
+  const line=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,520,8).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:0xd85a30}));scene.add(line);
+  const axis=new THREE.Mesh(new THREE.SphereGeometry(4.5,20,12),new THREE.MeshBasicMaterial({color:0xd85a30}));axis.position.set(86,at.hip_pitch[1],at.hip_pitch[2]);pelvis.add(axis);
+  const floor=new THREE.Mesh(new THREE.BoxGeometry(200,460,4),new THREE.MeshStandardMaterial({color:0xaab0c6,transparent:true,opacity:.55}));floor.position.set(45,-50,-2);scene.add(floor);
+  const mix=(a,t)=>{const n=a.length,i=Math.floor(t),f=t-i,x=a[i%n],y=a[(i+1)%n];return Array.isArray(x)?x.map((v,j)=>v+(y[j]-v)*f):x+(y-x)*f};
+  function pose(mode,t){
+    let q=[0,.14,0],ap=0,z=0,lx=0;
+    if(mode==='walk'){const p=(t/W.T%1)*W.q.length;q=mix(W.q,p);z=mix(W.z,p)-W.z0;lx=mix(W.lx,p)}
+    if(mode==='swing'){const s=.5-.5*Math.cos(t*1.1);q=[(20-120*s)*Math.PI/180,(5+75*s)*Math.PI/180,0];z=k?8:0}
+    if(mode==='apart'){ap=Math.min(1,Math.max(0,.62-.75*Math.cos(t*.9)));ap=ap*ap*(3-2*ap);z=k?8:0}
+    root.position.z=z;root.rotation.x=lx;
+    thigh.rotation.x=q[0];shin.rotation.x=q[1];foot.rotation.x=q[2];
+    const mv=(o,x,y,z)=>o.position.copy(o.userData.p).add(new V(x*ap,y*ap,z*ap));
+    for(const n in special){const m=special[n];if(G.yaw===m.parent||m.parent===pelvis)mv(m,0,0,n.includes('roll')||n==='yaw_link_r'?55:80)}
+    mv(special.roll_link_r,50,0,55);mv(special.roll_servo_r,0,60,55);mv(special.roll_cap_r,0,85,55);mv(special.roll_crank_r,0,100,55);mv(special.pitch_servo_r,0,-85,0);mv(special.roll_pins_r_0,0,-45,0);mv(special.roll_pins_r_1,0,45,0);mv(thigh,0,0,-55);
+    root.updateMatrixWorld(true);const h=axis.getWorldPosition(new V());line.position.set(90,h.y+D.line[k],270);
+    axis.visible=line.visible=showLine&&mode!=='apart'}
+  return{scene,pose,at}}
+let mode='walk',t=0,play=!matchMedia('(prefers-reduced-motion:reduce)').matches,showLine=true,close=false;
+const R=[robot(0),robot(1)];
+const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setScissorTest(true);ren.autoClear=false;stage.prepend(ren.domElement);ren.domElement.setAttribute('role','img');ren.domElement.setAttribute('aria-label','Two robot legs side by side: current hip on the left, new fork on the right');
+const cam=new THREE.PerspectiveCamera(30,1,10,5000);cam.up.set(0,0,1);
+const ctl=new OrbitControls(cam,ren.domElement);ctl.enableDamping=true;ctl.minDistance=200;ctl.maxDistance=2600;
+function view(){const a=stage.clientWidth/2/stage.clientHeight,f=Math.max(1,.62/a);ctl.target.set(45,-55,close?365:240);cam.position.copy(ctl.target).add(close?new V(400,-250,60).multiplyScalar(Math.max(1,.75/a)):new V(1000,-330,110).multiplyScalar(f))}
+view();
+$('msg').remove();
+let last=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(play)t+=dt;ctl.update();
+  const w=stage.clientWidth,h=stage.clientHeight,s=ren.getSize(new THREE.Vector2());if(s.x!==w||s.y!==h){ren.setSize(w,h,false)}
+  cam.aspect=w/2/h;cam.updateProjectionMatrix();
+  for(let i=0;i<2;i++){R[i].pose(mode,t);const x=i*w/2;ren.setViewport(x,0,w/2,h);ren.setScissor(x,0,w/2,h);ren.clear();ren.render(R[i].scene,cam)}
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+window.setT=(m,x)=>{mode=m;t=x;play=false};
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;t=0;play=true;$('pause').textContent='Pause';document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('zoom').onclick=e=>{close=!close;e.target.setAttribute('aria-pressed',close);view()};
+$('line').onclick=e=>{showLine=!showLine;e.target.setAttribute('aria-pressed',showLine)};
+$('pause').onclick=e=>{play=!play;e.target.textContent=play?'Pause':'Play'};
+if(!play)$('pause').textContent='Play';
+</script></body></html>
