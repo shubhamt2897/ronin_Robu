@@ -17,7 +17,7 @@ Left and right are the robot's own sides, as in the v0.12.3 robot files.
 
 ## Where the computer and the IMU sit
 
-S, 25 December: one robot at a time, one IMU, and the computer stays in the same place.
+Only one robot is used at a time. It has one IMU, and the computer always sits in the same place.
 
 Today's design already does most of this. The Jetson sits in the chest, 80 to 115 mm above the waist lock, and the chest is the same part in the bimanual robot and the humanoid. The IMU and the leg board sit in the pelvis, the same part in the biped and the humanoid.
 Only the biped has no chest, so its Jetson stays on the desk with a cable. A separate waist module would only be needed for a biped that walks without a cable.
