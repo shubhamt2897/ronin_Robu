@@ -105,6 +105,7 @@ class Gait(ActionTerm):
         self.now, self.old, self.new, self.ref, self.zref, self.arm_t = z(12), z(12), z(12), z(12), z(), z(2)
         self.want, self.cmd, self.phase, self.g = z(3), z(3), z(), z()
         self.t, self.next_cmd = z(), z()
+        self.sent = z(8, 12)                      # the last targets, newest first. Enough for a delay of 120 ms
         self.zero, self.delay, self.strength = z(12), z(), torch.ones(n, device=dev)
         self.vel_avg = z(3)
         self.sq, self.over, self.sat, self.peak, self.k = z(12), z(12), z(12), z(2), 0
@@ -192,6 +193,7 @@ class Gait(ActionTerm):
         self.vel_avg[ids] = w
         ref, _, z, _ = self.reference()
         self.now[ids] = self.old[ids] = self.new[ids] = ref[ids] + self.zero[ids]
+        self.sent[ids] = self.new[ids][:, None]
         self.zref[ids] = z[ids]
 
     # ------------------------------------------------------------ one control step (20 ms)
@@ -213,6 +215,7 @@ class Gait(ActionTerm):
         self.fix = self.fix + C.ACTION_SMOOTH * (a - self.fix)
         self.old, self.now = self.now, self.new
         self.new = self.ref + C.ACTION_SCALE * self.fix + self.zero
+        self.sent = torch.cat([self.new[:, None], self.sent[:, :-1]], 1)
         self.k = 0
         for x in (self.sq, self.over, self.sat, self.peak):
             x.zero_()
@@ -231,8 +234,11 @@ class Gait(ActionTerm):
         if self.k:
             self.measure()
         self.k += 1
-        u = ((self.k - self.delay) / self.nsub)[:, None]
-        target = torch.where(u > 0, self.now + (self.new - self.now) * u, self.old + (self.now - self.old) * (u + 1))
+        back = 1 - (self.k - self.delay) / self.nsub                   # how many targets ago, 0 is the newest
+        i = back.long().clamp(0, self.sent.shape[1] - 2)
+        f = (back - i).clamp(0, 1)[:, None]
+        e = torch.arange(self.num_envs, device=self.device)
+        target = self.sent[e, i] * (1 - f) + self.sent[e, i + 1] * f
         ctrl = self._env.sim.data.ctrl
         ctrl[:, self.leg], ctrl[:, self.arm] = target, self.arm_t[:, :self.arm.numel()]
 

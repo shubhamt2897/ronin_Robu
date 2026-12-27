@@ -1,0 +1,16 @@
+# Train with mjlab. Linux with an NVIDIA GPU, CUDA 12.4 or newer.
+# Separate from "ronin", because mjlab brings its own, older MuJoCo version.
+#   conda env create -f environment-gpu.yml
+#   conda activate ronin-gpu
+name: ronin-gpu
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - git
+  - pip
+  - pip:
+      - mjlab==1.6.2
+      - scipy>=1.11
+      - tensorboard>=2.14

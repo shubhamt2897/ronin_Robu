@@ -1,0 +1,17 @@
+# Watch, test and drive the robot. Any PC, no graphics card needed.
+#   conda env create -f environment.yml
+#   conda activate ronin
+name: ronin
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - tk                      # the control window of play.py
+  - git
+  - pip
+  - pip:
+      - mujoco>=3.12,<5     # tested with 4.2.0
+      - numpy>=1.26
+      - scipy>=1.11
+      - pillow>=10.0

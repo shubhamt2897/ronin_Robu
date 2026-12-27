@@ -1,0 +1,4 @@
+# Linux with an NVIDIA GPU, CUDA 12.4 or newer
+mjlab==1.6.2
+scipy>=1.15
+tensorboard>=2.20

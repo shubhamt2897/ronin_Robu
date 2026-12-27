@@ -4,6 +4,8 @@ Trains and tests walking for Ronin **v0.12.3** in MuJoCo: the **biped** (legs an
 It uses PPO, a standard trial-and-error learning method, from [Stable-Baselines3](https://github.com/DLR-RM/stable-baselines3).
 Everything runs on the CPU. A version for NVIDIA graphics cards is included.
 
+Training without a planned walk is in its own folder: [learning_v2](learning_v2/README.md).
+
 | Biped | Humanoid | Humanoid, uneven ground |
 |:---:|:---:|:---:|
 | [![Biped](images/biped.gif)](images/biped.mp4) | [![Walk](images/walk.gif)](images/walk.mp4) | [![Terrain](images/terrain.gif)](images/terrain.mp4) |

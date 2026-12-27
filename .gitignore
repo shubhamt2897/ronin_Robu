@@ -11,3 +11,4 @@ MUJOCO_LOG.TXT
 # Training runs and test reports
 learning/runs/
 learning/results/
+learning/learning_v2/runs/

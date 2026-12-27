@@ -101,20 +101,18 @@ Training scripts, live test window and all results: **[learning](learning/README
 
 ## Movements and assembly
 
-Filmed with v0.11, before the new hip and the shorter arms. The locks are the same.
-
 | All movements | How the modules join |
 |:---:|:---:|
-| [![All movements](docs/images/versions/v0.11/movement_tests.gif)](docs/images/versions/v0.11/movement_tests.mp4) | [![How the modules join](docs/images/versions/v0.11/module_joints.gif)](docs/images/versions/v0.11/module_joints.mp4) |
-| Head, squat, walk, hop, picking up 200 g ([video, 37 s](docs/images/versions/v0.11/movement_tests.mp4)) | Twist-locks and locking pins ([video, 25 s](docs/images/versions/v0.11/module_joints.mp4)) |
+| [![All movements](docs/images/versions/v0.12.3/movement_tests.gif)](docs/images/versions/v0.12.3/movement_tests.mp4) | [![How the modules join](docs/images/versions/v0.12.3/module_joints.gif)](docs/images/versions/v0.12.3/module_joints.mp4) |
+| Head, squat, walk, picking up 200 g ([video, 30 s](docs/images/versions/v0.12.3/movement_tests.mp4)) | Lower, twist, then lock with a pin ([video, 36 s](docs/images/versions/v0.12.3/module_joints.mp4)) |
 
 Waist, neck and desk dock all lock in the same way:
 
 1. Lower the module turned 30 degrees.
-2. Twist it until it hits the stop. It then faces forward.
+2. Twist it by 30 degrees until it hits the stop. It then faces forward, and only now the pin fits.
 3. Push the locking pin (one M3 x 25 screw) into the block at the back. An engraved arrow points to it.
 
-<p align="center"><img src="docs/images/versions/v0.11/locking_pin.png" alt="The locking pin goes into the block at the back" width="480"></p>
+<p align="center"><img src="docs/images/versions/v0.12.3/locking_pin.png" alt="The locking pin goes into the block at the back" width="480"></p>
 
 <details>
 <summary><b>Close-ups</b></summary>
@@ -126,14 +124,14 @@ Waist, neck and desk dock all lock in the same way:
     <th align="center" width="33%">Back</th>
   </tr>
   <tr>
-    <td align="center" width="33%"><img src="docs/images/versions/v0.11/detail_neck.png" alt="Head and neck"></td>
-    <td align="center" width="33%"><img src="docs/images/versions/v0.11/detail_chest_shoulders.png" alt="Chest and shoulders"></td>
-    <td align="center" width="33%"><img src="docs/images/versions/v0.11/detail_back.png" alt="Back"></td>
+    <td align="center" width="33%"><img src="docs/images/versions/v0.12.3/detail_neck.png" alt="Head and neck"></td>
+    <td align="center" width="33%"><img src="docs/images/versions/v0.12.3/detail_chest_shoulders.png" alt="Chest and shoulders"></td>
+    <td align="center" width="33%"><img src="docs/images/versions/v0.12.3/detail_back.png" alt="Back"></td>
   </tr>
   <tr>
-    <td align="center" width="33%">Turns 60 degrees each way since v0.12.2 (90 in the film), nods 25 down and 20 up</td>
+    <td align="center" width="33%">Turns 60 degrees each way, nods 25 down and 20 up</td>
     <td align="center" width="33%">Tapered chest, shoulder pods on bearings</td>
-    <td align="center" width="33%">Hatch with one screw. Newer versions also have a door for the wall supply</td>
+    <td align="center" width="33%">Hatch with one screw, also as a version for the wall supply</td>
   </tr>
 </table>
 
@@ -145,10 +143,10 @@ Waist, neck and desk dock all lock in the same way:
     <th align="center" width="25%">Parallel jaw</th>
   </tr>
   <tr>
-    <td align="center" width="25%"><img src="docs/images/versions/v0.11/detail_hip_crank.png" alt="Hip crank"></td>
-    <td align="center" width="25%"><img src="docs/images/versions/v0.11/detail_knee_ankle.png" alt="Knee and ankle"></td>
-    <td align="center" width="25%"><img src="docs/images/versions/v0.11/detail_three_finger_hand.png" alt="Three-finger hand"></td>
-    <td align="center" width="25%"><img src="docs/images/versions/v0.11/detail_parallel_jaw.png" alt="Parallel jaw"></td>
+    <td align="center" width="25%"><img src="docs/images/versions/v0.12.3/detail_hip_crank.png" alt="Hip crank"></td>
+    <td align="center" width="25%"><img src="docs/images/versions/v0.12.3/detail_knee_ankle.png" alt="Knee and ankle"></td>
+    <td align="center" width="25%"><img src="docs/images/versions/v0.12.3/detail_three_finger_hand.png" alt="Three-finger hand"></td>
+    <td align="center" width="25%"><img src="docs/images/versions/v0.12.3/detail_parallel_jaw.png" alt="Parallel jaw"></td>
   </tr>
   <tr>
     <td align="center" width="25%">2.1:1 crank from the same servo</td>
@@ -164,10 +162,16 @@ Parts list, print files, servos and wiring: **[build notes](docs/BUILD.md)**.
 
 ## Try it
 
-You need Python 3.10 or newer.
+With conda:
 
 ```bash
-pip install -e .                       # mujoco, numpy
+conda env create -f environment.yml    # once
+conda activate ronin
+```
+
+Or without it, with Python 3.10 or newer: `pip install -e .` and `pip install -r learning/requirements.txt`.
+
+```bash
 cd ronin_stacks
 python jog.py                          # humanoid: move every joint with sliders
 python jog.py biped                    # humanoid | biped | desk_bimanual | desk_companion
@@ -175,7 +179,6 @@ python jog.py biped                    # humanoid | biped | desk_bimanual | desk
 
 ```bash
 cd learning
-pip install -r requirements.txt
 python play.py                         # drive the trained humanoid, change the ground, push it
 python play.py --robot biped           # the same with the legs only
 ```
@@ -189,9 +192,10 @@ Without it all servos go to zero and the robot falls over.
 |---|---|
 | [control](control/README.md) | One control program for all robots, tested in simulation |
 | [ronin_stacks](ronin_stacks/README.md) | Robot files and print files, one folder for each version. Use **v0.12.3** |
-| [learning](learning/README.md) | Training, trained walks and the live test window |
+| [learning](learning/README.md) | Training with a planned walk, the trained walks and the live test window |
+| [learning/learning_v2](learning/learning_v2/README.md) | Training from rewards alone, in four stages. No trained policy yet |
 | [docs](docs) | Parts list, drawings, wiring, pictures, and the [design journey](docs/DESIGN.md) |
-| [tools](tools) | Scripts that make the parts list, drawings, wiring, slideshow and logo again |
+| [tools](tools) | Scripts that make the parts list, drawings, wiring, films, slideshow and logo again |
 | [releases](releases) | Versions v0.8 to v0.11 as zip files, in the older folder layout |
 
 ## Licence
