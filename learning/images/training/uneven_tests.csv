@@ -1,0 +1,12 @@
+test,method 1 before,method 1 after,method 2 copied,method 2 after rewards
+rough ground 10 mm,5,5,1,2
+rough ground 15 mm,0,1,0,0
+rough ground 20 mm,0,0,0,0
+small steps 10 mm,2,3,2,4
+small steps 15 mm,1,1,0,3
+small steps 20 mm,1,0,0,1
+hills 20 mm,5,5,5,2
+hills 40 mm,2,4,4,0
+cobblestones 10 mm,0,1,0,0
+cobblestones 15 mm,0,0,0,0
+cobblestones 20 mm,0,0,0,0

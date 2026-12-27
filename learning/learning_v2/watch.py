@@ -16,6 +16,7 @@ import numpy as np
 
 import config as C
 import side_names
+from cobbles import cobbles
 from model import ARM_ACT, LEG_ACT, Slices, arm_targets, sensors, soften
 from robot_io import ACTION_SCALE, HISTORY, MAX_LAG_STEPS, SMOOTH, Policy, frame, stand_pose
 
@@ -31,6 +32,8 @@ def ground_map(kind, mm, seed):
     elif kind == "bumps":                     # 30 cm wide bars across the way, one every metre
         y = np.abs(np.linspace(-HALF, HALF, N))[:, None] * np.ones((1, N))
         z = np.where((y > 0.45) & ((y - 0.45) % 1.0 < 0.30), h, 0.0)
+    elif kind == "cobbles":                   # rows of 15 cm stones at different heights
+        z = cobbles(N, N, rng) * h
     else:
         z = np.zeros((N, N))
     x = np.linspace(-HALF, HALF, N)
@@ -46,6 +49,7 @@ class Robot:
             h.name, h.nrow, h.ncol, h.size, h.userdata = "uneven", N, N, [HALF, HALF, TOP, 0.05], np.zeros(N * N)
             g = s.worldbody.add_geom()
             g.name, g.type, g.hfieldname, g.rgba = "uneven", mujoco.mjtGeom.mjGEOM_HFIELD, "uneven", [.55, .65, .75, 1]
+            g.contype, g.conaffinity = 1, 1                 # the robot file switches contact off by default
             s.geom("floor").pos = [0, 0, -0.2]
         sensors(s)
         s.option.timestep = C.SIM_DT
@@ -89,9 +93,12 @@ class Robot:
         self.last = self.policy(self.history.ravel())
         self.smooth += SMOOTH * (self.last - self.smooth)
         self.sent = np.vstack([self.stand + ACTION_SCALE * self.smooth, self.sent[:-1]])
-        for k in range(round(C.CONTROL_DT / C.SIM_DT)):                   # each servo gets the newest target that has arrived
-            i = int(np.clip(np.ceil((self.delay - k * C.SIM_DT * 1000) / (C.CONTROL_DT * 1000)), 0, MAX_LAG_STEPS + 1))
-            d.ctrl[self.leg] = self.sent[i]
+        n = round(C.CONTROL_DT / C.SIM_DT)
+        for k in range(n):                                               # a straight line from target to target, late by the delay
+            back = 1 - (k + 1) / n + self.delay / (C.CONTROL_DT * 1000)
+            i = int(np.clip(back, 0, MAX_LAG_STEPS))
+            f = np.clip(back - i, 0, 1)
+            d.ctrl[self.leg] = self.sent[i] * (1 - f) + self.sent[i + 1] * f
             mujoco.mj_step(m, d)
         self.time += C.CONTROL_DT
         self.fallen = self.fallen or down[2] > -np.cos(C.MAX_TILT)
@@ -105,6 +112,7 @@ def test(a, policy):
     for name, ground, h, v, turn in (("stand", "flat", 0, 0, 0), ("walk 5 cm/s", "flat", 0, .05, 0), ("walk 10 cm/s", "flat", 0, .10, 0),
                                      ("walk 15 cm/s", "flat", 0, .15, 0), ("turn", "flat", 0, .05, .3), ("rough 10 mm", "rough", 10, .08, 0),
                                      ("rough 20 mm", "rough", 20, .08, 0), ("steps 15 mm", "steps", 15, .08, 0), ("steps 25 mm", "steps", 25, .08, 0),
+                                     ("cobbles 10 mm", "cobbles", 10, .08, 0), ("cobbles 20 mm", "cobbles", 20, .08, 0),
                                      ("bumps 20 mm", "bumps", 20, .08, 0), ("bumps 30 mm", "bumps", 30, .08, 0)):
         r, row = Robot(policy, ground, h), []
         for delay in delays:
@@ -158,7 +166,7 @@ if __name__ == "__main__":
     p.add_argument("--robot", choices=("biped", "humanoid"), default=C.ROBOT)
     p.add_argument("--speed", type=float, default=0.08, help="m/s")
     p.add_argument("--delay", type=float, default=10, help="ms from the policy to the servo")
-    p.add_argument("--ground", choices=("flat", "rough", "steps", "bumps"), default="flat")
+    p.add_argument("--ground", choices=("flat", "rough", "steps", "cobbles", "bumps"), default="flat")
     p.add_argument("--height", type=float, default=15, help="mm")
     p.add_argument("--test", action="store_true")
     p.add_argument("--runs", type=int, default=5)

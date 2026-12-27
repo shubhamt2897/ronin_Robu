@@ -5,6 +5,7 @@
 from mjlab.terrains.heightfield_terrains import HfRandomUniformTerrainCfg, HfWaveTerrainCfg
 from mjlab.terrains.primitive_terrains import BoxFlatTerrainCfg
 
+from ground import CobblestoneTerrainCfg
 from ronin_task import Stage
 from trainer import train
 
@@ -16,16 +17,16 @@ STAGE = Stage(
     iterations=3000,
     terrain=dict(                  # share of robots, and the ground from the easiest to the hardest level
         flat=BoxFlatTerrainCfg(proportion=0.2),
-        rough=HfRandomUniformTerrainCfg(proportion=0.5, noise_range=(0.0, 0.020), noise_step=0.0005, downsampled_scale=0.1,
+        rough=HfRandomUniformTerrainCfg(proportion=0.35, noise_range=(0.0, 0.020), noise_step=0.0005, downsampled_scale=0.1,
                                         scale_with_difficulty=True, **FINE),
-        waves=HfWaveTerrainCfg(proportion=0.3, amplitude_range=(0.0, 0.050), num_waves=4, **FINE),
+        cobbles=CobblestoneTerrainCfg(proportion=0.25, height_range=(0.0, 0.020)),
+        waves=HfWaveTerrainCfg(proportion=0.2, amplitude_range=(0.0, 0.050), num_waves=4, **FINE),
     ),
     delay_ms=(0, 40),
     push=0.10,
     friction=(0.5, 1.1),
     joint_zero=0.009,              # half a degree
     speed_forward=(-0.05, 0.18),
-    foot_lift=0.040,
 )
 
 if __name__ == "__main__":

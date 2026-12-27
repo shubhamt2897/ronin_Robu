@@ -8,7 +8,11 @@ __pycache__/
 *.pyc
 MUJOCO_LOG.TXT
 
+# Keys. Never commit these
+.env
+
 # Training runs and test reports
 learning/runs/
 learning/results/
 learning/learning_v2/runs/
+wandb/

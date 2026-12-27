@@ -48,6 +48,7 @@ class Walker:
         self.sole = [m.geom("sole_L").id, m.geom("sole_R").id]
         self.pelvis = m.body("pelvis").id
         self.policy, self.use_policy = policy, True
+        self.new_policy, self.method = None, "corrected"       # see methods.py
         self.nsub = round(C.CONTROL_DT / C.SIM_DT)
         self.zero, self.delay = np.zeros((1, 12)), 5
         self.setup(two_knee=two_knee)
@@ -111,7 +112,8 @@ class Walker:
         d.ctrl[:] = d.actuator_length
         self.clock = Clock(1, self.ref)
         self.a1, self.fix = np.zeros((1, 12)), np.zeros((1, 12))
-        self.target = self.old = self.ref.stand[None] + self.zero
+        self.sent = np.repeat(self.ref.stand[None] + self.zero, 9, 0)      # the last targets, newest first
+        self.last, self.smooth, self.history = np.zeros(12), np.zeros(12), None
         self.time, self.fallen = 0.0, False
         self.vel_avg, self.heat = np.zeros(3), np.full(12, 0.4)
         self.push_left, self.push_force = 0, np.zeros(3)
@@ -137,6 +139,15 @@ class Walker:
         self.push_force = np.r_[newton * (np.cos(a) * f + np.sin(a) * l), 0]
         self.push_left = int(seconds / C.CONTROL_DT)
 
+    def from_rewards(self, quat, cmd, angle, speed):
+        """Servo targets from a policy of learning_v2: standing pose + output, no plan and no step clock."""
+        io = self.new_policy.io
+        f = io.frame(to_robot(self.d.qvel[None, 3:6])[0], to_robot(rotate_inv(quat, self.grav))[0], cmd, angle, speed, self.last, self.ref.stand)
+        self.history = np.tile(f, (io.HISTORY, 1)) if self.history is None else np.vstack([f, self.history[:-1]])
+        self.last = self.new_policy.net(self.history.ravel()) if self.use_policy else np.zeros(12)
+        self.smooth = self.smooth + io.SMOOTH * (self.last - self.smooth)
+        return (self.ref.stand + io.ACTION_SCALE * self.smooth)[None] + self.zero
+
     def step(self):
         """One control step (20 ms)."""
         m, d, s, c = self.m, self.d, self.s, self.clock
@@ -146,12 +157,17 @@ class Walker:
         quat = d.qpos[None, 3:7]
         obs = actor_obs(to_robot(d.qvel[None, 3:6]), to_robot(rotate_inv(quat, self.grav)), c, ang - self.zero, vel,
                         self.a1, self.fix, self.ref.stand)
-        a = self.policy(obs) if self.use_policy else np.zeros((1, 12))
+        rewards = self.method == "rewards" and self.new_policy
+        a = self.policy(obs) if self.use_policy and not rewards else np.zeros((1, 12))
         c.advance()
         ref, swing, _, _ = self.ref(c.cmd, c.phase, c.g)
         self.fix = self.fix + C.ACTION_SMOOTH * (a - self.fix)
         self.a1 = a
         new = ref + C.ACTION_SCALE * self.fix + self.zero
+        if rewards:
+            new = self.from_rewards(quat, c.cmd[0], (ang - self.zero)[0], vel[0])
+            swing = np.zeros_like(swing)
+        self.sent = np.concatenate([new, self.sent[:-1]])
         lift = ARM_POSE["shoulder_lift"]
         d.ctrl[self.arm] = [lift + swing[0], -lift + swing[0]][:len(self.arm)]
         d.xfrc_applied[self.pelvis, :3] = self.push_force if self.push_left > 0 else 0
@@ -164,12 +180,12 @@ class Walker:
             d.xfrc_applied[self.pelvis] = 0
         sq = np.zeros(12)
         for k in range(1, self.nsub + 1):
-            u = (k - self.delay) / self.nsub
-            d.ctrl[self.leg] = (self.target + (new - self.target) * u if u > 0 else
-                                self.old + (self.target - self.old) * (u + 1))[0]
+            back = 1 - (k - self.delay) / self.nsub        # a straight line from target to target, late by the delay
+            i = int(np.clip(back, 0, 7))
+            f = np.clip(back - i, 0, 1)
+            d.ctrl[self.leg] = self.sent[i] * (1 - f) + self.sent[i + 1] * f
             mujoco.mj_step(m, d)
             sq += ((d.actuator_force[self.leg] - self.drag * d.actuator_velocity[self.leg]) / self.rated) ** 2
-        self.old, self.target = self.target, new
         if m.geom_contype[self.bumps] and np.abs(d.qpos[:2]).max() > terrain.HALF - 0.6:
             d.qpos[:2] = 0               # end of the uneven patch: carry on from its middle
         self.time += C.CONTROL_DT

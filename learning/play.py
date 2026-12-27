@@ -7,6 +7,19 @@
     python play.py --short-arms             # 34 cm arms, planned for v0.12
     python play.py --two-knee               # start with two servos on each knee
 
+Compare the ways of walking (also in the window, tab "Method"):
+
+    python play.py --robot biped --method corrected       # planned walk + RL corrections (default)
+    python play.py --robot biped --method planned         # planned walk alone
+    python play.py --robot biped --method rewards         # learned from rewards, learning_v2
+
+Start in a certain situation:
+
+    python play.py --robot biped --method rewards --speed 10 --delay 40
+    python play.py --robot biped --ground bumps --height 15 --speed 8
+    python play.py --slope 3 --grip 0.5 --power 80 --weight 300 --random
+    python play.py --test "slope up 4 deg" --playback 0.5
+
 The speeds are those of the whole robot, not of its joints: the policy is given a velocity to follow, as in training.
 
 In the MuJoCo window: drag to turn the view, scroll to zoom, double-click a part and Ctrl + right-drag to pull it.
@@ -26,8 +39,8 @@ import mujoco.viewer
 import numpy as np
 
 import config as C
+import methods
 from evaluate import SERVO, TESTS, command_at, start_test
-from policy import find_policy
 from sim import Walker
 
 BG, CARD, INK, SOFT, LINE = "#eef1f5", "#ffffff", "#1d2733", "#6b7787", "#d8dee6"
@@ -54,7 +67,7 @@ class Panel:
         self.header()
         tabs = ttk.Notebook(r)
         tabs.pack(fill="both", expand=True, padx=10, pady=(0, 10))
-        for name, build in (("  Walk  ", self.tab_walk), ("  Ground and pushes  ", self.tab_ground),
+        for name, build in (("  Walk  ", self.tab_walk), ("  Method  ", self.tab_method), ("  Ground and pushes  ", self.tab_ground),
                             ("  Servos  ", self.tab_servos), ("  Tests  ", self.tab_tests)):
             f = tk.Frame(tabs, bg=CARD, padx=14, pady=10)
             tabs.add(f, text=name)
@@ -150,6 +163,31 @@ class Panel:
             tk.Label(k, text="\u25ac " + t, fg=col_, bg=CARD, font=(FONT, 9)).pack(side="left", padx=(0, 12))
         self.move_knob()
 
+    def tab_method(self, f):
+        self.title(f, "How it walks", "Changing the method starts the robot again on the same ground, so you can compare.")
+        self.method = tk.StringVar(value=self.w.method)
+        notes = dict(corrected="A walk planned from the leg geometry. The trained policy corrects it 50 times per second.",
+                     planned="The same plan without a policy. Shows what the learning adds.",
+                     rewards="No plan and no step clock. The policy found every movement itself (learning_v2).")
+        for k, t in methods.METHODS.items():
+            ok = k != "rewards" or self.w.new_policy is not None
+            b = ttk.Radiobutton(f, text=t, value=k, variable=self.method, command=self.change_method)
+            b.pack(anchor="w", pady=(10, 0))
+            if not ok:
+                b.state(["disabled"])
+            tk.Label(f, text=notes[k] if ok else "No trained policy for this robot yet.", bg=CARD, fg=SOFT, font=(FONT, 9), justify="left",
+                     wraplength=410).pack(anchor="w", padx=(24, 0))
+        self.title(f, "Delay", "Time from the policy to the servo. Trained with 0 to 20 ms.")
+        self.delay = self.slider(f, "Commands late by", 0, 100, self.w.delay * C.SIM_DT * 1000, "ms", self.new_delay)
+
+    def new_delay(self):
+        if hasattr(self, "delay"):
+            self.w.delay = self.delay.get() / 1000 / C.SIM_DT
+
+    def change_method(self):
+        self.w.method = self.method.get()
+        self.ask_reset()
+
     def tab_ground(self, f):
         self.title(f, "Push the robot", "A short push on the body while it walks.")
         self.newton = self.slider(f, "Push strength", 0, 30, 10, "N")
@@ -162,7 +200,7 @@ class Panel:
         self.kind = tk.StringVar(value="flat")
         r = tk.Frame(f, bg=CARD)
         r.pack(anchor="w", pady=(4, 0))
-        for t, v in (("Flat", "flat"), ("Rough", "bumps"), ("Small steps", "steps"), ("Hills", "hills"), ("Road bump", "road_bump"), ("Platform", "platform"), ("Course", "course")):
+        for t, v in (("Flat", "flat"), ("Rough", "bumps"), ("Small steps", "steps"), ("Hills", "hills"), ("Cobbles", "cobbles"), ("Road bump", "road_bump"), ("Platform", "platform"), ("Course", "course")):
             ttk.Radiobutton(r, text=t, value=v, variable=self.kind, command=ch).pack(side="left", padx=2)
         self.bumps = self.slider(f, "Terrain height", 0, 40, 8, "mm", ch)
         self.friction = self.slider(f, "Floor grip", 0.2, 1.1, 0.9, "", ch, 2)
@@ -209,7 +247,7 @@ class Panel:
             c.create_line(self.x100, y + 10, self.x100, y + 21 + 5 * 21 + 10, fill=INK, dash=(3, 3))
         self.two, self.rl = tk.BooleanVar(value=self.w.two_knee), tk.BooleanVar(value=True)
         ttk.Checkbutton(f, text="Two servos on each knee (planned stronger version)", variable=self.two, command=self.mark).pack(anchor="w")
-        ttk.Checkbutton(f, text="RL balance on (off = planned walk only)", variable=self.rl).pack(anchor="w")
+        ttk.Checkbutton(f, text="RL on (off: planned walk only, or standing still with the method from rewards)", variable=self.rl).pack(anchor="w")
 
     def tab_tests(self, f):
         self.title(f, "Test cases", "Each test runs for 12 s. For numbers and a report, use evaluate.py.")
@@ -290,6 +328,19 @@ class Panel:
                      payload=self.payload.get() / 1000, slope=(self.up.get(), self.side.get()),
                      ground=None if self.kind.get() == "flat" else self.kind.get(), height=self.bumps.get())
 
+    def start(self, a):
+        """The situation chosen on the command line."""
+        self.set_command(a.speed, a.side, a.turn)
+        self.random.set(a.random)
+        for v, x in ((self.kind, a.ground), (self.bumps, a.height), (self.up, a.slope), (self.side, a.slope_side), (self.friction, a.grip),
+                     (self.strength, a.power), (self.payload, a.weight), (self.speed, a.playback)):
+            v.set(x)
+        if a.test:
+            self.queue = [t for t in TESTS if a.test == "all" or a.test in t[0]]
+            self.next_case()
+        else:
+            self.reset_wanted = True
+
     def ask_reset(self):
         self.test, self.queue, self.reset_wanted = None, [], True
 
@@ -338,7 +389,7 @@ class Panel:
                 self.set_command(g.uniform(*C.VX) * 100, g.uniform(*C.VY) * 100 * (g.random() < 0.3),
                                  np.degrees(g.uniform(*C.YAW)) * (g.random() < 0.5), keep=True)
             w.command(self.vx.get() / 100, self.vy.get() / 100, np.radians(self.yaw.get()))
-        w.use_policy = self.rl.get()
+        w.use_policy = self.rl.get() and w.method != "planned"
 
     def after(self):
         w = self.w
@@ -393,19 +444,38 @@ class Panel:
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--stage", choices=("walk", "obstacles"), default="walk", help="obstacles: feet lifted higher, road bumps and platforms")
+    p.add_argument("--stage", choices=("walk", "rough", "obstacles"), default="walk", help="rough: the policy trained on rougher ground. obstacles: feet lifted higher, road bumps and platforms")
     p.add_argument("--robot", choices=("humanoid", "biped"), default="humanoid", help="biped: legs and pelvis only")
     p.add_argument("--version", choices=("v0.12.3", "v0.12.2", "v0.12.1", "v0.12", "v0.11"), default="v0.12.3", help="robot version")
-    p.add_argument("--run")
+    p.add_argument("--run", help="your own run: a folder in runs/, or in learning_v2/runs/ with --method rewards")
+    methods.arguments(p)
     p.add_argument("--hands", choices=("jaw", "three_finger"), default=C.HANDS)
     p.add_argument("--short-arms", action="store_true", default=C.SHORT_ARMS)
     p.add_argument("--two-knee", action="store_true")
+    g = p.add_argument_group("how it starts (everything can also be changed in the window)")
+    g.add_argument("--speed", type=float, default=0, metavar="CM_S", help="forward, cm/s")
+    g.add_argument("--side", type=float, default=0, metavar="CM_S", help="to its left, cm/s")
+    g.add_argument("--turn", type=float, default=0, metavar="DEG_S", help="to its left, degrees per second")
+    g.add_argument("--random", action="store_true", help="a new random velocity every 4 to 8 s")
+    g.add_argument("--ground", choices=("flat", "bumps", "steps", "hills", "cobbles", "road_bump", "platform", "course"), default="flat")
+    g.add_argument("--height", type=float, default=8, metavar="MM", help="height of the uneven ground, mm")
+    g.add_argument("--slope", type=float, default=0, metavar="DEG", help="uphill, degrees")
+    g.add_argument("--slope-side", type=float, default=0, metavar="DEG", help="to the side, degrees")
+    g.add_argument("--grip", type=float, default=0.9, help="floor grip, 0.2 to 1.1")
+    g.add_argument("--power", type=float, default=100, metavar="PERCENT", help="servo power, 50 to 100")
+    g.add_argument("--weight", type=float, default=0, metavar="G", help="extra weight, g")
+    g.add_argument("--playback", type=float, default=1, help="0.5 is slow motion")
+    g.add_argument("--test", metavar="NAME", help="run a test case, or \"all\"")
     p.add_argument("--seconds", type=float, default=0, help="close by itself after this time (for testing)")
     a = p.parse_args()
-    policy, path = find_policy(a.run)
+    if a.test and a.test != "all" and not [t for t in TESTS if a.test in t[0]]:
+        raise SystemExit("No such test. There are: " + ", ".join(t[0] for t in TESTS))
+    policy, new, path = methods.load("corrected" if a.method == "planned" else a.method, a.run)
     w = Walker(policy, a.two_knee or policy.two_knee, a.hands, a.short_arms)
+    w.new_policy, w.method, w.delay = new, a.method, a.delay / 1000 / C.SIM_DT
     ui = Panel(w, a.hands, a.short_arms)
-    print(f"Policy: {path}  ({policy.steps/1e6:.1f} million steps)")
+    ui.start(a)
+    print(f"Method: {methods.METHODS[a.method]}\nPolicy: {path if a.method != 'planned' else 'none'}")
     # key presses arrive in the viewer's thread, so they are only noted there
     with mujoco.viewer.launch_passive(w.m, w.d, key_callback=ui.keys.append, show_left_ui=False, show_right_ui=False) as v:
         with v.lock():
@@ -439,9 +509,11 @@ def main():
         v.close()
     if ui.new_hands:                  # other hands are another robot file, so the program opens again with it
         args = [sys.executable, os.path.abspath(__file__), "--version", C.VERSION, "--robot", ui.robot.get(), "--hands", ui.new_hands]
-        args += ["--run", a.run] if a.run else []
+        args += ["--run", a.run] if a.run and w.method == a.method else []
         args += ["--short-arms"] if ui.arms.get() else []
         args += ["--two-knee"] if ui.two.get() else []
+        same = ui.robot.get() == C.ROBOT
+        args += ["--method", w.method if same or w.method != "rewards" else "corrected", "--delay", f"{ui.delay.get():.0f}"]
         subprocess.Popen(args)
     time.sleep(0.5)                   # let the viewer finish before Python does
     os._exit(0)

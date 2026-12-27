@@ -3,7 +3,9 @@
     python evaluate.py                          # the policy that comes with the repo
     python evaluate.py --run walk1              # your own run
     python evaluate.py --run walk1 --two-knee   # same policy, two servos on each knee
-    python evaluate.py --plan-only              # the planned gait without RL, for comparison
+    python evaluate.py --method planned         # the planned gait without RL, for comparison
+    python evaluate.py --method rewards --robot biped     # the policy of learning_v2
+    python evaluate.py --delay 40               # commands reach the servos 40 ms late
     python evaluate.py --only slope             # only tests with "slope" in the name
     python evaluate.py --video                  # also save a GIF of each test
 
@@ -16,7 +18,7 @@ import time
 import numpy as np
 
 import config as C
-from policy import NoPolicy, find_policy
+import methods
 
 S = 12.0   # seconds per test
 # name, commands [(time, forward cm/s, left cm/s, turn left deg/s)], conditions
@@ -58,6 +60,10 @@ TESTS = [
     ("joint errors 1 deg",      [(0, 8, 0, 0)], dict(joint_error=1.0)),
     ("joint errors 2 deg",      [(0, 8, 0, 0)], dict(joint_error=2.0)),
 ]
+# --uneven: harder ground, each at 8 cm/s
+UNEVEN = [(f"{n} {h} mm", [(0, 8, 0, 0)], dict(ground=g, height=h)) for n, g, hs in (
+    ("rough ground", "bumps", (10, 15, 20)), ("small steps", "steps", (10, 15, 20)), ("hills", "hills", (20, 40)), ("cobblestones", "cobbles", (10, 15, 20)))
+    for h in hs]
 SERVO = ("hip yaw", "hip roll", "hip pitch", "knee", "ankle A", "ankle B")
 
 
@@ -101,22 +107,26 @@ def run_test(w, cmds, cond, two_knee, seed, frame=None):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--stage", choices=("walk", "obstacles"), default="walk", help="obstacles: feet lifted higher, road bumps and platforms")
+    p.add_argument("--stage", choices=("walk", "rough", "obstacles"), default="walk", help="rough: the policy trained on rougher ground. obstacles: feet lifted higher, road bumps and platforms")
     p.add_argument("--robot", choices=("humanoid", "biped"), default="humanoid", help="biped: legs and pelvis only")
     p.add_argument("--version", choices=("v0.12.3", "v0.12.2", "v0.12.1", "v0.12", "v0.11"), default="v0.12.3", help="robot version")
     p.add_argument("--run", help="name in runs/. Without it, the policy that comes with the repo is used")
     p.add_argument("--two-knee", action="store_true")
     p.add_argument("--hands", choices=("jaw", "three_finger"), default=C.HANDS)
     p.add_argument("--short-arms", action="store_true", default=C.SHORT_ARMS)
-    p.add_argument("--plan-only", action="store_true")
+    p.add_argument("--plan-only", action="store_true", help="the same as --method planned")
+    methods.arguments(p)
+    p.add_argument("--uneven", action="store_true", help="only uneven ground, up to 20 mm, with cobblestones")
     p.add_argument("--only", default="")
     p.add_argument("--repeats", type=int, default=5)
     p.add_argument("--video", action="store_true")
     a = p.parse_args()
     from sim import Walker
-    policy = NoPolicy() if a.plan_only else find_policy(a.run)[0]
+    if a.plan_only:
+        a.method = "planned"
+    policy, new, _ = methods.load(a.method, a.run)
     two = a.two_knee or policy.two_knee
-    label = ("planned gait only" if a.plan_only else a.run or "pretrained") + (", two knee servos" if two else ", one knee servo")
+    label = {"planned": "planned gait only", "rewards": "from rewards, " + (a.run or "pretrained")}.get(a.method, a.run or "pretrained") + (", two knee servos" if two else ", one knee servo")
     if C.BIPED:
         label += ", biped"
     label += "" if C.V11 else ", " + C.VERSION
@@ -124,13 +134,18 @@ def main():
         label += ", " + a.hands.replace("_", " ") + " hands"
     if a.short_arms:
         label += ", short arms"
+    if a.delay != 10:
+        label += f", {a.delay:.0f} ms late"
     w = Walker(policy, two, a.hands, a.short_arms)
+    w.new_policy, w.method, w.delay = new, a.method, a.delay / 1000 / C.SIM_DT
+    if a.uneven:
+        label += ", uneven ground"
     out = C.HERE / "results" / label.replace(", ", "_").replace(" ", "_")
     out.mkdir(parents=True, exist_ok=True)
     head = f"{'test':27s} {'stayed up':>9s} {'asked for / got':>22s} {'lean':>5s} {'step':>5s} | load: " + " ".join(f"{s:>9s}" for s in SERVO)
     print(f"Testing: {label}\n{head}\n{'':27s} {'':>9s} {'cm/s, turns in deg/s':>22s} {'deg':>5s} {'%':>5s}")
     rows, t0 = [], time.time()
-    for name, cmds, cond in TESTS:
+    for name, cmds, cond in UNEVEN if a.uneven else TESTS:
         if a.only and a.only not in name:
             continue
         reps = [run_test(w, cmds, cond, two, k) for k in range(a.repeats)]
@@ -144,7 +159,7 @@ def main():
     verdict = judge(rows, two)
     print("\n" + verdict + f"\n({time.time()-t0:.0f} s, saved in {out})")
     with open(out / "report.md", "w", encoding="utf-8") as f:
-        f.write(f"# Walking tests: {label}\n\nTrained steps: {policy.steps/1e6:.1f} million. Load above 1.0 means the servo "
+        f.write(f"# Walking tests: {label}\n\n{f'Rounds of training: {new.rounds}' if a.method == 'rewards' else f'Trained steps: {policy.steps/1e6:.1f} million'}. Load above 1.0 means the servo "
                 f"overheats in the long run.\n\n| Test | Stayed up | Asked for / got (cm/s, turns in deg/s) | Lean deg | Steps in time % | "
                 + " | ".join(SERVO) + " |\n|---|---|---|---:|---:|" + "---:|" * 6 + "\n")
         for n, up, k, r in rows:

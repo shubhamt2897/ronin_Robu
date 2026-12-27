@@ -5,6 +5,7 @@
 from mjlab.terrains.heightfield_terrains import HfPyramidSlopedTerrainCfg, HfRandomUniformTerrainCfg, HfWaveTerrainCfg
 from mjlab.terrains.primitive_terrains import BoxFlatTerrainCfg, BoxInvertedPyramidStairsTerrainCfg, BoxPyramidStairsTerrainCfg
 
+from ground import CobblestoneTerrainCfg
 from ronin_task import Stage
 from stage2_uneven import FINE
 from trainer import train
@@ -16,9 +17,10 @@ STAGE = Stage(
     start_from="2_uneven",
     iterations=4000,
     terrain=dict(
-        flat=BoxFlatTerrainCfg(proportion=0.10),
-        rough=HfRandomUniformTerrainCfg(proportion=0.20, noise_range=(0.0, 0.025), noise_step=0.0005, downsampled_scale=0.1,
+        flat=BoxFlatTerrainCfg(proportion=0.05),
+        rough=HfRandomUniformTerrainCfg(proportion=0.15, noise_range=(0.0, 0.025), noise_step=0.0005, downsampled_scale=0.1,
                                         scale_with_difficulty=True, **FINE),
+        cobbles=CobblestoneTerrainCfg(proportion=0.10, height_range=(0.0, 0.025)),
         waves=HfWaveTerrainCfg(proportion=0.10, amplitude_range=(0.0, 0.060), num_waves=4, **FINE),
         downhill=HfPyramidSlopedTerrainCfg(proportion=0.15, slope_range=(0.0, 0.14), platform_width=1.0, **FINE),       # 0.14 = 8 degrees
         uphill=HfPyramidSlopedTerrainCfg(proportion=0.15, slope_range=(0.0, 0.14), platform_width=1.0, inverted=True, **FINE),
@@ -33,7 +35,6 @@ STAGE = Stage(
     extra_mass=(-0.10, 0.35),
     joint_zero=0.0175,             # one degree
     speed_forward=(-0.05, 0.20),
-    foot_lift=0.045,
 )
 
 if __name__ == "__main__":

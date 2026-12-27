@@ -11,6 +11,7 @@ BIPED = ROBOT == "biped"
 # "walk", or "obstacles" for the later training stage with road bumps and platforms, with feet lifted higher. --stage obstacles
 STAGE = sys.argv[sys.argv.index("--stage") + 1] if "--stage" in sys.argv[:-1] else os.environ.get("RONIN_STAGE", "walk")
 OBSTACLES = STAGE == "obstacles"
+ROUGH = STAGE == "rough"      # training on rougher ground and cobblestones. Same walk as "walk"
 # Robot version: "v0.12.3" (servos can be assembled), "v0.12.2" (room for thicker cables), "v0.12.1" (Jetson and depth camera), "v0.12" (new hip, shorter arms) or "v0.11". --version v0.11 on every script
 VERSION = sys.argv[sys.argv.index("--version") + 1] if "--version" in sys.argv[:-1] else os.environ.get("RONIN_VERSION", "v0.12.3")
 V11 = VERSION == "v0.11"
@@ -18,6 +19,8 @@ REFERENCE = HERE / f"reference_gait{'' if V11 else '_' + VERSION}{'_biped' if BI
 PRETRAINED = HERE / "pretrained" / f"ronin_{VERSION}_{'biped' if BIPED else 'walk'}.npz"
 if not PRETRAINED.exists():      # a new version starts from the policy of the one before
     PRETRAINED = HERE / "pretrained" / f"ronin_v0.11_{'biped' if BIPED else 'walk'}.npz"
+if ROUGH and (HERE / "pretrained" / f"ronin_{VERSION}_{'biped_' if BIPED else ''}rough.npz").exists():
+    PRETRAINED = HERE / "pretrained" / f"ronin_{VERSION}_{'biped_' if BIPED else ''}rough.npz"
 START_Z = -0.00733 if V11 else 0.00067      # m, puts the soles on the floor in the design pose
 
 SHORT_ARMS = False       # only for v0.11: True tries 36 cm arms without shoulder springs. v0.12 has them built in
@@ -130,6 +133,9 @@ RANDOM = dict(
 if OBSTACLES:
     RANDOM.update(terrain=dict(flat=0.25, bumps=0.1, steps=0.1, hills=0.1, road_bump=0.25, platform=0.2),
                   terrain_mm=dict(bumps=12, steps=12, hills=30, road_bump=30, platform=30), slope=0.05)
+if ROUGH:
+    RANDOM.update(terrain=dict(flat=0.20, bumps=0.20, steps=0.20, hills=0.15, cobbles=0.25),
+                  terrain_mm=dict(bumps=25, steps=25, hills=50, cobbles=25))
 REWARD_SCALE = 0.05   # keeps the numbers small for PPO
 MAX_TILT = 0.80      # rad, more than this counts as a fall
 

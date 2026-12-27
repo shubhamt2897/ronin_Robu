@@ -35,15 +35,15 @@ from robot_io import ACTION_SCALE, FRAME, HISTORY, MAX_LAG_STEPS, SMOOTH, mirror
 # Positive terms are 0 to 1. Costs start at 0. The number is the weight per second.
 REWARDS = dict(
     # the task
-    follow_speed=2.0,      # walk at the requested speed, forward and sideways
+    follow_speed=4.0,      # walk at the requested speed, forward and sideways
     follow_turn=1.0,       # turn at the requested rate
     # stay a robot that stands
     upright=1.0,           # body straight up
     posture=0.6,           # joints near the standing pose. Tight when standing, loose when walking
     # stepping
-    one_foot=1.0,          # one foot in the air for a moment, while the other one carries. This makes it step, not slide
-    foot_lift=-1.0,        # swinging foot lower than wanted
-    foot_slip=-0.5,        # foot on the ground is sliding
+    one_foot=2.0,          # one foot in the air for a moment, while the other one carries. This makes it step, not slide
+    foot_drag=-3.0,        # a foot travels without being clear of the ground. No height is given: the policy finds it
+    foot_slip=-1.0,        # foot on the ground is sliding
     hard_landing=-0.3,
     feet_close=-1.0,       # feet about to touch each other
     # be kind to the servos
@@ -52,6 +52,8 @@ REWARDS = dict(
     bounce=-0.2,           # body moving up and down or rocking
     fall=-20.0,            # once, at a fall
 )
+
+CLEAR = 0.010              # m, a travelling foot nearer to the ground than this may scrape: gear play and printed parts bend
 
 
 @dataclass
@@ -73,7 +75,6 @@ class Stage:
     extra_mass: tuple = (0.0, 0.0)                   # kg on the pelvis
     joint_zero: float = 0.0                          # rad, wrong zero position of a servo
     noise: float = 1.0                               # sensor noise, 1 = as in config.py
-    foot_lift: float = 0.030                         # m, wanted height of the swinging foot
     rewards: dict = field(default_factory=dict)      # changed weights
 
 
@@ -130,6 +131,7 @@ class Legs(ActionTerm):
         self.history = z(HISTORY, FRAME)
         self.over, self.peak = z(12), z(2)
         self.touch, self.lift_z, self.air, self.high = torch.ones((n, 2), dtype=torch.bool, device=dev), z(2), z(2), z(2)
+        self.ground = z(2)                                            # time on the ground
         self.landed = torch.zeros((n, 2), dtype=torch.bool, device=dev)
         self.fell = torch.zeros(n, dtype=torch.bool, device=dev)
         self.asked, self.done = z(), z()                              # distance, for the terrain level
@@ -169,7 +171,7 @@ class Legs(ActionTerm):
         self.delay[ids] = s.delay_ms[0] + (s.delay_ms[1] - s.delay_ms[0]) * r()
         self.zero[ids] = s.joint_zero * (2 * r(12) - 1)
         for x in (self._raw, self.a1, self.smooth, self.cmd, self.vel, self.t, self.history, self.lift_z, self.air,
-                  self.high, self.asked, self.done):
+                  self.high, self.ground, self.asked, self.done):
             x[ids] = 0
         self.touch[ids], self.landed[ids], self.fell[ids] = True, False, False
         self.sent[ids] = (self.stand + self.zero[ids])[:, None]
@@ -190,14 +192,19 @@ class Legs(ActionTerm):
         self.k = 0
         self.over.zero_(), self.peak.zero_()
 
+    def targets(self, k):
+        """Servo targets in physics step k (0 to 9): a straight line from target to target, late by the delay. Jumps would overload the servos."""
+        back = 1 - (k + 1) / self.nsub + self.late / (C.CONTROL_DT * 1000)       # how many targets ago, 0 is the newest
+        i = back.long().clamp(0, MAX_LAG_STEPS)
+        f = (back - i).clamp(0, 1)[:, None]
+        e = torch.arange(self.num_envs, device=self.device)
+        return self.sent[e, i] * (1 - f) + self.sent[e, i + 1] * f
+
     def apply_actions(self):
-        """Every 2 ms: each servo gets the newest target that has already arrived."""
         if self.k:
             self.measure()
-        now = self.k * C.SIM_DT * 1000
-        i = torch.ceil((self.late - now) / (C.CONTROL_DT * 1000)).clamp(0, MAX_LAG_STEPS + 1).long()
         ctrl = self._env.sim.data.ctrl
-        ctrl[:, self.leg] = self.sent[torch.arange(self.num_envs, device=self.device), i]
+        ctrl[:, self.leg] = self.targets(self.k)
         if len(self.arm):                                            # arms hang still for now
             lift = ARM_POSE["shoulder_lift"]
             ctrl[:, self.arm] = torch.tensor([lift, -lift], device=self.device)
@@ -232,10 +239,11 @@ class Legs(ActionTerm):
         self.slide = V[..., :2].norm(dim=-1)
         self.landed = touch & ~self.touch
         self.lift_z = torch.where(touch, P[..., 2], self.lift_z)      # height of the ground where it last stood
-        height = P[..., 2] - self.lift_z
-        self.last_high = torch.where(self.landed, self.high, torch.zeros_like(self.high))
+        height = self.height = P[..., 2] - self.lift_z
+        self.lifts = self.high[self.landed]                          # only to report how high it lifts
         self.high = torch.where(touch, torch.zeros_like(height), torch.maximum(self.high, height))
         self.air = torch.where(touch, torch.zeros_like(self.air), self.air + C.CONTROL_DT)
+        self.ground = torch.where(touch, self.ground + C.CONTROL_DT, torch.zeros_like(self.ground))
         self.touch = touch
         self.gap = (c * (P[:, 0, 0] - P[:, 1, 0]) + s * (P[:, 0, 1] - P[:, 1, 1])).abs()
         self.walking = (self.cmd.abs() / torch.tensor([0.02, 0.015, 0.06], device=self.device)).amax(1) > 1
@@ -280,8 +288,10 @@ def critic_obs(env):
 
 # ---------------------------------------------------------------- the rewards, one short function each
 def follow_speed(env):
+    """1 at the requested velocity, 0 for standing still, below 0 for the wrong way. When asked to stand: 1 for no movement."""
     t = legs(env)
-    return torch.exp(-((t.vel[:, :2] - t.cmd[:, :2]) ** 2).sum(1) / 0.05 ** 2)
+    miss, asked = (t.vel[:, :2] - t.cmd[:, :2]).norm(dim=1), t.cmd[:, :2].norm(dim=1)
+    return (1 - miss / asked.clamp(min=0.05)).clamp(min=-1)
 
 
 def follow_turn(env):
@@ -302,14 +312,20 @@ def posture(env):
 
 
 def one_foot(env):
+    """Time balanced on one foot, up to 0.4 s: longer and calmer steps earn more. When asked to stand: both feet down."""
     t = legs(env)
-    good = (t.air > 0.06) & (t.air < 0.50) & t.touch.flip(1)
-    return torch.where(t.walking, good.any(1), t.touch.all(1)).float()          # both feet down when asked to stand
+    single = t.touch.sum(1) == 1
+    held = torch.where(t.touch, t.ground, t.air).amin(1).clamp(max=0.4) / 0.4
+    too_long = t.air.amax(1) > 0.8
+    return torch.where(t.walking, single * held * ~too_long, t.touch.all(1).float())
 
 
-def foot_lift(env):
+def foot_drag(env):
+    """A foot that travels while it is less than CLEAR above the ground. How high it lifts is up to the policy:
+    high enough for the ground it walks on, and no higher than the servos like."""
     t = legs(env)
-    return (t.landed * (1 - t.last_high / t.s.foot_lift).clamp(0, 1)).sum(1) * t.walking / C.CONTROL_DT * 0.1
+    near = (1 - t.height / CLEAR).clamp(0, 1)
+    return (~t.touch * near * (t.slide / 0.10).clamp(max=2)).sum(1)
 
 
 def foot_slip(env):

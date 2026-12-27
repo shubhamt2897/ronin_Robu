@@ -30,7 +30,6 @@ STAGE = replace(
         steps_down=BoxPyramidStairsTerrainCfg(proportion=0.20, **STAIRS),
         steps_up=BoxInvertedPyramidStairsTerrainCfg(proportion=0.20, **STAIRS),
     ),
-    foot_lift=0.060,
 )
 
 if __name__ == "__main__":

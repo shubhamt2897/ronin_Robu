@@ -2,14 +2,26 @@
 import numpy as np
 
 SIZE, HALF, TOP = 129, 3.2, 0.06     # points per side, half width in m, highest possible point in m
-KINDS = ("bumps", "steps", "hills", "road_bump", "platform")
+KINDS = ("bumps", "steps", "hills", "cobbles", "road_bump", "platform")
 # test course: metres walked where each part begins, kind, share of the chosen height
 COURSE = ((0.0, None, 0), (0.40, "bumps", 0.5), (1.00, "steps", 0.5), (1.75, "hills", 1.0))
 TEX = 1024
 
 
+def cobbles(rows, cols, rng):
+    """Cobblestones, 0 to 1. A stone is 3 x 3 squares (15 cm): the first line is the joint, the rest its top. Every second row is shifted."""
+    z = np.zeros((rows, cols))
+    top = rng.uniform(0.4, 1.0, (rows // 3 + 1, cols // 3 + 2))
+    for i in range(rows):
+        if i % 3:
+            j = np.arange(cols) + i // 3 % 2
+            z[i] = np.where(j % 3 > 0, top[i // 3, j // 3], 0)
+    return z
+
+
 def make(kind, mm, rng):
     """Heights in m. bumps: rough ground. steps: tiles of 25 cm at different heights. hills: smooth waves.
+    cobbles: rows of rounded 15 cm stones at different heights, with joints between them.
     road_bump: rounded bump across the way. platform: step up, walk on top, step down."""
     n, h = SIZE, mm / 1000
     if kind == "bumps":
@@ -18,6 +30,8 @@ def make(kind, mm, rng):
         c = 5
         small = rng.uniform(0, h, (n // c + 2, n // c + 2))
         z = np.kron(small, np.ones((c, c)))[:n, :n]
+    elif kind == "cobbles":
+        z = cobbles(n, n, rng) * h
     elif kind == "hills":
         x = np.linspace(-HALF, HALF, n)
         X, Y = np.meshgrid(x, x)

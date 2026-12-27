@@ -193,7 +193,7 @@ Without it all servos go to zero and the robot falls over.
 | [control](control/README.md) | One control program for all robots, tested in simulation |
 | [ronin_stacks](ronin_stacks/README.md) | Robot files and print files, one folder for each version. Use **v0.12.3** |
 | [learning](learning/README.md) | Training with a planned walk, the trained walks and the live test window |
-| [learning/learning_v2](learning/learning_v2/README.md) | Training from rewards alone, in four stages. No trained policy yet |
+| [learning/learning_v2](learning/learning_v2/README.md) | Training from rewards alone, in four stages. Biped and humanoid are pretrained for the first one |
 | [docs](docs) | Parts list, drawings, wiring, pictures, and the [design journey](docs/DESIGN.md) |
 | [tools](tools) | Scripts that make the parts list, drawings, wiring, films, slideshow and logo again |
 | [releases](releases) | Versions v0.8 to v0.11 as zip files, in the older folder layout |

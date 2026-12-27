@@ -12,14 +12,14 @@ from mjlab.envs import ManagerBasedRlEnv
 from mjlab.rl import MjlabOnPolicyRunner, RslRlModelCfg, RslRlOnPolicyRunnerCfg, RslRlPpoAlgorithmCfg, RslRlVecEnvWrapper
 from mjlab.utils.torch import configure_torch_backends
 
-RUNS = C.HERE / "runs"
+RUNS, PRETRAINED = C.HERE / "runs", C.HERE / "pretrained"
 
 
 def ppo(name, iterations):
     """PPO, the usual learning method for walking robots: try small changes, keep what earned more reward."""
     return RslRlOnPolicyRunnerCfg(
         actor=RslRlModelCfg(hidden_dims=(512, 256, 128), activation="elu", obs_normalization=True, distribution_cfg={
-            "class_name": "GaussianDistribution", "init_std": 0.3, "std_type": "log"}),
+            "class_name": "GaussianDistribution", "init_std": 0.10, "std_type": "log"}),
         critic=RslRlModelCfg(hidden_dims=(512, 256, 128), activation="elu", obs_normalization=True),
         algorithm=RslRlPpoAlgorithmCfg(
             value_loss_coef=1.0, use_clipped_value_loss=True, clip_param=0.2, entropy_coef=0.004, num_learning_epochs=5,
@@ -55,11 +55,13 @@ def train(stage: Stage):
     p = argparse.ArgumentParser(description=sys.modules["__main__"].__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--name", default=f"{C.ROBOT}_{stage.name}", help="folder in learning/learning_v2/runs")
     p.add_argument("--from", dest="start", default=stage.start_from and f"{C.ROBOT}_{stage.start_from}", help="run to continue from")
+    p.add_argument("--pretrained", action="store_true", help="start from pretrained/<robot>_<stage>.pt, which comes with the repo")
     p.add_argument("--scratch", action="store_true", help="start with an untrained policy")
     p.add_argument("--robot", choices=("biped", "humanoid"), default=C.ROBOT)
     p.add_argument("--envs", type=int, default=4096, help="robots at once. 2048 if the GPU runs out of memory")
     p.add_argument("--iterations", type=int, default=stage.iterations)
     p.add_argument("--delay", type=float, nargs=2, metavar=("MIN", "MAX"), help="ms, instead of the stage's own range")
+    p.add_argument("--wandb", action="store_true", help="show the progress live in Weights & Biases, project ronin. Key: from `wandb login` or the file .env")
     p.add_argument("--device", default="cuda:0" if torch.cuda.is_available() else "cpu")
     p.add_argument("--seed", type=int, default=0)
     a = p.parse_args()
@@ -68,7 +70,12 @@ def train(stage: Stage):
     if a.delay:
         stage.delay_ms = tuple(a.delay)
     assert stage.delay_ms[1] + stage.jitter_ms <= 100, "at most 100 ms, see MAX_LAG_STEPS in robot_io.py"
-    start = None if a.scratch or not a.start else newest(a.start)
+    if a.pretrained:
+        start = PRETRAINED / f"{C.ROBOT}_{stage.name}.pt"
+        if not start.exists():
+            raise SystemExit(f"{start.name} does not exist yet. Make it with pretrain_cpu.py, or leave out --pretrained.")
+    else:
+        start = None if a.scratch or not a.start else newest(a.start)
     configure_torch_backends()
     folder = RUNS / a.name
     folder.mkdir(parents=True, exist_ok=True)
@@ -78,6 +85,10 @@ def train(stage: Stage):
     env = RslRlVecEnvWrapper(ManagerBasedRlEnv(cfg=cfg, device=a.device))
     rl = ppo(a.name, a.iterations)
     rl.seed = a.seed
+    if a.wandb:
+        from secret import wandb_key
+        wandb_key()
+        rl.logger, rl.wandb_project = "wandb", "ronin"
     Runner.folder = folder
     runner = Runner(env, asdict(rl), str(folder), a.device)
     if start:

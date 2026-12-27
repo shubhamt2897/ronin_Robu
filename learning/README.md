@@ -5,6 +5,7 @@ It uses PPO, a standard trial-and-error learning method, from [Stable-Baselines3
 Everything runs on the CPU. A version for NVIDIA graphics cards is included.
 
 Training without a planned walk is in its own folder: [learning_v2](learning_v2/README.md).
+Both methods explained, with rewards, formulas, graphs and results: [TRAINING.md](TRAINING.md).
 
 | Biped | Humanoid | Humanoid, uneven ground |
 |:---:|:---:|:---:|
@@ -22,6 +23,36 @@ python train.py --name walk1 --resume-pretrained      # fine-tune the supplied p
 ```
 
 `play.py` and `evaluate.py` only need mujoco, numpy, scipy and pillow. PyTorch and Stable-Baselines3 are only for training.
+
+## Compare the methods
+
+Three ways of walking, in the same window and with the same tests. In the window: tab **Method**.
+
+| `--method` | What moves the legs |
+|---|---|
+| `corrected` (default) | a planned walk, corrected by a trained policy |
+| `planned` | the planned walk alone |
+| `rewards` | a policy of [learning_v2](learning_v2/README.md): no plan, everything learned |
+
+```
+python play.py --robot biped --method rewards --speed 8
+python play.py --robot biped --method planned --ground bumps --height 15 --speed 8
+python play.py --robot biped --delay 40 --slope 3 --speed 8
+python play.py --robot biped --test "road bump 20" --playback 0.5
+python evaluate.py --robot biped --method rewards
+```
+
+| Option | Meaning |
+|---|---|
+| `--run NAME` | your own training run of the chosen method |
+| `--speed`, `--side`, `--turn`, `--random` | velocity in cm/s, turning in degrees per second, or random |
+| `--delay` | how late commands reach the servos, 0 to 100 ms |
+| `--ground`, `--height` | flat, bumps, steps, hills, cobbles, road_bump, platform or course, height in mm |
+| `--slope`, `--slope-side`, `--grip` | slope in degrees, floor grip 0.2 to 1.1 |
+| `--power`, `--weight` | servo power in percent, extra weight in g |
+| `--test`, `--playback` | a test case or `all`, 0.5 is slow motion |
+
+`evaluate.py` knows `--method`, `--run` and `--delay`.
 
 ## Live test window: `play.py`
 
@@ -43,7 +74,7 @@ python evaluate.py --run walk1              # your own training run
 python evaluate.py --two-knee               # same policy with two servos on each knee
 python evaluate.py --hands three_finger     # three-finger hands
 python evaluate.py --version v0.11           # the version before, with the old hip
-python evaluate.py --plan-only              # planned gait without RL, for comparison
+python evaluate.py --method planned         # planned gait without RL, for comparison
 python evaluate.py --only slope --video     # some tests only, and save GIFs
 ```
 
@@ -122,6 +153,7 @@ Start each stage from the result of the one before. That is what "pretrained" me
 | 1 | Planned gait: a natural walking cycle from geometry, no learning | done |
 | 2 | Flat floor, all speeds, pushes, model errors | done |
 | 3 | Rough ground and small steps up to 5 mm, slopes up to 4 degrees, low hills | done. 10 mm needs more training |
+| 3b | Rougher ground up to 25 mm and cobblestones: `--stage rough` | first run, see [TRAINING.md](TRAINING.md) |
 | 4 | Road bumps and platforms, 20 to 30 mm | first try [brought no gain](pretrained/experiments/README.md). 10 mm works. Needs ground sensing and longer steps |
 | 5 | Step up and down 40 to 60 mm | needs a camera or depth sensor that sees the step, and new foot planning |
 

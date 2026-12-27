@@ -15,3 +15,5 @@ dependencies:
       - numpy>=1.26
       - scipy>=1.11
       - pillow>=10.0
+      - matplotlib>=3.8       # graphs of a training
+      - wandb>=0.22           # only to upload a training history
