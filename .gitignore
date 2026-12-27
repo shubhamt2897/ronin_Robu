@@ -11,6 +11,9 @@ MUJOCO_LOG.TXT
 # Keys. Never commit these
 .env
 
+# Editor settings
+.vscode/
+
 # Training runs and test reports
 learning/runs/
 learning/results/
