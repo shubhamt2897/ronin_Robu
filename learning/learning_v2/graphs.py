@@ -17,7 +17,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 ORANGE, INK, GREY, BLUE = "#d9620f", "#1d2733", "#6b6b6b", "#2563c9"
 GAIN = ("follow_speed", "follow_turn", "upright", "posture", "one_foot")
-COST = ("overload", "foot_slip", "foot_drag", "bounce", "fall")
+COST = ("heat", "strain", "foot_slip", "foot_drag", "bounce", "fall")
 
 
 def from_csv(file):

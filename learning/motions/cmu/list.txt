@@ -1,0 +1,57 @@
+07_01	walk
+07_02	walk
+07_03	walk
+07_04	slow walk
+07_05	slow walk
+07_06	walk
+07_07	walk
+07_08	walk
+07_09	walk
+07_10	walk
+07_11	walk
+07_12	brisk walk
+08_01	walk
+08_02	walk
+08_03	walk
+08_04	slow walk
+08_05	walk/stride
+08_06	walk
+08_07	walk, exaggerated stride
+08_08	walk
+08_09	walk
+08_10	walk
+08_11	slow walk/stride
+35_01	walk
+35_02	walk
+35_03	walk
+35_04	walk
+35_05	walk
+35_06	walk
+35_07	walk
+35_08	walk
+35_09	walk
+35_10	walk
+35_11	walk
+35_12	walk
+35_13	walk
+35_14	walk
+35_15	walk
+35_16	walk
+35_17	run/jog
+35_18	run/jog
+35_19	run/jog
+35_20	run/jog
+35_21	run/jog
+35_22	run/jog
+35_23	run/jog
+35_24	run/jog
+35_25	run/jog
+35_26	run/jog
+35_27	navigate around obstacles
+35_28	walk
+35_29	walk
+35_30	walk
+35_31	walk
+35_32	walk
+35_33	walk
+35_34	walk

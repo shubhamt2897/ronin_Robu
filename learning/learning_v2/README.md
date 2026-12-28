@@ -5,8 +5,8 @@ The first way, a planned walk with corrections, stays unchanged in [learning](..
 
 **The whole way in one line:** pretraining on the CPU → stage 1 flat → stage 2 uneven → stage 3 slopes and stairs → stage 4 obstacles → look at it on your PC.
 
-**State:** biped and humanoid are pretrained in simulation on flat ground (stage 1). The humanoid also copied the older walk on uneven ground (stage 2), but does not manage rough ground
-above 10 mm yet. The stages on the graphics card are ready but not trained yet. Results and formulas: [TRAINING.md](../TRAINING.md).
+**State:** biped and humanoid are pretrained in simulation on flat ground (stage 1). The humanoid is also pretrained on uneven ground (stage 2) and loads its servos less than the
+older method, but does not manage rough ground of 10 mm yet. The stages on the graphics card are ready but not trained yet. Results and formulas: [TRAINING.md](../TRAINING.md).
 
 | Step | Where | What you do |
 |---|---|---|
@@ -72,8 +72,8 @@ Training stops when the terminal closes. To keep it running: `tmux new -s ronin`
 | Script | Ground, from easy to hardest | Delay | Pushes |
 |---|---|---:|---:|
 | `stage1_flat.py` | flat | 0 to 20 ms | none |
-| `stage2_uneven.py` | rough 0 to 20 mm, cobblestones 0 to 20 mm, waves 0 to 50 mm | 0 to 40 ms | 0.10 m/s |
-| `stage3_terrain.py` | rough and cobblestones 25 mm, waves 60 mm, slopes 8 degrees, stairs of 25 mm | 0 to 60 ms | 0.18 m/s |
+| `stage2_uneven.py` | rough 0 to 20 mm, cobblestones 0 to 12 mm, waves 0 to 50 mm | 0 to 40 ms | 0.10 m/s |
+| `stage3_terrain.py` | rough 25 mm, cobblestones 12 mm, waves 60 mm, slopes 8 degrees, stairs of 25 mm | 0 to 60 ms | 0.18 m/s |
 | `stage4_obstacles.py` | blocks and stairs 5 to 40 mm, rough 25 mm | 0 to 60 ms | 0.18 m/s |
 
 A robot moves to harder ground only after it has walked the easier one without falling.
@@ -102,9 +102,9 @@ tensorboard --logdir runs                     # live, without W&B
 | Forward speed in the test | close to the speed asked for | raise `follow_speed` in `ronin_task.py` |
 | Reward `one_foot` | rises: it steps and does not slide | raise `one_foot` |
 | Ground level (stages 2 to 4) | rises above 4 | train this stage longer before the next one |
-| Cost `overload` | gets smaller | raise `overload`, otherwise the servos run hot |
+| Costs `heat` and `strain` | get smaller | raise `strain`, otherwise the servos run hot |
 
-**Check after stage 1:** slow and backward walking (`python ../evaluate.py --robot biped --method rewards --run biped_1_flat`, rows 2 and 6). The short CPU run forgot both.
+**Check after stage 1:** slow and backward walking (`python ../evaluate.py --robot biped --method rewards --run biped_1_flat`, rows 2 and 6). The first CPU runs forgot both, because of a fault in the CPU trainer that is fixed now.
 If the GPU run does too, raise `follow_speed` in `ronin_task.py` and train stage 1 again.
 
 **Go on to the next stage** when `watch.py --test` shows no falls while walking on flat ground at 40 ms.
@@ -163,7 +163,7 @@ Stage 1 without a graphics card, as a head start. `pretrained/` holds the policy
 
 1. **Copy, 8 minutes.** From rewards alone it only shuffled at 3 cm/s after 18 minutes, too slow for a CPU. So the older policy first shows its walk, and the new network
    learns to do the same without the plan and the step clock. This version is in `pretrained/`.
-2. **Rewards alone, 18 minutes.** It lifts its feet higher by itself and gets over bumps of 30 mm, but it forgets slow and backward walking. So this version is not used.
+2. **Rewards alone, 18 minutes.** It lifts its feet higher by itself and gets over bumps of 30 mm, but it forgets slow and backward walking. So this version is not used. It was made before a fault in the CPU trainer was fixed, see [TRAINING.md](../TRAINING.md).
 
 ![History of the CPU pretraining](pretrained/pretraining.png)
 
@@ -173,7 +173,7 @@ Stage 1 without a graphics card, as a head start. `pretrained/` holds the policy
 | **After copying, in `pretrained/`** | 164 of 175 | 4.3 / 9.1 / -4.8 | 26 mm | yes / no |
 | After 18 more minutes on rewards alone | 157 of 175 | 0.1 / 6.1 / 0.0 | 38 mm | yes / yes |
 
-The humanoid got only the copying step:
+The humanoid on flat ground got only the copying step. Its version for uneven ground went on with rewards for about 60 million steps, see [TRAINING.md](../TRAINING.md):
 
 | Same 35 tests, 5 runs each, at 10 ms delay | Runs without a fall | Asked 4 / 8 / -4 cm/s | Foot lift at 8 cm/s | 10 mm platform |
 |---|---:|---|---:|---|
@@ -208,8 +208,8 @@ The leg can lift a flat foot 85 mm under the hip and 130 mm when it is 10 cm ahe
 **Delay** belongs to the simulated servos, like friction. The policy is not told how late its commands arrive. It can notice it in the last five moments,
 and rewards teach it to react. Measure the real delay on one servo before the first test on the robot, and set the range around it.
 
-**Servo load:** MuJoCo cuts every servo at its stall torque and measures the torque. The cost `overload` counts only torque above the rated value, which the
-servo can hold for long. It is not a temperature model.
+**Servo load:** MuJoCo cuts every servo at its stall torque and measures the torque. `heat` counts the torque squared, as the warmth in a motor does. `strain` counts what is asked
+beyond the limit. The hip roll servo reaches its limit at an error of 0.3 degrees, and there `heat` alone no longer shows which way is better. It is not a temperature model.
 
 ## Files
 

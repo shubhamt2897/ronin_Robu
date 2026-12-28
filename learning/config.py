@@ -135,7 +135,7 @@ if OBSTACLES:
                   terrain_mm=dict(bumps=12, steps=12, hills=30, road_bump=30, platform=30), slope=0.05)
 if ROUGH:
     RANDOM.update(terrain=dict(flat=0.20, bumps=0.20, steps=0.20, hills=0.15, cobbles=0.25),
-                  terrain_mm=dict(bumps=25, steps=25, hills=50, cobbles=25))
+                  terrain_mm=dict(bumps=25, steps=25, hills=50, cobbles=12))
 REWARD_SCALE = 0.05   # keeps the numbers small for PPO
 MAX_TILT = 0.80      # rad, more than this counts as a fall
 

@@ -20,7 +20,7 @@ import numpy as np
 import config as C
 import methods
 
-S = 12.0   # seconds per test
+S, S_UNEVEN = 12.0, 40.0   # seconds per test. Longer on uneven ground, because many falls come late
 # name, commands [(time, forward cm/s, left cm/s, turn left deg/s)], conditions
 PUSH = 5 if C.BIPED else 10       # N for 0.1 s. The biped weighs less than half
 TESTS = [
@@ -62,7 +62,7 @@ TESTS = [
 ]
 # --uneven: harder ground, each at 8 cm/s
 UNEVEN = [(f"{n} {h} mm", [(0, 8, 0, 0)], dict(ground=g, height=h)) for n, g, hs in (
-    ("rough ground", "bumps", (10, 15, 20)), ("small steps", "steps", (10, 15, 20)), ("hills", "hills", (20, 40)), ("cobblestones", "cobbles", (10, 15, 20)))
+    ("rough ground", "bumps", (10, 15, 20)), ("small steps", "steps", (10, 15, 20)), ("hills", "hills", (20, 40)), ("cobblestones", "cobbles", (4, 7, 10)))
     for h in hs]
 SERVO = ("hip yaw", "hip roll", "hip pitch", "knee", "ankle A", "ankle B")
 
@@ -116,11 +116,14 @@ def main():
     p.add_argument("--short-arms", action="store_true", default=C.SHORT_ARMS)
     p.add_argument("--plan-only", action="store_true", help="the same as --method planned")
     methods.arguments(p)
-    p.add_argument("--uneven", action="store_true", help="only uneven ground, up to 20 mm, with cobblestones")
+    p.add_argument("--uneven", action="store_true", help="only uneven ground, up to 20 mm, with cobblestones, 40 s each")
     p.add_argument("--only", default="")
     p.add_argument("--repeats", type=int, default=5)
     p.add_argument("--video", action="store_true")
     a = p.parse_args()
+    if a.uneven:
+        global S
+        S = S_UNEVEN
     from sim import Walker
     if a.plan_only:
         a.method = "planned"

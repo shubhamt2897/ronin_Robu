@@ -89,7 +89,7 @@ class Walker:
         if on:
             t = m.texture("ground").id
             a = m.tex_adr[t]
-            m.tex_data[a:a + terrain.TEX ** 2 * 3] = terrain.picture(z).ravel()
+            m.tex_data[a:a + terrain.TEX ** 2 * 3] = terrain.picture(z, kind == "cobbles").ravel()
         m.geom_contype[self.bumps], m.geom_conaffinity[self.bumps] = (1, 1) if on else (0, 0)
         m.geom_rgba[self.bumps, 3] = float(on)
         m.geom_pos[self.bumps, 2] = 0.0 if on else -1.0

@@ -34,11 +34,11 @@ from teach import older_file
 from model import training_spec
 import stage1_flat
 import stage2_uneven
-from trainer import PRETRAINED, RUNS, Runner, ppo
+from trainer import PRETRAINED, RUNS, Runner, ppo, set_std
 
 
 terrain = older_file("terrain")
-GROUND = (("flat", 0.2, 0), ("bumps", 0.3, 25), ("steps", 0.1, 20), ("cobbles", 0.25, 20), ("hills", 0.15, 50))     # share of robots, height in mm at the hardest level
+GROUND = (("flat", 0.2, 0), ("bumps", 0.3, 25), ("steps", 0.1, 20), ("cobbles", 0.25, 12), ("hills", 0.15, 50))     # share of robots, height in mm at the hardest level
 LEVELS = 8
 
 
@@ -228,14 +228,17 @@ def main():
     Runner.folder = folder
     with contextlib.redirect_stdout(io.StringIO()):
         r = Runner(env, asdict(ppo(name, 100000)), str(folder), "cpu")
-    if a.resume:
-        last_one = folder / "model.pt"
-        r.load(str(last_one if last_one.exists() else PRETRAINED / f"{name}.pt"))
-        r.alg.learning_rate = 1e-4
+    last_one = folder / "model.pt"
+    start = PRETRAINED / f"{name}.pt"
+    if a.resume and last_one.exists():
+        r.load(str(last_one))
         print("Carrying on from round", r.current_learning_iteration)
+    elif a.resume:
+        with contextlib.redirect_stdout(io.StringIO()):
+            r.start_from(start)
+        print("Starting from", start.name)
     elif a.uneven:
-        r.load(str(PRETRAINED / f"{C.ROBOT}_1_flat.pt"))                 # knows the flat floor already
-        r.current_learning_iteration = 0
+        r.load(str(PRETRAINED / f"{C.ROBOT}_1_flat.pt"), load_cfg={"actor": True, "critic": True, "optimizer": False, "iteration": False, "rnd": False})
     t0, first, rows = time.time(), not a.resume, folder / "progress.csv"
     done = (0.0, 0.0)                                  # steps and minutes of the runs before
     if a.resume and rows.exists():
@@ -254,13 +257,9 @@ def main():
             csv.writer(f).writerows(history)
         first = False
         # the critic (the coach that rates situations) learns first, so that its early mistakes don't spoil the walk
-        for x in actor.parameters():
-            x.requires_grad_(False)
+        set_std(actor)
         with contextlib.redirect_stdout(io.StringIO()):
-            r.learn(30)
-        for x in actor.parameters():
-            x.requires_grad_(True)
-        r.alg.learning_rate = 1e-4
+            r.warm_up()
         r.save(str(folder / "copied_walk.pt"))
         PRETRAINED.mkdir(exist_ok=True)
         shutil.copy(folder / "copied_walk.pt", PRETRAINED / f"{name}.pt")

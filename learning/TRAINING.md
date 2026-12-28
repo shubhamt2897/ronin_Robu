@@ -2,8 +2,8 @@
 
 Two methods, trained and tested on the same robot (v0.12.3) in simulation. Nothing here has run on a real robot yet.
 
-**In short:** both methods walk safely on flat floor, slopes, in curves and at changing speed. Rough ground above 10 mm and cobblestones are not solved yet. That needs
-much longer training on a graphics card.
+**In short:** both methods walk safely on flat floor, slopes, in curves and at changing speed. The new method (2) loads the servos less.
+Rough ground of 10 mm and more is not solved yet. That needs much longer training on a graphics card.
 
 - [The two methods](#the-two-methods)
 - [The rewards side by side](#the-rewards-side-by-side)
@@ -12,6 +12,7 @@ much longer training on a graphics card.
 - [Results](#results)
 - [How the robot notices rough ground](#how-the-robot-notices-rough-ground)
 - [Train it yourself](#train-it-yourself)
+- [Every version in pictures](VERSIONS.md)
 
 ## The two methods
 
@@ -45,16 +46,18 @@ The reward is the only description of good walking. A plus earns points, a minus
 |---|---|---|
 | **Follow the speed** | `speed` +2.0 | `follow_speed` +4.0 |
 | **Follow the turn** | `turning` +0.7 | `follow_turn` +1.0 |
-| **Body straight up** | `upright` +2.0 | `upright` +1.0 |
+| **Body straight up** | `upright` +2.0 | `upright` +2.5 |
 | **Calm body** | `steady_body` +0.6 | `bounce` -0.2 |
 | **Joint motion** | `natural_joints` +2.0, close to the plan | `posture` +0.6, near the standing pose, loose while walking |
-| **Taking steps** | `step_timing` +1.2, by the clock | `one_foot` +2.0, balance on one foot for up to 0.4 s |
+| **Taking steps** | `step_timing` +1.2, by the clock | `one_foot` +2.0, balance on one foot for up to 0.25 s |
+| **Standing instead of walking** | by the clock | `stuck` -3.0 |
 | **Foot lift** | `foot_clearance` +1.0, reach the planned 25 mm | `foot_drag` -3.0, only do not scrape. No height given |
 | **Flat feet, body height, staying up** | `feet_flat` +0.4, `height` +0.5, `alive` +0.5 | none |
 | **Sliding foot** | `foot_slip` -1.8 | `foot_slip` -1.0 |
 | **Hard landing** | `hard_landing` -0.3 | `hard_landing` -0.3 |
 | **Feet too close** | `feet_close` -1.0 | `feet_close` -1.0 |
-| **Servo load** | `overload` -1.2, `heat` -0.2, `near_stall` -0.5 | `overload` -0.1 |
+| **Servo load** | `overload` -1.2, `heat` -0.2, `near_stall` -0.5 | `heat` -0.05, `strain` -0.2 |
+| **Relaxed standing** | none, the plan stands | `relax` -3.0 |
 | **Jerky output** | `jerky` -0.06, `correction` -0.015, `joint_shake` -0.003 | `jerky` -0.05 |
 | **Fall** | -100, once | -20, once |
 
@@ -106,13 +109,16 @@ Symbols: $v$ speed, $\omega$ turning speed, $g$ direction of gravity seen by the
 
 | Term | Function $r_i$ |
 |---|---|
-| `follow_speed` | $\max\left(-1,\ 1-\lvert v-v^{\ast}\rvert/\max(\lvert v^{\ast}\rvert,\ 0.05)\right)$. 1 at the right speed, 0 for standing still, below 0 for the wrong way |
+| `follow_speed` | $\max\left(-1,\ 1-\lvert v-v^{\ast}\rvert/\max(\lvert v^{\ast}\rvert,\ 0.03)\right)$, averaged over 1 s. 1 at the right speed, 0 for standing still, below 0 for the wrong way |
 | `follow_turn` | $\exp\left(-(\Delta\omega/0.2)^2\right)$ |
-| `upright` | $\exp\left(-\lvert g_{xy}\rvert^2/0.15^2\right)$ |
+| `upright` | $\exp\left(-\lvert g_{xy}\rvert^2/0.08^2\right)$ |
 | `posture` | $\exp\left(-\overline{((q-q^{stand})/\sigma)^2}\right)$, $\sigma$ = 0.08 standing, 0.15 to 0.50 walking |
-| `one_foot` | time balanced on one foot divided by 0.4 s, up to 1. When asked to stand: 1 with both feet down |
+| `one_foot` | time balanced on one foot divided by 0.25 s, up to 1. When asked to stand: 1 with both feet down |
+| `stuck` | 1 when asked to walk, but both feet have been down for more than 0.5 s |
 | `foot_drag` | $\sum_{\text{feet in the air}}\max(0,\ 1-h/10\,\text{mm})\cdot\min(v_{foot}/0.10,\ 2)$ |
-| `overload` | $\sum\max(\lvert\tau\rvert/\tau_{rated}-1,\ 0)$ |
+| `heat` | $\sum(\tau/\tau_{rated})^2$ |
+| `strain` | $\sum\max(\lvert\tau_{asked}\rvert/\tau_{max}-1,\ 0)$, up to 10 per servo. The asked torque is servo stiffness times angle error |
+| `relax` | $\sum a^2$ when asked to stand, otherwise 0 |
 | `jerky` | $\sum(a_t-a_{t-1})^2$ |
 | `bounce` | $(v_z/0.12)^2+\omega_x^2+\omega_y^2$ |
 
@@ -139,39 +145,58 @@ but the biped forgot slow and backward walking. So the copied walk is the start 
 
 ![Training on rough ground](images/training_rough.png)
 
-The ground: rough up to 25 mm, small steps, hills up to 50 mm, and cobblestones: rows of 15 cm stones, each at a different height, with joints between them.
+The ground: rough up to 25 mm, small steps up to 20 mm, hills up to 50 mm, and cobblestones: rows of 15 cm stones whose tops differ by up to 12 mm. Their joints are at most 1 cm wide.
+The 15 cm long sole passes over them, so the simulation contains only the different heights.
 
 | | Method 1 | Method 2 |
 |---|---|---|
-| Start | its walk for flat and slightly uneven ground | its copied walk for flat ground |
-| Training | PPO, 9 million steps, 46 minutes on 2 CPU cores | copying method 1 on the uneven ground, 10 minutes, then PPO, 3.2 million steps, 27 minutes |
-| What happened | steadier on hills, more exact speed. Only a little better on rough ground | copying worked. With PPO it lifted its feet less and less, and forgot slow and backward walking |
-| Kept | the result: `--stage rough` | the copied version, without the PPO part |
+| Start | its walk for flat and slightly uneven ground | copied method 1 on uneven ground |
+| Training | PPO, 9 million steps | PPO, about 60 million steps on 2 CPU cores |
+| Kept | `--stage rough` | `pretrained/humanoid_2_uneven` |
 
-**Why it is not enough yet:**
+**What changed the result of method 2:**
 
-- **Too little practice.** The GPU stage is planned with 295 million steps, about 90 times more than method 2 got here.
-- **The foot lift.** Method 1 plans 25 mm. That is too little for stones of 15 to 20 mm once the body tips a bit.
-- **In method 2, low steps pay off at first.** A higher step risks a fall before balance is good, and the ground stayed at the easiest level.
+| Problem | Cause | Solution |
+|---|---|---|
+| It forgot slow walking | standing was cheaper than slow steps | cost `stuck` |
+| It did not learn from falls | fault in the CPU trainer: the last moment before a fall was wiped. The GPU trainer never had it | fixed |
+| While standing, both hip roll servos pushed outwards with full torque, 3 times the rated value | The servo is so stiff that an error of 0.3 degrees gives full torque. Beyond that the torque, and with it the cost, stays the same. PPO could not see which way was better | cost `strain` on the **asked** torque, which keeps growing |
+| It rolled 13 degrees from side to side | rolling cost only about 0.2 of 6 points and saved hip torque | `upright` as strict as in method 1, in training since 28 December: [version 6](VERSIONS.md) |
+| Load costs came mostly from the random tries of PPO | tries of 1.4 degrees are large for such stiff servos | half as large, a fifth for the hip roll |
+
+After the last two changes the standing load fell from 3.0 to 0.56 times the rated torque within 17 million steps.
+
+**What is varied in training (domain randomisation):** friction, stiffness and strength of the servos, centre of mass, delay of the commands, wrong zero positions, sensor noise, pushes and the
+ground. Extra weight is added from stage 3 on. Gear play and friction inside the servos are not varied yet.
 
 ## Results
 
 All in simulation, 5 runs per test, commands 10 ms late. The tests differ only in the policy.
 
-| Policy | 35 tests, runs without a fall | 11 uneven grounds, runs without a fall | Asked 4 / 8 / 16 / -4 cm/s |
-|---|---:|---:|---|
-| **Biped** | | | |
-| Method 1 | 158 of 175 | | 4.0 / 9.3 / 17.6 / -4.7 |
-| Method 2, copied | **164 of 175** | | 4.3 / 9.1 / 17.8 / -4.8 |
-| Method 2, after rewards | 157 of 175 | | 0.1 / 6.1 / 13.0 / 0.0 |
-| **Humanoid** | | | |
-| Method 1, before rough ground | 152 of 175 | 16 of 55 | 2.6 / 7.2 / 15.4 / -7.3 |
-| **Method 1, after rough ground** | **154 of 175** | **20 of 55** | 4.1 / 8.1 / 14.4 / -4.2 |
-| Method 2, copied on flat ground | 143 of 175 | 13 of 55 | 2.5 / 7.1 / 16.1 / -7.6 |
-| Method 2, copied on rough ground | 148 of 175 | 12 of 55 | 4.5 / 8.0 / 14.8 / -4.3 |
-| Method 2, after rewards on rough ground | 112 of 175 (6 minutes before the end) | 12 of 55 | 0.0 / 7.2 / 13.7 / 0.0 |
+| Policy | 35 tests of 12 s, runs without a fall | Asked 4 / 8 / 16 / -4 cm/s |
+|---|---:|---|
+| **Biped** | | |
+| Method 1 | 158 of 175 | 4.0 / 9.3 / 17.6 / -4.7 |
+| Method 2, copied | **164 of 175** | 4.3 / 9.1 / 17.8 / -4.8 |
+| **Humanoid** | | |
+| Method 1, `--stage rough` | **154 of 175** | 4.1 / 8.1 / 14.4 / -4.2 |
+| Method 2, copied on flat ground | 143 of 175 | 2.5 / 7.1 / 16.1 / -7.6 |
+| Method 2, copied on rough ground | 148 of 175 | 4.5 / 8.0 / 14.8 / -4.3 |
+| **Method 2, after rewards on rough ground** | 150 of 175 | 4.9 / 7.4 / 13.9 / -3.3 |
 
-Differences of a few runs are within chance: 16 and 20 of 55 are close to each other. The gain in following the speed is clear.
+The two best humanoid policies side by side:
+
+| | Method 1 | Method 2 |
+|---|---:|---:|
+| 11 uneven grounds, 40 s each, runs without a fall | 23 of 55 | 22 of 55 |
+| Cobblestones 4 / 7 / 10 mm, runs without a fall out of 5 | 5 / 4 / 2 | 5 / 4 / 3 |
+| Rough ground 10 mm, out of 5 | **2** | 0 |
+| Platform 10 mm, out of 5 (12 s) | **5** | 0 |
+| Busiest servo, standing | 0.76 x rated | **0.56 x rated** |
+| Hip roll servo, walking 8 cm/s | 1.12 x rated | **0.67 x rated** |
+| Body leans while walking 8 cm/s | **2.2 degrees** | 6.5 degrees |
+
+Differences of a few runs are within chance.
 
 ## How the robot notices rough ground
 

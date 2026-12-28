@@ -38,16 +38,20 @@ REWARDS = dict(
     follow_speed=4.0,      # walk at the requested speed, forward and sideways
     follow_turn=1.0,       # turn at the requested rate
     # stay a robot that stands
-    upright=1.0,           # body straight up
+    upright=2.5,           # body straight up. Rolling from side to side must cost more than it saves in hip torque
     posture=0.6,           # joints near the standing pose. Tight when standing, loose when walking
     # stepping
     one_foot=2.0,          # one foot in the air for a moment, while the other one carries. This makes it step, not slide
+    stuck=-3.0,            # asked to walk but stands still. Otherwise standing would save the costs of slow steps
     foot_drag=-3.0,        # a foot travels without being clear of the ground. No height is given: the policy finds it
     foot_slip=-1.0,        # foot on the ground is sliding
     hard_landing=-0.3,
     feet_close=-1.0,       # feet about to touch each other
     # be kind to the servos
-    overload=-0.1,         # torque above what a servo can hold for long
+    heat=-0.05,            # torque squared: what makes a servo warm. Also when it only holds still in a tense pose
+    strain=-0.20,          # a servo is asked for more torque than it has. It can't give more, so heat doesn't notice. This does
+    relax=-3.0,            # asked to stand: servo targets away from the standing pose. A servo at its limit gives the same torque whatever
+                           # is asked of it, so heat alone can't teach it to let go
     jerky=-0.05,           # sudden changes of the output
     bounce=-0.2,           # body moving up and down or rocking
     fall=-20.0,            # once, at a fall
@@ -113,6 +117,8 @@ class Legs(ActionTerm):
             actuator = staticmethod(lambda a: m.actuator(name(a)))
         rated, _, drag = servo_table(Named, LEG_ACT)
         self.rated, self.drag = T(rated), T(drag)
+        ids = self.leg.tolist()
+        self.stiff, self.limit = T(m.actuator_gainprm[ids, 0]), T(m.actuator_forcerange[ids, 1])      # Nm/rad and Nm
         adr = {m.sensor(i).name.split("/")[-1]: m.sensor_adr[i] for i in range(m.nsensor)}
         three = lambda s: I([adr[s] + k for k in range(3)])
         self.i_angle, self.i_speed, self.i_force = (I([adr[f"{k}_{a}"] for a in LEG_ACT]) for k in ("angle", "speed", "force"))
@@ -127,9 +133,11 @@ class Legs(ActionTerm):
         self.delay, self.late, self.zero = z(), z(), z(12)
         self.strength = torch.ones(n, device=dev)
         self.want, self.cmd, self.next_cmd, self.t = z(3), z(3), z(), z()
+        self.vel_long, self.cmd_long = z(3), z(3)                     # averaged over about one walking cycle
         self.vel = z(3)                                               # smoothed: a walking body always sways a little
         self.history = z(HISTORY, FRAME)
-        self.over, self.peak = z(12), z(2)
+        self.heat, self.peak = z(12), z(2)                            # (torque / rated) squared, average over the step
+        self.strain = z(12)                                           # asked torque above the limit, in limits
         self.touch, self.lift_z, self.air, self.high = torch.ones((n, 2), dtype=torch.bool, device=dev), z(2), z(2), z(2)
         self.ground = z(2)                                            # time on the ground
         self.landed = torch.zeros((n, 2), dtype=torch.bool, device=dev)
@@ -170,7 +178,7 @@ class Legs(ActionTerm):
         d.qpos[ids], d.qvel[ids] = q, v
         self.delay[ids] = s.delay_ms[0] + (s.delay_ms[1] - s.delay_ms[0]) * r()
         self.zero[ids] = s.joint_zero * (2 * r(12) - 1)
-        for x in (self._raw, self.a1, self.smooth, self.cmd, self.vel, self.t, self.history, self.lift_z, self.air,
+        for x in (self._raw, self.a1, self.smooth, self.cmd, self.vel, self.vel_long, self.cmd_long, self.t, self.history, self.lift_z, self.air,
                   self.high, self.ground, self.asked, self.done):
             x[ids] = 0
         self.touch[ids], self.landed[ids], self.fell[ids] = True, False, False
@@ -190,7 +198,7 @@ class Legs(ActionTerm):
         lim = torch.tensor(C.CMD_SLEW, device=self.device) * C.CONTROL_DT
         self.cmd = self.cmd + torch.maximum(torch.minimum(self.want - self.cmd, lim), -lim)
         self.k = 0
-        self.over.zero_(), self.peak.zero_()
+        self.heat.zero_(), self.peak.zero_()
 
     def targets(self, k):
         """Servo targets in physics step k (0 to 9): a straight line from target to target, late by the delay. Jumps would overload the servos."""
@@ -212,8 +220,8 @@ class Legs(ActionTerm):
 
     def measure(self):
         x = self._env.sim.data.sensordata[:]
-        load = (x[:, self.i_force] - self.drag * x[:, self.i_speed]).abs() / self.rated
-        self.over += (load - 1).clamp(min=0) / self.nsub
+        effort = (x[:, self.i_force] - self.drag * x[:, self.i_speed]) / self.rated
+        self.heat += effort ** 2 / self.nsub
         self.peak = torch.maximum(self.peak, x[:, self.i_load])
 
     def sense(self):
@@ -230,11 +238,15 @@ class Legs(ActionTerm):
         """Once per control step, after the physics: speeds, feet, falls. Called by the first termination."""
         self.measure()
         x, q, qd = self.sense()
+        asked = self.stiff * (self.targets(self.nsub - 1) - self.angle)
+        self.strain = (asked.abs() / self.limit - 1).clamp(0, 10)
         yaw = 2 * torch.atan2(q[:, 6], q[:, 3])
         c, s = torch.cos(yaw), torch.sin(yaw)
         self.now = torch.stack([s * qd[:, 0] - c * qd[:, 1], c * qd[:, 0] + s * qd[:, 1], self.gyro[:, 2]], 1)
         self.rise = qd[:, 2]
         self.vel = self.vel + (self.now - self.vel) * (C.CONTROL_DT / 0.5)
+        self.vel_long = self.vel_long + (self.now - self.vel_long) * (C.CONTROL_DT / 1.0)
+        self.cmd_long = self.cmd_long + (self.cmd - self.cmd_long) * (C.CONTROL_DT / 1.0)
         P, V, touch = x[:, self.i_foot], x[:, self.i_footv], x[:, self.i_load] > 2.0
         self.slide = V[..., :2].norm(dim=-1)
         self.landed = touch & ~self.touch
@@ -273,7 +285,7 @@ def actor_obs(env):
     fresh = (t.t == 0)[:, None, None]
     shifted = torch.cat([o[:, None], t.history[:, :-1]], 1)
     t.history = torch.where(fresh, o[:, None].expand(-1, HISTORY, -1), shifted)
-    return t.history.flatten(1)
+    return t.history.flatten(1).clone()            # a copy: a reset clears the history, but not what was already seen
 
 
 def critic_obs(env):
@@ -288,10 +300,17 @@ def critic_obs(env):
 
 # ---------------------------------------------------------------- the rewards, one short function each
 def follow_speed(env):
-    """1 at the requested velocity, 0 for standing still, below 0 for the wrong way. When asked to stand: 1 for no movement."""
+    """1 at the requested velocity, 0 for standing still, below 0 for the wrong way. When asked to stand: 1 for no movement.
+    Averaged over about one walking cycle, because the sway of a walking body is not a speed error."""
     t = legs(env)
-    miss, asked = (t.vel[:, :2] - t.cmd[:, :2]).norm(dim=1), t.cmd[:, :2].norm(dim=1)
-    return (1 - miss / asked.clamp(min=0.05)).clamp(min=-1)
+    miss, asked = (t.vel_long - t.cmd_long)[:, :2].norm(dim=1), t.cmd_long[:, :2].norm(dim=1)
+    return (1 - miss / asked.clamp(min=0.03)).clamp(min=-1)
+
+
+def stuck(env):
+    """Asked to walk, but both feet have been on the ground for more than 0.5 s."""
+    t = legs(env)
+    return (t.walking & (t.ground.amin(1) > 0.5)).float()
 
 
 def follow_turn(env):
@@ -300,7 +319,7 @@ def follow_turn(env):
 
 
 def upright(env):
-    return torch.exp(-(legs(env).gravity[:, :2] ** 2).sum(1) / 0.15 ** 2)
+    return torch.exp(-(legs(env).gravity[:, :2] ** 2).sum(1) / 0.08 ** 2)
 
 
 def posture(env):
@@ -312,10 +331,10 @@ def posture(env):
 
 
 def one_foot(env):
-    """Time balanced on one foot, up to 0.4 s: longer and calmer steps earn more. When asked to stand: both feet down."""
+    """Time balanced on one foot, up to 0.25 s. More is not paid extra, because long steps make the body sway. When asked to stand: both feet down."""
     t = legs(env)
     single = t.touch.sum(1) == 1
-    held = torch.where(t.touch, t.ground, t.air).amin(1).clamp(max=0.4) / 0.4
+    held = torch.where(t.touch, t.ground, t.air).amin(1).clamp(max=0.25) / 0.25
     too_long = t.air.amax(1) > 0.8
     return torch.where(t.walking, single * held * ~too_long, t.touch.all(1).float())
 
@@ -342,8 +361,18 @@ def feet_close(env):
     return ((0.086 - legs(env).gap) / 0.01).clamp(0, 2)
 
 
-def overload(env):
-    return legs(env).over.sum(1)
+def heat(env):
+    return legs(env).heat.sum(1)
+
+
+def strain(env):
+    """The hip roll servo gives its full torque at an error of 0.3 degrees. Beyond that only the asked torque still grows."""
+    return legs(env).strain.sum(1)
+
+
+def relax(env):
+    t = legs(env)
+    return (t.smooth ** 2).sum(1) * ~t.walking
 
 
 def jerky(env):

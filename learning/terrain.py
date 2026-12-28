@@ -9,19 +9,16 @@ TEX = 1024
 
 
 def cobbles(rows, cols, rng):
-    """Cobblestones, 0 to 1. A stone is 3 x 3 squares (15 cm): the first line is the joint, the rest its top. Every second row is shifted."""
-    z = np.zeros((rows, cols))
-    top = rng.uniform(0.4, 1.0, (rows // 3 + 1, cols // 3 + 2))
-    for i in range(rows):
-        if i % 3:
-            j = np.arange(cols) + i // 3 % 2
-            z[i] = np.where(j % 3 > 0, top[i // 3, j // 3], 0)
-    return z
+    """Heights from 0 to 1, one value every 5 cm. A stone is 3 x 3 values. The joints between real stones are at most 1 cm wide.
+    The 15 cm long sole passes over them, so only the different heights of the stones matter."""
+    top = rng.uniform(0, 1, (rows // 3 + 1, cols // 3 + 2))
+    r = np.arange(rows)[:, None]
+    return top[r // 3, (np.arange(cols) + r // 3 % 2) // 3]
 
 
 def make(kind, mm, rng):
     """Heights in m. bumps: rough ground. steps: tiles of 25 cm at different heights. hills: smooth waves.
-    cobbles: rows of rounded 15 cm stones at different heights, with joints between them.
+    cobbles: rows of 15 cm stones at different heights.
     road_bump: rounded bump across the way. platform: step up, walk on top, step down."""
     n, h = SIZE, mm / 1000
     if kind == "bumps":
@@ -76,8 +73,8 @@ def height(maps, xy):
             + (1 - a) * b * maps[e, y + 1, x] + a * b * maps[e, y + 1, x + 1])
 
 
-def picture(z):
-    """Colours for the ground: dark is low, yellow is high, with a line every 25 cm and shaded slopes."""
+def picture(z, stones=False):
+    """Colours for the ground: dark is low, yellow is high, with shaded slopes and a line every 25 cm. stones: 1 cm joints instead of the lines."""
     k = (np.arange(TEX) + 0.5) / TEX * (SIZE - 1)
     i = np.minimum(k.astype(int), SIZE - 2)
     f = k - i
@@ -88,6 +85,11 @@ def picture(z):
     c = np.stack([np.interp(t, np.linspace(0, 1, 4), ramp[:, j]) for j in range(3)], -1)
     gy, gx = np.gradient(h, 2 * HALF / TEX)
     c *= np.clip(1 + 3.0 * (gx - gy), 0.55, 1.35)[..., None]
+    if stones:
+        row = np.floor((k + 0.5) / 3).astype(int)[:, None]
+        joint = (np.abs((k[:, None] + 0.5) % 3 - 1.5) > 1.4) | (np.abs((k[None] + row % 2 + 0.5) % 3 - 1.5) > 1.4)
+        c[joint] *= 0.45
+        return np.clip(c, 0, 255).astype(np.uint8)[::-1]
     x = (np.arange(TEX) + 0.5) / TEX * 2 * HALF
     line = np.minimum(x % 0.25, 0.25 - x % 0.25) < 0.004
     c[line] *= 0.7

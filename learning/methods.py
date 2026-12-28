@@ -45,7 +45,9 @@ def find_rewards_policy(run=None):
     if run:
         path = V2 / "runs" / run / "policy.npz"
         if not path.exists():
-            raise SystemExit(f"No policy in {path}")
+            path = V2 / "pretrained" / "versions" / f"{run}.npz"      # earlier versions, see VERSIONS.md
+        if not path.exists():
+            raise SystemExit(f"No policy in {V2 / 'runs' / run} and none called {run} in {path.parent}")
         return RewardsPolicy(path)
     if C.VERSION != "v0.12.3":
         return None

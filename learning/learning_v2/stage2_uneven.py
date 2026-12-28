@@ -19,7 +19,7 @@ STAGE = Stage(
         flat=BoxFlatTerrainCfg(proportion=0.2),
         rough=HfRandomUniformTerrainCfg(proportion=0.35, noise_range=(0.0, 0.020), noise_step=0.0005, downsampled_scale=0.1,
                                         scale_with_difficulty=True, **FINE),
-        cobbles=CobblestoneTerrainCfg(proportion=0.25, height_range=(0.0, 0.020)),
+        cobbles=CobblestoneTerrainCfg(proportion=0.25, height_range=(0.0, 0.012)),
         waves=HfWaveTerrainCfg(proportion=0.2, amplitude_range=(0.0, 0.050), num_waves=4, **FINE),
     ),
     delay_ms=(0, 40),

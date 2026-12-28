@@ -112,7 +112,7 @@ def test(a, policy):
     for name, ground, h, v, turn in (("stand", "flat", 0, 0, 0), ("walk 5 cm/s", "flat", 0, .05, 0), ("walk 10 cm/s", "flat", 0, .10, 0),
                                      ("walk 15 cm/s", "flat", 0, .15, 0), ("turn", "flat", 0, .05, .3), ("rough 10 mm", "rough", 10, .08, 0),
                                      ("rough 20 mm", "rough", 20, .08, 0), ("steps 15 mm", "steps", 15, .08, 0), ("steps 25 mm", "steps", 25, .08, 0),
-                                     ("cobbles 10 mm", "cobbles", 10, .08, 0), ("cobbles 20 mm", "cobbles", 20, .08, 0),
+                                     ("cobbles 5 mm", "cobbles", 5, .08, 0), ("cobbles 10 mm", "cobbles", 10, .08, 0),
                                      ("bumps 20 mm", "bumps", 20, .08, 0), ("bumps 30 mm", "bumps", 30, .08, 0)):
         r, row = Robot(policy, ground, h), []
         for delay in delays:

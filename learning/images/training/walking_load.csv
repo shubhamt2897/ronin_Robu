@@ -1,0 +1,7 @@
+servo,method 1,method 2
+hip yaw,0.26,0.26
+hip roll,1.12,0.67
+hip pitch,0.61,0.68
+knee,0.78,0.70
+ankle A,0.77,0.92
+ankle B,0.61,0.55
