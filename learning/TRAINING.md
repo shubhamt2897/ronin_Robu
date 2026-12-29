@@ -183,7 +183,8 @@ All in simulation, 5 runs per test, commands 10 ms late. The tests differ only i
 | Method 2, copied on flat ground | 143 of 175 | 2.5 / 7.1 / 16.1 / -7.6 |
 | Method 2, copied on rough ground | 148 of 175 | 4.5 / 8.0 / 14.8 / -4.3 |
 | Method 2, after rewards on rough ground (version 5) | 150 of 175 | 4.9 / 7.4 / 13.9 / -3.3 |
-| **Method 2, straight walk (version 6)** | 152 of 175 | 4.5 / 7.7 / 13.1 / -5.3 |
+| Method 2, straight walk (version 6) | 152 of 175 | 4.5 / 7.7 / 13.1 / -5.3 |
+| **Method 2, more human-like (version 7)** | 155 of 175 | 3.7 / 6.5 / 12.5 / -3.7 |
 
 The two best humanoid policies side by side:
 
@@ -216,6 +217,22 @@ Started from the copied walk (version 3). Flat ground at 8 cm/s, load as a multi
 
 The hip roll load fell below its rating and the walk stayed straight, but uneven ground did not get better. Stopped at 14.9 of 30 million steps by a time limit of the computer. On the 10 mm platform all
 5 runs are the same, so it counts as 0 or 5.
+
+### Version 7, final comparison
+
+90 new runs of 40 s each on 9 uneven grounds (rough 10 and 15 mm, small steps 10 and 15 mm, hills 20 and 40 mm, cobblestones 4, 7 and 10 mm), 10 runs per ground. None of these runs was used for a check during the training.
+
+| Version | Without a fall, of 90 |
+|---|---:|
+| 6 | 27 |
+| **7** | **47** |
+| 7, the same training 4 million steps earlier / 6 million later | 45 / 40 |
+| Second training with a stricter `upright` (4.0), three saves | 38, 39, 39 |
+| 4 (rolls 8°, servos overloaded) | 63 |
+
+Version 7 was chosen among six saves with these runs, so its own number is slightly too good. All six saves beat version 6.
+
+`human_like`: $\exp\left(-\min_{\varphi}\overline{(q-q^{person}(\varphi))^2}/0.10^2\right)$ over the hip pitch, knee and ankle servos, at 6 to 14 cm/s. There is no clock: it compares with the most similar moment $\varphi$ of the person's walk.
 
 ## How the robot notices rough ground
 

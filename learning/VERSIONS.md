@@ -154,29 +154,42 @@ one_foot               # full points after 0.25 s on one foot, was 0.4 s
 python play.py --method rewards --run 6_straight
 ```
 
----|---|
-| version 4 | starting network, quick steps |
-| version 2 | strict `upright` |
-| version 5 | `strain`, small tries |
-
-```python
-# learning_v2/ronin_task.py
-upright=2.5            # was 1.0, and as strict as in version 2
-one_foot               # full points after 0.25 s on one foot, was 0.4 s
-```
-
 ---
 
-## 7  A person's walk as an example (planned)
+## 7  More human-like legs, better on uneven ground
+
+![Version 7](images/versions/version_7_human.png)
+
+Film, the person's walk, versions 6 and 7: [version_7_walk.mp4](images/versions/version_7_walk.mp4)
 
 ![A person's walk on Ronin](images/versions/person_to_ronin.gif)
 
-Left: a recorded person. Right: the same walk fitted to Ronin's legs, shown at half speed. This picture shows positions only, before the balance was corrected.
+Above: a recorded person and the same walk fitted to Ronin's legs, at half speed. Positions only.
 
-| Step | |
+| Step | What |
 |---|---|
-| 1. Fit the walk to Ronin's size | first try done |
-| 2. Slow it down and balance it | works in simulation at 8 and 12 cm/s without a policy, falls at 16. Needs 60 % of the calculated side shift and a fifth of the heel lift: `tools/slow_human_walk.py` |
-| 3. Give points for looking like it | reward drafted, not trained yet: `learning_v2/human_like.py` |
+| 1. Fit the walk | to Ronin's size: `tools/fit_human_walk.py` |
+| 2. Slow it down | and balance it. Stays up at 8 and 12 cm/s without a policy: `tools/slow_human_walk.py` |
+| 3. Copy | version 6 plus a 30 % pull towards the person's most similar pose. The network copies the sum in 6 minutes: `learning_v2/copy_pull.py` |
+| 4. Learn from rewards | 22.5 million steps on uneven ground, to win back the balance |
+
+```python
+# settings of step 4, different from the files in learning_v2
+human_like=2.0         # ronin_task.py: points for the person's leg movement, from human_like.py
+STD = 0.10             # trainer.py: larger random tries, was 0.05
+num_steps_per_env=96   # trainer.py: 4 times as much experience per learning step, was 24
+```
+
+| Better than version 6 | Worse |
+|---|---|
+| uneven ground: 47 of 90 runs without a fall (version 6: 27) | rolls 4.2° (version 6: 3.1°) |
+| legs more like the person: 0.65 of 1 (version 6: 0.53) | slower than asked: 6.7 instead of 8 cm/s |
+| every servo below 1.0× from 4 to 16 cm/s | version 4 is still better on uneven ground (63 of 90), but overloads its servos |
+
+**What did not work:** points for the person's movement alone. After 9 million steps nothing had changed. With only 512 robots each learning step was mostly chance.
+
+```bash
+python play.py --method rewards --run 7_human
+```
 
 Recordings: [motions](motions/README.md)

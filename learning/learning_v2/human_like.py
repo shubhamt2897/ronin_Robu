@@ -1,4 +1,4 @@
-"""DRAFT for step 2, not used in any training yet: points for moving the legs like the person in human_walk.npz.
+"""Points for moving the legs like the person in human_walk.npz.
 
 There is no clock. At every moment the reward looks up the most similar moment of the person's walk and measures how far away
 it is. So the policy may choose its own timing, and only the shape of the leg and foot movement counts.
@@ -39,9 +39,9 @@ def likeness(angle, v):
 
 
 def human_like(env):
-    """0 to 1. Only when asked to walk forward at 6 cm/s or more: there is no recording for the rest."""
+    """0 to 1. Only at 6 to 14 cm/s. Faster, the fitted walk of the person falls."""
     t = env.action_manager.get_term("legs")
-    return likeness(t.angle - t.zero, t.cmd[:, 0]) * (t.cmd[:, 0] >= 0.06)
+    return likeness(t.angle - t.zero, t.cmd[:, 0]) * (t.cmd[:, 0] >= 0.06) * (t.cmd[:, 0] <= 0.14)
 
 
 if __name__ == "__main__":
