@@ -125,10 +125,36 @@ python play.py --method rewards --run 5_standing
 
 ---
 
-## 6  Best of three (in training)
+## 6  Straight and standing easy
+
+![Version 6](images/versions/version_6_straight.png)
+
+Film from the front, versions 3, 5 and 6: [version_6_front.mp4](images/versions/version_6_front.mp4)
 
 | Taken from | What |
 |---|---|
+| version 3 | starting network, straight walk |
+| version 2 | strict `upright` |
+| version 5 | `strain`, small tries |
+
+```python
+# learning_v2/ronin_task.py
+upright=2.5            # was 1.0, and as strict as in version 2
+one_foot               # full points after 0.25 s on one foot, was 0.4 s
+```
+
+| Better | Worse |
+|---|---|
+| rolls 3° (version 5: 14°) | uneven ground: 15 of 60 runs without a fall (version 4: 34) |
+| every servo below 1.0× at 8 cm/s, standing and walking | slow steps again (1.1 per second) |
+
+**Why not from version 4:** it had already learned to roll. After 8 million steps with the strict `upright` it still rolled 7°.
+
+```bash
+python play.py --method rewards --run 6_straight
+```
+
+---|---|
 | version 4 | starting network, quick steps |
 | version 2 | strict `upright` |
 | version 5 | `strain`, small tries |
@@ -145,12 +171,12 @@ one_foot               # full points after 0.25 s on one foot, was 0.4 s
 
 ![A person's walk on Ronin](images/versions/person_to_ronin.gif)
 
-Left: a recorded person. Right: the same walk fitted to Ronin's legs, shown at half speed. Only positions so far, it can't balance like this yet.
+Left: a recorded person. Right: the same walk fitted to Ronin's legs, shown at half speed. This picture shows positions only, before the balance was corrected.
 
 | Step | |
 |---|---|
 | 1. Fit the walk to Ronin's size | first try done |
-| 2. Slow it down for the servos | open |
-| 3. Give points for looking like it | open |
+| 2. Slow it down and balance it | works in simulation at 8 and 12 cm/s without a policy, falls at 16. Needs 60 % of the calculated side shift and a fifth of the heel lift: `tools/slow_human_walk.py` |
+| 3. Give points for looking like it | reward drafted, not trained yet: `learning_v2/human_like.py` |
 
 Recordings: [motions](motions/README.md)

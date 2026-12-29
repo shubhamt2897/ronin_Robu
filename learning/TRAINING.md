@@ -161,7 +161,7 @@ The 15 cm long sole passes over them, so the simulation contains only the differ
 | It forgot slow walking | standing was cheaper than slow steps | cost `stuck` |
 | It did not learn from falls | fault in the CPU trainer: the last moment before a fall was wiped. The GPU trainer never had it | fixed |
 | While standing, both hip roll servos pushed outwards with full torque, 3 times the rated value | The servo is so stiff that an error of 0.3 degrees gives full torque. Beyond that the torque, and with it the cost, stays the same. PPO could not see which way was better | cost `strain` on the **asked** torque, which keeps growing |
-| It rolled 13 degrees from side to side | rolling cost only about 0.2 of 6 points and saved hip torque | `upright` as strict as in method 1, in training since 28 December: [version 6](VERSIONS.md) |
+| It rolled 13 degrees from side to side | rolling cost only about 0.2 of 6 points and saved hip torque | `upright` as strict as in method 1, started again from the copied walk: 3 degrees, [version 6](VERSIONS.md) |
 | Load costs came mostly from the random tries of PPO | tries of 1.4 degrees are large for such stiff servos | half as large, a fifth for the hip roll |
 
 After the last two changes the standing load fell from 3.0 to 0.56 times the rated torque within 17 million steps.
@@ -182,7 +182,8 @@ All in simulation, 5 runs per test, commands 10 ms late. The tests differ only i
 | Method 1, `--stage rough` | **154 of 175** | 4.1 / 8.1 / 14.4 / -4.2 |
 | Method 2, copied on flat ground | 143 of 175 | 2.5 / 7.1 / 16.1 / -7.6 |
 | Method 2, copied on rough ground | 148 of 175 | 4.5 / 8.0 / 14.8 / -4.3 |
-| **Method 2, after rewards on rough ground** | 150 of 175 | 4.9 / 7.4 / 13.9 / -3.3 |
+| Method 2, after rewards on rough ground (version 5) | 150 of 175 | 4.9 / 7.4 / 13.9 / -3.3 |
+| **Method 2, straight walk (version 6)** | 152 of 175 | 4.5 / 7.7 / 13.1 / -5.3 |
 
 The two best humanoid policies side by side:
 
@@ -197,6 +198,24 @@ The two best humanoid policies side by side:
 | Body leans while walking 8 cm/s | **2.2 degrees** | 6.5 degrees |
 
 Differences of a few runs are within chance.
+
+### Version 6, checked every 3 million steps
+
+Started from the copied walk (version 3). Flat ground at 8 cm/s, load as a multiple of the rated torque. Uneven: 12 grounds (the 11 above and the 10 mm platform), 5 runs of 40 s each.
+
+| Million steps | Side roll | Load standing | Hip roll load | Uneven, of 60 |
+|---:|---:|---:|---:|---:|
+| 0 | 2.5° | 0.77 | 1.08 | 19 |
+| 3 | 2.9° | 0.98 | 1.26 | 21 |
+| 6 | 3.0° | 1.35 | 1.00 | 23 |
+| 9 | 3.7° | 0.52 | 0.91 | 16 |
+| 12 | 3.6° | 0.67 | 0.95 | 16 |
+| **14.9** | **3.1°** | **0.86** | **0.92** | 15 |
+| Version 4 | 8.3° | 3.0 | 1.68 | **34** |
+| Version 5 | 13.8° | 0.56 | 0.64 | 22 |
+
+The hip roll load fell below its rating and the walk stayed straight, but uneven ground did not get better. Stopped at 14.9 of 30 million steps by a time limit of the computer. On the 10 mm platform all
+5 runs are the same, so it counts as 0 or 5.
 
 ## How the robot notices rough ground
 
