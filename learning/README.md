@@ -6,6 +6,17 @@ Everything runs on the CPU. A version for NVIDIA graphics cards is included.
 
 Training without a planned walk is in its own folder: [learning_v2](learning_v2/README.md).
 Both methods explained, with rewards, formulas, graphs and results: [TRAINING.md](TRAINING.md).
+Getting up from the floor: [getup](getup/README.md).
+
+## Status, 1 January 2027
+
+| Skill | State in simulation |
+|---|---|
+| Walking on flat ground | works. Newest: [version 7](VERSIONS.md#7--more-human-like-legs-better-on-uneven-ground), 155 of 175 tests |
+| Walking on uneven ground | partly. Version 7: 47 of 90 runs without a fall |
+| Getting up from hands and feet | works in 92 % of the tries |
+| Getting up from any lying pose | not solved. With a helping pull of 70 % of the weight 233 of 256, without help 0 of 256. [More](getup/README.md) |
+| On the real robot | nothing tested yet |
 
 | Biped | Humanoid | Humanoid, uneven ground |
 |:---:|:---:|:---:|

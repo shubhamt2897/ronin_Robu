@@ -97,6 +97,8 @@ The walk is trained with reinforcement learning (trial and error in simulation) 
 
 Both handle slopes of 4 degrees, small steps of 10 mm, pushes and a weak battery. Road bumps and higher platforms are the next training stage.
 
+**In progress:** [getting up from the floor](learning/getup/README.md). From hands and feet it works in simulation, from any lying pose not yet.
+
 Training scripts, live test window and all results: **[learning](learning/README.md)**.
 
 ## Movements and assembly
@@ -194,6 +196,7 @@ Without it all servos go to zero and the robot falls over.
 | [ronin_stacks](ronin_stacks/README.md) | Robot files and print files, one folder for each version. Use **v0.12.3** |
 | [learning](learning/README.md) | Training with a planned walk, the trained walks and the live test window |
 | [learning/learning_v2](learning/learning_v2/README.md) | Training from rewards alone, in four stages. Biped and humanoid are pretrained for the first one |
+| [learning/getup](learning/getup/README.md) | Getting up from the floor, in progress |
 | [docs](docs) | Parts list, drawings, wiring, pictures, and the [design journey](docs/DESIGN.md) |
 | [tools](tools) | Scripts that make the parts list, drawings, wiring, films, slideshow and logo again |
 | [releases](releases) | Versions v0.8 to v0.11 as zip files, in the older folder layout |

@@ -1,0 +1,5 @@
+runs/
+kept/
+*.npz
+__pycache__/
+MUJOCO_LOG.TXT

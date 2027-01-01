@@ -1,0 +1,3 @@
+0.3 min, try 1, round 1: now 1.23, best 1.23, end height 68 %, upright 0.38
+3.7 min, try 1, round 11: now 1.52, best 1.53, end height 74 %, upright 0.42
+6.2 min, try 1, round 21: now 1.54, best 1.55, end height 75 %, upright 0.43

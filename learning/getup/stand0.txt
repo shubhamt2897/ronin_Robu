@@ -1,0 +1,2 @@
+2.5 min, try 1, round 10: now -0.10, best -0.03, torso 6 cm, upright 0.00
+5.0 min, try 1, round 20: now -0.10, best -0.03, torso 6 cm, upright 0.00

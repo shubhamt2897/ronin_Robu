@@ -193,3 +193,15 @@ python play.py --method rewards --run 7_human
 ```
 
 Recordings: [motions](motions/README.md)
+
+---
+
+## Getting up from the floor
+
+A separate skill with its own networks. **Not solved yet.** Everything about it: [getup](getup/README.md)
+
+| Date | Way | Result |
+|---|---|---|
+| 30 December 2026 | [Like a person](getup/imitation/README.md), learned from recordings | gets up from hands and feet |
+| 31 December 2026 | [From hands and feet](getup/discover/README.md), faster | 92 % of the tries, about 2 s. A planner does the first part |
+| 1 January 2027 | [From any lying pose](getup/from_drop/README.md), one network, no planner | with a pull of 70 % of the weight 233 of 256, without help 0 of 256 |

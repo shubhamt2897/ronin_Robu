@@ -19,3 +19,12 @@ learning/runs/
 learning/results/
 learning/learning_v2/runs/
 wandb/
+
+# Movements of people (CMU recordings) and everything fitted from them. Stays on the PC
+learning/motions/cmu/*/
+learning/learning_v2/human_walk.npz
+learning/getup/imitation/**/*.npz
+*.bvh
+*.amc
+*.asf
+*.c3d

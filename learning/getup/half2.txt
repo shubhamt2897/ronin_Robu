@@ -1,0 +1,5 @@
+2.6 min, try 1, round 10: now 2.44, best 2.44, torso 30 cm, upright 0.78
+5.6 min, try 1, round 20: now 2.38, best 2.70, torso 30 cm, upright 0.92
+8.1 min, try 1, round 30: now 2.61, best 2.70, torso 30 cm, upright 0.92
+10.4 min, try 1, round 40: now 2.79, best 2.90, torso 31 cm, upright 0.97
+12.9 min, try 1, round 50: now 2.96, best 2.99, torso 32 cm, upright 1.00
